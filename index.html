@@ -61,7 +61,8 @@
           ].filter(Boolean).join('\\n');
         };
         const render = () => {
-              const output = document.getElementById('startup-error');
+          const panel = document.getElementById('startup-status');
+          const output = document.getElementById('startup-error');
           const message = document.getElementById('startup-message');
           const copy = document.getElementById('startup-copy');
           const count = entries.length;
