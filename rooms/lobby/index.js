@@ -276,11 +276,11 @@ export function createLobby(room, half, ceiling) {
   box(0, galleryY - 0.09, 5.95, 9.0, 0.18, 2.05, palette.walnut);
   colliders.push({
     minX: -4.55, maxX: 4.55, minZ: 4.88, maxZ: 7.0,
-    minY: galleryY - 0.18, height: 0.18, topY: galleryY
+    minY: galleryY - 0.18, height: galleryY, topY: galleryY
   });
   box(0, galleryY + 0.55, 4.88, 9.0, 1.10, 0.09, palette.walnut);
   box(0, galleryY + 1.08, 4.88, 9.0, 0.08, 0.13, palette.brass);
-  colliders.push({ minX: -4.5, maxX: 4.5, minZ: 4.82, maxZ: 4.94, minY: galleryY, height: 1.10 });
+  colliders.push({ minX: -4.5, maxX: 4.5, minZ: 4.82, maxZ: 4.94, minY: galleryY, height: galleryY + 1.10 });
   for (let x = -4.2; x <= 4.2; x += 1.4) box(x, galleryY + 0.55, 4.88, 0.12, 1.10, 0.12, palette.brassDark);
 
   // Broad, shallow stairs: risers stay below the engine's 0.12 m step limit.
@@ -310,7 +310,27 @@ export function createLobby(room, half, ceiling) {
     rail.position.copy(start.clone().add(end).multiplyScalar(0.5));
     rail.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
   }
-  // Upper-floor lounge details and warm lanterns.
+  // Upper-floor lounge: two armchairs, a shared table and warm gallery lanterns.
+  for (const x of [-2.35, 2.35]) {
+    const z = 5.55;
+    box(x, galleryY + 0.19, z, 0.96, 0.30, 0.82, palette.walnut);
+    soft(x, galleryY + 0.48, z - 0.04, 0.84, 0.16, 0.70, palette.green, 0.07);
+    soft(x, galleryY + 0.82, z + 0.31, 0.86, 0.72, 0.16, palette.green, 0.07);
+    for (const dx of [-0.40, 0.40]) {
+      soft(x + dx, galleryY + 0.53, z, 0.16, 0.42, 0.72, palette.greenLight, 0.05);
+    }
+    colliders.push({
+      minX: x - 0.52, maxX: x + 0.52, minZ: z - 0.48, maxZ: z + 0.48,
+      minY: galleryY, height: galleryY + 0.92
+    });
+    seats.push({ x, wz: z - 0.08, seatY: galleryY + 0.56, floorY: galleryY, faceYaw: Math.PI });
+  }
+  box(0, galleryY + 0.20, 5.62, 0.92, 0.08, 0.72, palette.walnut);
+  soft(0, galleryY + 0.27, 5.62, 0.98, 0.06, 0.78, palette.brass, 0.03);
+  colliders.push({
+    minX: -0.52, maxX: 0.52, minZ: 5.18, maxZ: 6.06,
+    minY: galleryY, height: galleryY + 0.31, topY: galleryY + 0.31
+  });
   for (const x of [-5.75, 5.75]) {
     box(x, galleryY + 0.10, 2.6, 1.35, 0.12, 0.42, palette.brass);
     box(x, galleryY + 0.55, 2.6, 0.10, 0.82, 0.10, palette.green);
@@ -339,6 +359,15 @@ export function createLobby(room, half, ceiling) {
     soft(half - 0.30, 1.78, z, 0.10, 0.30, 0.15, palette.goldGlow, 0.025);
     const point = new THREE.PointLight(0xffc98b, 2.2, 3.2, 2);
     point.position.set(half - 0.45, 1.82, z);
+    group.add(point);
+  }
+
+  // The upper gallery receives its own lower-intensity wall lights.
+  for (const z of [-4.6, -1.2, 2.2, 5.2]) {
+    box(half - 0.18, 4.35, z, 0.06, 0.34, 0.18, palette.brass);
+    soft(half - 0.30, 4.38, z, 0.10, 0.24, 0.13, palette.goldGlow, 0.025);
+    const point = new THREE.PointLight(0xffc98b, 1.5, 3.0, 2);
+    point.position.set(half - 0.45, 4.4, z);
     group.add(point);
   }
 
