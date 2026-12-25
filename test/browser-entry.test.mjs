@@ -28,6 +28,10 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   assert.match(main, /avatars: globalThis\.MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS/);
   assert.match(main, /defaultModels: nightHotelAvatars/);
   assert.match(main, /host\.use\(aiCompanion\(/);
+  const aiPlugin = await readFile(resolve(root, 'plugins/ai-companion/index.js'), 'utf8');
+  assert.match(aiPlugin, /dbName: 'nighthotel-ai-companion'/);
+  assert.match(aiPlugin, /cookieName: 'nighthotel_ai_companion'/);
+  assert.doesNotMatch(aiPlugin, /metaroom-sample-ai-companion|metaroom_sample_ai_companion/);
   assert.match(main, /prefPrefix: 'nighthotel:ai-companion:'/);
   assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(aiCompanion('));
   assert.equal(main.match(/host\.use\(aiCompanion\(/g)?.length, 1);
