@@ -245,8 +245,8 @@ export function createGrandLobby(roomGroup) {
         const span = to - from;
         const z = (from + to) / 2;
         const wall = cutawayWall({
-          min: { x: side * (half + 0.04) - 0.04, y: 0, z: from },
-          max: { x: side * (half + 0.04) + 0.04, y: ceiling, z: to }
+          min: { x: side > 0 ? half - 0.105 : -half - 0.08, y: 0, z: from },
+          max: { x: side > 0 ? half + 0.08 : -half + 0.105, y: ceiling, z: to }
         }, side * (half + 0.04), ceiling / 2, z, 0.08, ceiling, span);
         box(side * (half + 0.04), ceiling / 2, z, 0.08, ceiling, span, cream, false, false, wall);
         for (const y of [0.09, 0.92, ceiling - 0.05]) {
@@ -263,8 +263,8 @@ export function createGrandLobby(roomGroup) {
         0.08, ceiling - shoji.height, shoji.width, cream, false, false, shojiHeader);
     } else {
       const wall = cutawayWall({
-        min: { x: side * (half + 0.04) - 0.04, y: 0, z: -half },
-        max: { x: side * (half + 0.04) + 0.04, y: ceiling, z: half }
+        min: { x: side > 0 ? half - 0.105 : -half - 0.08, y: 0, z: -half },
+        max: { x: side > 0 ? half + 0.08 : -half + 0.105, y: ceiling, z: half }
       }, side * (half + 0.04), ceiling / 2, 0, 0.08, ceiling, half * 2);
       box(side * (half + 0.04), ceiling / 2, 0, 0.08, ceiling, half * 2, cream, false, false, wall);
       for (const y of [0.09, 0.92, ceiling - 0.05]) {
@@ -275,7 +275,7 @@ export function createGrandLobby(roomGroup) {
     }
     if (side === 1) {
       northWall = cutawayWall({
-        min: { x: -half, y: 0, z: half },
+        min: { x: -half, y: 0, z: half - 0.105 },
         max: { x: half, y: ceiling, z: half + 0.08 }
       }, 0, ceiling / 2, half + 0.04, half * 2, ceiling, 0.08);
       box(0, ceiling / 2, side * (half + 0.04), half * 2, ceiling, 0.08, cream, false, false, northWall);
@@ -320,7 +320,7 @@ export function createGrandLobby(roomGroup) {
     const w = right - left;
     const wall = cutawayWall({
       min: { x: left, y: 0, z: -half - 0.08 },
-      max: { x: right, y: ceiling, z: -half }
+      max: { x: right, y: ceiling, z: -half + 0.105 }
     }, x, ceiling / 2, -half - 0.04, w, ceiling, 0.08);
     box(x, ceiling / 2, -half - 0.04, w, ceiling, 0.08, cream, false, false, wall);
     box(x, 0.48, -half + 0.045, w, 0.82, 0.075, walnut, false, false, wall);
@@ -329,7 +329,7 @@ export function createGrandLobby(roomGroup) {
   }
   const southHeader = cutawayWall({
     min: { x: entryX - width / 2, y: height, z: -half - 0.08 },
-    max: { x: entryX + width / 2, y: ceiling, z: -half }
+    max: { x: entryX + width / 2, y: ceiling, z: -half + 0.105 }
   }, entryX, (height + ceiling) / 2, -half - 0.04, width, ceiling - height, 0.08, cream, false);
   box(entryX, (height + ceiling) / 2, -half - 0.04, width, ceiling - height, 0.08, cream, false, false, southHeader);
   box(entryX, ceiling - 0.05, -half + 0.045, width, 0.10, 0.09, dark, false, false, southHeader);
