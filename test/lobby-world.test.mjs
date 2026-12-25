@@ -14,7 +14,7 @@ test('Night Hotel uses the existing compact Metaroom sample lobby design', async
     read('../plugins/which-shoji/index.js')
   ]);
   assert.deepEqual([L.minX, L.maxX, L.minZ, L.maxZ, L.ceiling], [-6, 6, -6, 6, 5.6]);
-  assert.deepEqual(HOTEL_ENTRANCE, { x: 2.9, z: -3.99 });
+  assert.deepEqual(HOTEL_ENTRANCE, { x: 2.9, z: -5.99 });
   assert.match(main, /spawn: \[0, 0, 2\]/);
   assert.match(plugin, /createGrandLobby\(roomGroup\)/);
   assert.match(plugin, /cameraCutaway,/);
