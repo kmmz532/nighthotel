@@ -1,5 +1,6 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
 import whichShoji from '../plugins/which-shoji/index.js';
+import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
 
 const Metaroom = globalThis.Metaroom;
 if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。');
@@ -11,29 +12,19 @@ const app = Metaroom.createMetaroom({
   background: 0x171b24
 });
 
-// Hotel と Shoji の入口を置く、小さな共通ロビー。
-// ゲーム本体・素材・共通処理はこのリポジトリ内に独立している。
-const hub = new THREE.Group();
-hub.name = 'nighthotel-hub';
-
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(64, 110),
-  new THREE.MeshStandardMaterial({ color: 0x343b46, roughness: 1 })
-);
-floor.rotation.x = -Math.PI / 2;
-floor.position.set(0, -0.04, -40);
-hub.add(floor);
-app.scene.add(hub);
+// Hotel と Which Shoji をつなぐ、独立した屋内ロビーを登録する。
+app.host.use(nightHotelLobby());
+const { roomGroup } = app.host.plugins.get('nighthotel-lobby');
 
 Metaroom.createPlayer(app, {
-  spawn: [0, 0, -62],
+  spawn: [0, 0, 1.8],
   touchControls: true
 });
 
 app.host.use(nightHotel({
   roomGroup: hub,
-  entrance: { x: -8, z: -68.65 },
-  returnPosition: { x: -8, z: -66.5 }
+  entrance: { x: 2.9, z: -3.99 },
+  returnPosition: { x: 2.9, z: -2.5 }
 }));
 app.host.use(whichShoji());
 
