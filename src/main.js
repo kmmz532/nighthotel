@@ -39,8 +39,8 @@ app.host.use(portal({ room: 'room' }));
 
 app.host.use(nightHotel({
   roomGroup,
-  entrance: { x: 2.9, z: -3.99 },
-  returnPosition: { x: 2.9, z: -2.5 }
+  entrance: { x: 2.9, z: -7.49 },
+  returnPosition: { x: 2.9, z: -5.8 }
 }));
 app.host.use(whichShoji());
 
