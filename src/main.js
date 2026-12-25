@@ -1,7 +1,7 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
 import whichShoji from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
-import portal from 'metaroom/plugins/portal/index.js';
+import { portalPlugin as portal } from './metaroom-global.js';
 
 const Metaroom = globalThis.Metaroom;
 if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。');
