@@ -140,6 +140,7 @@ test('touch menu and view buttons dispatch through the plugin input API', () => 
     const hud = makeNode();
     const app = {
       ui: { modal: { isOpen: () => false } },
+      menu: { toggle: () => commands.push('menu-toggle') },
       input: { controls: { run: (id) => { commands.push(id); return true; } } }
     };
     const hooks = { applyFilters: (name, allowed, id) => {
@@ -149,14 +150,14 @@ test('touch menu and view buttons dispatch through the plugin input API', () => 
       return true;
     } };
     const player = {
-      view: { state: { mode: 1 } },
+      view: { state: { mode: 1 }, cycle() { commands.push('view-cycle'); } },
       movement: { isProne: () => false, state: { deepCrouchBlend: 0 } }
     };
     api.createHotelTouchUi({ hud, app, hooks, player, t: (key) => key });
     const panel = hud.children[0];
     panel.children[0].click();
     panel.children[1].click();
-    assert.deepEqual(commands, ['menu', 'cycleView']);
+    assert.deepEqual(commands, ['menu-toggle', 'view-cycle']);
   } finally {
     globalThis.document = oldDocument;
   }
