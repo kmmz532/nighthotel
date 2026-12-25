@@ -33,7 +33,16 @@ const nightHotelAvatars = ['voxel', 'pixel'].map((id) =>
 // 共通の階段ビルダーを登録し、そのAPIでロビーの階段・踊り場・支持面を生成する。
 host.use(stairs());
 // Sample と同じ共通 Audio プラグインを登録する。ホテル固有音と足音の再生に必要。
-host.use(audio({ volumeKey: 'nighthotel:volume' }));
+host.use(audio({
+  volumeKey: 'nighthotel:volume',
+  footsteps: {
+    default: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-3.mp3'],
+    carpet: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-carpet-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-carpet-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-carpet-3.mp3'],
+    grass: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-grass-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-grass-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-grass-3.mp3'],
+    sand: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-sand-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-sand-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-sand-3.mp3'],
+    wood: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-wood-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-wood-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-wood-3.mp3']
+  }
+}));
 host.use(nightHotelLobby());
 
 // Script版の既定プラグインに含まれるChat・MultiplayerをAI本体が利用する。
