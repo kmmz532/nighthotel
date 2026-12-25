@@ -37,7 +37,7 @@ export default function nightHotelLobby() {
         group: roomGroup,
         colliders: () => colliders,
         supports: () => colliders.filter((collider) =>
-          collider.topY !== undefined && !collider.id?.startsWith('stairs-rail-')
+          collider.topY !== undefined && !collider.id?.includes('rail')
         )
       });
 
