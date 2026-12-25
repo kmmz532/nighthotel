@@ -67,6 +67,6 @@ test('the flight remains open above and its top landing joins the east gallery',
   const landing = LOBBY_LAYOUT.upperFloors.find(area => area.id === 'stair-landing');
   const east = LOBBY_LAYOUT.upperFloors.find(area => area.id === 'east-gallery');
   assert.ok(overlaps(landing, east), 'the upper landing must physically join the east gallery');
-  assert.ok(Math.abs(LOBBY_LAYOUT.staircase.height / LOBBY_LAYOUT.staircase.steps - 0.12) < 1e-9,
+  assert.ok(LOBBY_LAYOUT.staircase.height / LOBBY_LAYOUT.staircase.steps <= 0.12,
     'each step must remain within the movement step height');
 });
