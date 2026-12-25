@@ -103,7 +103,7 @@ export function createLobby(room, half, ceiling) {
     add(new RoundedBoxGeometry(w, h, d, 3, radius), x, y, z, mat, y + h / 2);
   const rod = (x, y, z, radius, length, mat, segments = 16) =>
     add(new THREE.CylinderGeometry(radius, radius, length, segments), x, y, z, mat, y + length / 2);
-  const trim = (x, y, z, w, h, d, mat) => box(x, y, z, w, h, d, mat);
+  const trim = (x, y, z, w, h, d) => box(x, y, z, w, h, d, palette.brass);
   const wallPanel = (x, z, width, horizontal = true) => {
     if (horizontal) {
       box(x, 0.78, z, width, 0.92, 0.045, palette.walnutLight);
@@ -257,7 +257,7 @@ export function createLobby(room, half, ceiling) {
   // A two-storey gallery frames the central atrium. The east stair lands directly on it.
   const galleryY = 2.92;
   for (const x of [-5.75, 5.75]) {
-    box(x, galleryY - 0.09, 0.55, 2.65, 0.18, 11.35, palette.walnut, true, true);
+    box(x, galleryY - 0.09, 0.55, 2.65, 0.18, 11.35, palette.walnut);
     colliders.push({ minX: x - 1.33, maxX: x + 1.33, minZ: -5.2, maxZ: 6.3, topY: galleryY });
     const railX = x < 0 ? -4.36 : 4.36;
     box(railX, galleryY + 0.55, 0.55, 0.09, 1.10, 11.35, palette.walnut);
@@ -266,7 +266,7 @@ export function createLobby(room, half, ceiling) {
       box(railX, galleryY + 0.55, z, 0.12, 1.10, 0.12, palette.brassDark);
     }
   }
-  box(0, galleryY - 0.09, 5.95, 9.0, 0.18, 2.05, palette.walnut, true, true);
+  box(0, galleryY - 0.09, 5.95, 9.0, 0.18, 2.05, palette.walnut);
   colliders.push({ minX: -4.55, maxX: 4.55, minZ: 4.88, maxZ: 7.0, topY: galleryY });
   box(0, galleryY + 0.55, 4.88, 9.0, 1.10, 0.09, palette.walnut);
   box(0, galleryY + 1.08, 4.88, 9.0, 0.08, 0.13, palette.brass);
@@ -276,7 +276,7 @@ export function createLobby(room, half, ceiling) {
   const stairCount = 14, stairRise = galleryY / stairCount;
   for (let i = 0; i < stairCount; i++) {
     const top = (i + 1) * stairRise;
-    box(5.45, top - 0.09, -5.05 + i * 0.34, 1.55, 0.18, 0.38, palette.walnut, true, true);
+    box(5.45, top - 0.09, -5.05 + i * 0.34, 1.55, 0.18, 0.38, palette.walnut);
     colliders.push({ minX: 4.66, maxX: 6.24, minZ: -5.24 + i * 0.34, maxZ: -4.86 + i * 0.34, topY: top });
   }
   for (const x of [4.62, 6.28]) {
