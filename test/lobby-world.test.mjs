@@ -98,3 +98,20 @@ test('the replacement contains no dependency on the old lobby module', async () 
     assert.doesNotMatch(source, /rooms\/lobby'/);
   }
 });
+
+test('grand lobby uses the Shoji controller hook and complete official stair rails', async () => {
+  const [lobby, shoji] = await Promise.all([
+    read('../rooms/grand-lobby/index.js'),
+    read('../plugins/which-shoji/index.js')
+  ]);
+  assert.match(lobby, /entrance\.root\.name = 'which-shoji-lobby-entrance'/);
+  assert.match(shoji, /getObjectByName\('which-shoji-lobby-entrance'\)/);
+  assert.match(lobby, /railing: 'both'/);
+  assert.doesNotMatch(lobby, /const stairAngle/);
+  assert.doesNotMatch(lobby, /NIGHT HOTEL/);
+  assert.match(lobby, /floor_stone_pattern_small\.png/);
+  assert.match(lobby, /pattern_12\.png/);
+  assert.match(lobby, /cezanne-apples\.jpg/);
+  assert.match(lobby, /vangogh-wheatfield\.jpg/);
+  assert.match(lobby, /renoir-peaches\.jpg/);
+});

@@ -76,6 +76,12 @@ export function createGrandLobby(roomGroup, stairsApi) {
     glow: mat(0xffe6bd, { emissive: 0xffc47d, emissiveIntensity: 0.58 })
   };
 
+  M.marble.map = new THREE.TextureLoader().load(new URL('../night-hotel/art/textures/floor_stone_pattern_small.png', import.meta.url).href);
+  M.marble.map.colorSpace = THREE.SRGBColorSpace;
+  M.marble.map.wrapS = M.marble.map.wrapT = THREE.RepeatWrapping;
+  M.marble.map.repeat.set(8, 8);
+  M.marble.roughness = 0.68;
+  /*
   M.marble.map = makeTexture((ctx) => {
     ctx.fillStyle = '#ded7cc';
     ctx.fillRect(0, 0, 512, 512);
@@ -89,6 +95,7 @@ export function createGrandLobby(roomGroup, stairsApi) {
       ctx.stroke();
     }
   }, 8, 8);
+  */
 
   M.rug.map = makeTexture((ctx) => {
     ctx.fillStyle = '#542a34';
@@ -115,6 +122,11 @@ export function createGrandLobby(roomGroup, stairsApi) {
       }
     }
   }, 1, 6);
+
+  M.green.map = new THREE.TextureLoader().load(new URL('../night-hotel/art/textures/pattern_12.png', import.meta.url).href);
+  M.green.map.colorSpace = THREE.SRGBColorSpace;
+  M.green.map.wrapS = M.green.map.wrapT = THREE.RepeatWrapping;
+  M.green.map.repeat.set(2, 3);
 
   const colliders = [];
   const seats = [];
@@ -263,31 +275,27 @@ export function createGrandLobby(roomGroup, stairsApi) {
     box(0, y, L.maxZ - 0.30, 8.8, 0.035, 0.035, M.brass);
   }
 
-  const signCanvas = document.createElement('canvas');
-  signCanvas.width = 1024;
-  signCanvas.height = 300;
-  const signCtx = signCanvas.getContext('2d');
-  signCtx.textAlign = 'center';
-  signCtx.fillStyle = '#e8d1a5';
-  signCtx.font = '600 88px Georgia, serif';
-  signCtx.fillText('NIGHT HOTEL', 512, 126);
-  signCtx.fillStyle = '#f4eadb';
-  signCtx.font = '28px Georgia, serif';
-  signCtx.fillText('RECEPTION  ·  EST. AFTER DARK', 512, 205);
-  const signTexture = new THREE.CanvasTexture(signCanvas);
-  signTexture.colorSpace = THREE.SRGBColorSpace;
-  const sign = new THREE.Mesh(
-    new THREE.PlaneGeometry(5.5, 1.55),
-    new THREE.MeshBasicMaterial({
-      map: signTexture,
-      transparent: true,
-      side: THREE.DoubleSide,
-      toneMapped: false
-    })
-  );
-  sign.position.set(0, 4.55, L.maxZ - 0.315);
-  sign.rotation.y = Math.PI;
-  architecture.add(sign);
+  // The reception wall is finished with framed artwork, not a large hotel-name sign.
+  const paintingTexture = (file) => {
+    const texture = new THREE.TextureLoader().load(new URL('../night-hotel/art/paintings/' + file, import.meta.url).href);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  };
+  const paintingFrame = (x, y, file, width = 1.65, height = 1.12) => {
+    box(x, y, L.maxZ - 0.34, width + 0.16, height + 0.16, 0.09, M.brassDark);
+    const canvas = new THREE.Mesh(
+      new THREE.PlaneGeometry(width, height),
+      new THREE.MeshStandardMaterial({ map: paintingTexture(file), roughness: 0.86 })
+    );
+    canvas.position.set(x, y, L.maxZ - 0.395);
+    canvas.rotation.y = Math.PI;
+    architecture.add(canvas);
+    box(x, y - height / 2 - 0.12, L.maxZ - 0.43, width * 0.72, 0.035, 0.035, M.brass);
+  };
+  paintingFrame(-3.0, 4.35, 'cezanne-apples.jpg', 1.65, 1.18);
+  paintingFrame(0, 4.35, 'vangogh-wheatfield.jpg', 2.15, 1.42);
+  paintingFrame(3.0, 4.35, 'renoir-peaches.jpg', 1.65, 1.18);
+
 
   // Reception desk faces the arrival axis. A clear standing area remains in front.
   box(0, 0.62, 8.8, 6.5, 1.24, 1.16, M.walnut, {
@@ -368,7 +376,7 @@ export function createGrandLobby(roomGroup, stairsApi) {
     width: L.staircase.width,
     position: L.staircase.position,
     yaw: L.staircase.yaw,
-    railing: false,
+    railing: 'both',
     materials: {
       body: M.walnutDark,
       tread: M.walnutLight,
@@ -377,41 +385,9 @@ export function createGrandLobby(roomGroup, stairsApi) {
   });
   colliders.push(...stair.colliders);
 
-  const stairAngle = Math.atan2(L.staircase.height, L.staircase.run);
-  const stairLength = Math.hypot(L.staircase.height, L.staircase.run);
-  for (const side of [-1, 1]) {
-    const x = L.staircase.position[0] + side * (L.staircase.width / 2 + 0.13);
-    const stringer = add(
-      new THREE.BoxGeometry(0.16, 0.34, stairLength),
-      x,
-      L.staircase.height / 2 + 0.10,
-      L.staircase.position[2] + L.staircase.run / 2,
-      M.walnutDark
-    );
-    stringer.rotation.x = -stairAngle;
-    const postCount = 7;
-    for (let index = 0; index < postCount; index++) {
-      const progress = index / (postCount - 1);
-      const z = L.staircase.position[2] + 0.18 + progress * (L.staircase.run - 0.36);
-      const y = progress * L.staircase.height;
-      const postBottom = new THREE.Vector3(x, y + 0.24, z);
-      const postTop = new THREE.Vector3(x, y + 0.93, z);
-      rod(architecture, postBottom, postTop, 0.027, M.brassDark, 8);
-      colliders.push({
-        minX: x - 0.045, maxX: x + 0.045,
-        minZ: z - 0.045, maxZ: z + 0.045,
-        minY: y, height: y + 1.0,
-        id: 'grand-stair-post-' + side + '-' + index
-      });
-    }
-    const railStart = new THREE.Vector3(x, 0.94, L.staircase.position[2]);
-    const railEnd = new THREE.Vector3(x, L.staircase.height + 0.94,
-      L.staircase.position[2] + L.staircase.run);
-    rod(architecture, railStart, railEnd, 0.055, M.brass, 12);
-    wallCollision(x - 0.07, x + 0.07,
-      L.staircase.position[2], L.staircase.position[2] + L.staircase.run,
-      0, L.staircase.height + 1.0);
-  }
+  // Official Metaroom stairs own both continuous handrails and their collision geometry.
+  // Do not layer a second, independently positioned rail system over them.
+
 
   // The upper floor exists only on the east wing and the rear bridge: the centre stays open.
   for (const area of L.upperFloors) {
