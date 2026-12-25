@@ -15,7 +15,7 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
   for (const name of [
     'three', 'three/addons/', 'metaroom', 'metaroom/', '@metaroom/avatar/',
     'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm', 'metaroom/ui/side-dialog.js',
-    'metaroom/plugins/player-control'
+    'metaroom/plugins/player-control', 'metaroom/static-batch.js'
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
 });
 
@@ -43,6 +43,8 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   assert.ok(customizeIndex.includes("from 'metaroom/prefs.js'"));
   assert.ok(customizeDialog.includes("from 'metaroom/ui/side-dialog.js'"));
   assert.ok(customizeDialog.includes("from './color-wheel.js'"));
+  const staticBatch = await readFile(resolve(root, 'vendor/metaroom/static-batch.js'), 'utf8');
+  assert.match(staticBatch, /mesh\.material\?\.userData\?\.bakeColor/);
   const sideDialog = await readFile(resolve(root, 'vendor/metaroom/side-dialog.js'), 'utf8');
   assert.doesNotMatch(sideDialog, /\\.css/);
   assert.ok(sideDialog.includes("from 'metaroom/player/view-camera.js'"));
