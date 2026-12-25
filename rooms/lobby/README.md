@@ -1,70 +1,53 @@
 # ホテルロビー
 
-Night Hotel の受付を中心にした、吹き抜けと2階ギャラリーのあるホテルロビーです。Sample の庭園レイアウトを転用せず、ホテル専用の空間として設計しています。
+Night Hotel の受付を中心にした、吹き抜けと2階ギャラリーのあるホテルロビーです。Sample の庭園を転用せず、ホテル専用の空間として構成しています。
 
 ## 空間と動線
 
 - 約15m × 15m、天井高5.8m
-- 正面入口から受付まで、家具を置かない中央ランナーで直進できる
+- 正面入口から受付までは、家具のない中央ランナーで直進できる
 - 西側の Which Shoji 入口には独立したアプローチを確保
-- 東側の階段へ向かう通路は待合家具と分離
-- 受付前はカウンターの客側だけを広く取り、カウンター裏は通常の通行経路にしない
-- 2階は左右のギャラリーと奥側の回廊で構成。階段の上部は吹き抜けとして開け、階段の途中に上階床を重ねない
-- 階段上端は専用の踊り場を介して東側ギャラリーにつなぐ
+- 東側の階段へ向かう通路を待合家具から分離
+- 2階は左右のギャラリーと奥側の回廊。階段の上は吹き抜けにして、途中に上階の床を重ねない
+- 階段の最終段は上階の踊り場と接続し、踊り場は東側ギャラリーに重ねて接続する
 
-## 階段プラグイン
+## Metaroom の階段プラグイン
 
-`plugins/stairs/index.js` は再利用可能な階段生成APIです。`host.use(stairs())` で登録し、`context.plugin('stairs').create(options)` で使います。
+階段生成は Night Hotel 独自実装ではなく、`metaroom/plugins/stairs` を使用します。Metaroom の移動・姿勢システムに組み込まれた階段歩行にも同じ階段コライダーが使われます。
+
+プラグインの `addStairs(parent, options)` は、階段のメッシュと段ごとのワールド座標ポリゴンをまとめて生成します。`height` から段数を自動算出し、1段の高さを最大12cm以下にします。
 
 ```js
-const stair = stairsApi.create({
-  parent: roomGroup,
-  origin: { x: 5.15, y: 0, z: -5.35 },
-  width: 1.75,
+const stairs = host.plugins.get('stairs');
+const stair = stairs.addStairs(roomGroup, {
   height: 2.92,
-  run: 5.4,
-  steps: 25,
-  direction: 'z+',
-  treadMaterial: wood,
-  riserMaterial: darkWood,
-  railMaterial: brass,
-  handrails: true,
-  topLanding: { width: 2.65, depth: 1.55 }
+  width: 1.75,
+  tread: 0.216,
+  position: [5.15, 0, -5.35],
+  yaw: Math.PI,
+  railing: 'both',
+  materials: {
+    body: walnut,
+    tread: walnutLight,
+    rail: brass
+  }
 });
 
 colliders.push(...stair.colliders);
-supports.push(...stair.supports);
 ```
 
-`direction` は `z+`・`z-`・`x+`・`x-` を指定できます。段ごとの `colliders` と `supports` は同じ寸法から生成されるため、見た目と歩行判定がずれません。幅・高さ・奥行き・段数・踊り場・手すりを一度に指定でき、各段の高さは自動計算されます。
+`position` は最下段の手前端の中心です。`yaw: 0` ではローカルの -Z 方向へ上り、`yaw: Math.PI` では +Z 方向へ上ります。`railing` は `both`・`left`・`right`・`false` を指定できます。
 
-段を順番に表示する演出も組み込み済みです。
+`planStairs({ height, steps?, tread? })` で段数・踏み面・段高・全長・勾配を事前計算できます。`createStairs(options)` は Three.js グループとコライダーを返し、`addStairs(parent, options)` は親グループへの追加まで行います。
 
-```js
-const stair = stairsApi.create({
-  parent: roomGroup,
-  width: 1.6,
-  height: 2.4,
-  run: 4.2,
-  steps: 20,
-  animateOnCreate: true,
-  animation: { duration: 1.6 }
-});
-
-// 生成後に演出を再生
-stair.animateTo(0, { duration: 0.8 });
-stair.animateTo(1, { duration: 1.6 });
-```
-
-アニメーション中は表示済みの段だけが支持面・当たり判定に含まれ、プラグインが毎フレーム更新と描画継続を管理します。`dispose()` で階段と更新登録を解放します。
+段ごとに `topY` を持つコライダーが移動システムへ渡るため、プレイヤーは段を踏んで上り下りできます。Metaroom 側ではこの勾配を歩行姿勢に反映し、階段の傾斜に応じた足の振り上げ・前傾を行います。Night Hotel 側で独自の移動アニメーションや段差判定を重複実装しません。
 
 ## 実装
 
-- `layout.js`：上階床・踊り場・入口・通路・家具の共通寸法
-- `index.js`：ロビーの建築・照明・家具・階段APIの利用
-- `../../plugins/stairs/index.js`：階段の形状、支持面、衝突判定、手すり、アニメーション
-- `../../plugins/nighthotel-lobby/index.js`：ルーム登録と上階床下の天井高
+- `layout.js`：上下階・踊り場・入口・通路・家具の共通寸法
+- `index.js`：ロビーの建築・照明・家具とMetaroom階段APIの利用
+- `../../plugins/nighthotel-lobby/index.js`：ルーム登録、天井高、床面情報
 - `../hotel-chandelier.js`：ホテル共通シャンデリア
 - `../which-shoji/entrance.js`：障子の引き戸とのれん
 
-固定建築物だけを静的メッシュ統合し、階段は独立したグループとして残します。これにより階段プラグインの演出を後から有効にできます。
+固定建築物のみ静的メッシュ統合し、障子扉と階段は独立して扱います。
