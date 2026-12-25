@@ -49,7 +49,9 @@ test('起動エントリーから辿れる相対ES Modulesがすべて存在す�
       const specifier = match[1];
       if (!specifier.startsWith('.')) continue;
       const target = resolve(dirname(file), specifier);
-      await access(target);
+      try { await access(target); } catch (error) {
+        throw new Error(`${file} imports missing ${specifier} (${target})`, { cause: error });
+      }
       if (/\.(?:js|mjs)$/.test(target)) pending.push(target);
     }
   }
