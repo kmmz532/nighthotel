@@ -369,7 +369,7 @@ export function createGrandLobby(roomGroup) {
     metalMaterial: bronze, shadeMaterial: lamp });
   // Reception is offset from the central carpet, leaving a clear arrival axis from the entrance.
   const reception = L.reception;
-  box(reception.x, 0.40, reception.z, 1.65, 0.80, 0.78, walnut, true, true);
+  box(reception.x, 0.40, reception.z, 1.65, 0.80, 0.78, walnut, true, false);
   soft(reception.x, 0.83, reception.z, 1.78, 0.06, 0.9, dark, 0.02);
   box(reception.x, 0.05, reception.z, 1.71, 0.1, 0.84, dark);
   for (const x of [reception.x - 0.53, reception.x, reception.x + 0.53]) {
