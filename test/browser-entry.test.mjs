@@ -15,7 +15,7 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
   for (const name of [
     'three', 'three/addons/', 'metaroom', 'metaroom/', '@metaroom/avatar/',
     'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm', 'metaroom/ui/side-dialog.js',
-    'metaroom/plugins/player-control', 'metaroom/static-batch.js'
+    'metaroom/plugins/player-control', 'metaroom/plugins/stairs', 'metaroom/static-batch.js'
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
 });
 
@@ -29,6 +29,9 @@ test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Mod
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
   assert.match(main, /avatars: globalThis\.MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS/);
   assert.match(main, /defaultModels: nightHotelAvatars/);
+  assert.match(main, /import stairs from 'metaroom\/plugins\/stairs'/);
+  assert.ok(main.indexOf('host.use(stairs())') < main.indexOf('host.use(nightHotelLobby())'));
+  assert.ok(packageJson.devDependencies.metaroom.endsWith('#b1d493241458ce9db53a63e155ee786a1ebb5940'));
   assert.match(main, /host\.use\(aiCompanion\(/);
   const aiPlugin = await readFile(resolve(root, 'plugins/ai-companion/index.js'), 'utf8');
   assert.match(aiPlugin, /dbName: 'nighthotel-ai-companion'/);
