@@ -109,6 +109,9 @@ test('grand lobby uses the Shoji controller hook and complete official stair rai
   assert.match(lobby, /railing: 'both'/);
   assert.match(lobby, /const \{ topY, \.\.\.railCollider \} = collider/);
   assert.match(lobby, /return \{ \.\.\.railCollider, height: topY \}/);
+  assert.match(lobby, /stairBottomZ - 0\.58/);
+  assert.match(lobby, /stairBottomZ - 0\.15/);
+  assert.match(lobby, /stairTopZ \+ 0\.15/);
   assert.doesNotMatch(lobby, /const stairAngle/);
   assert.doesNotMatch(lobby, /NIGHT HOTEL/);
   assert.match(lobby, /artTextures\.stone/);
