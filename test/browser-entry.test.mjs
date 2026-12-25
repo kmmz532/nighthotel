@@ -23,7 +23,7 @@ test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Mod
   assert.match(html, /<script type="module">\s*import\('\.\/src\/main\.js'\)\.catch\(/);
   assert.doesNotMatch(html, /startup-status|startup-error|NightHotelDiagnostics|fetch\(url, \{ cache: 'reload' \}\)/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
-  assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf("import(" + "'./src/" + "main.js'"));
+  assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('<script type="module">'));
   const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
   assert.match(main, /\['voxel', 'pixel'\]\.map/);
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
@@ -66,7 +66,7 @@ test('起動エントリーから辿れる相対ES Modulesがすべて存在す�
     for (const match of source.matchAll(pattern)) {
       const specifier = match[1];
       if (!specifier.startsWith('.')) continue;
-      const target = resolve(dirname(file), specifier);
+      const target = resolve(dirname(file), specifier.split(/[?#]/, 1)[0]);
       try { await access(target); } catch (error) {
         throw new Error(`${file} imports missing ${specifier} (${target})`, { cause: error });
       }

@@ -31,7 +31,7 @@ test('全JavaScriptの相対importが実在し、CSSをJSとしてimportして�
         continue;
       }
       if (!specifier.startsWith('.')) continue;
-      const target = resolve(dirname(file), specifier);
+      const target = resolve(dirname(file), specifier.split(/[?#]/, 1)[0]);
       try {
         await access(target);
       } catch {
@@ -76,7 +76,7 @@ test('src/main.jsの実行時依存グラフがImport Mapで最後まで解決�
     for (const found of source.matchAll(importPattern)) {
       const specifier = found[1];
       if (specifier.startsWith('.')) {
-        const target = resolve(dirname(file), specifier);
+        const target = resolve(dirname(file), specifier.split(/[?#]/, 1)[0]);
         try {
           await access(target);
           if (/\.(?:js|mjs)$/.test(target)) pending.push(target);
