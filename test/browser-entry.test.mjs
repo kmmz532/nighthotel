@@ -31,6 +31,9 @@ test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Mod
   assert.match(main, /defaultModels: nightHotelAvatars/);
   assert.match(main, /import stairs from 'metaroom\/plugins\/stairs'/);
   assert.ok(main.indexOf('host.use(stairs())') < main.indexOf('host.use(nightHotelLobby())'));
+  assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(nightHotelLobby())'), 'context.player を使うロビーは createPlayer の後に登録する');
+  assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(aiCompanion('));
+  assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(portal('));
   assert.ok(packageJson.devDependencies.metaroom.endsWith('#a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6'));
   assert.match(main, /host\.use\(aiCompanion\(/);
   const aiPlugin = await readFile(resolve(root, 'plugins/ai-companion/index.js'), 'utf8');
