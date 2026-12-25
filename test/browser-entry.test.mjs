@@ -14,7 +14,7 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
   const imports = JSON.parse(match[1]).imports;
   for (const name of [
     'three', 'three/addons/', 'metaroom', 'metaroom/', '@metaroom/avatar/',
-    'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm'
+    'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm', 'metaroom/ui/side-dialog.js'
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
 });
 
@@ -23,6 +23,15 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   assert.match(html, /fetch\(url, \{ cache: 'reload' \}\)/);
   assert.match(html, /依存モジュールの取得に失敗しました/);
   assert.match(html, /Content-Type/);
+  assert.match(html, /id="startup-error"[^>]*readonly/);
+  assert.match(html, /navigator\\.clipboard\\.writeText/);
+  assert.match(html, /エラー内容をコピー/);
+  assert.match(html, /src\\/ui\\/side-dialog\\.css/);
+  const sideDialog = await readFile(resolve(root, 'vendor/metaroom/side-dialog.js'), 'utf8');
+  assert.doesNotMatch(sideDialog, /\\.css/);
+  assert.match(sideDialog, /from 'metaroom\\/player\\/view-camera\\.js'/);
+  assert.match(sideDialog, /from 'metaroom\\/util\\.js'/);
+
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
   assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('await import(mainUrl.href)'));
   const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
