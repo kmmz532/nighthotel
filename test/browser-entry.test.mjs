@@ -18,16 +18,22 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
 });
 
-test('起動時にMetaroom Scriptを先に読み込み、Night HotelはViteを要求しない', async () => {
+test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要求しない', async () => {
   assert.match(html, /<script type="module" src="\.\/src\/main\.js"><\/script>/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
   assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('./src/main.js'));
+  assert.match(html, /metaroom-plugins\/chat\/chat-bubbles\.css/);
   const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
   assert.match(main, /\['voxel', 'pixel'\]\.map/);
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
+  assert.match(main, /host\.use\(aiCompanion\(/);
+  assert.match(main, /host\.use\(chat\(/);
+  assert.match(main, /prefPrefix: 'nighthotel:ai-companion:'/);
+  assert.ok(main.indexOf('host.use(aiCompanion(') < main.indexOf('host.use(nightHotel('));
   assert.equal(packageJson.devDependencies?.vite, undefined);
-  assert.ok(Object.values(packageJson.scripts ?? {}).every((script) => !/\bvite\b/i.test(script)));
+  assert.ok(Object.values(packageJson.scripts ?? {}).every((script) => !/\bvite\b|publish:pages/i.test(script)));
   await assert.rejects(access(resolve(root, 'vite.config.js')));
+  await assert.rejects(access(resolve(root, 'scripts/publish-pages.sh')));
 });
 
 test('起動エントリーから辿れる相対ES Modulesがすべて存在する', async () => {

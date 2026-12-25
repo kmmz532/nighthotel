@@ -1,5 +1,5 @@
 // 会話モデルを Transformers.js で動かす Worker。モデルはブラウザーが Hugging Face から取得し、Cache API に保存する
-import { env, InterruptableStoppingCriteria, pipeline } from '@huggingface/transformers';
+import { env, InterruptableStoppingCriteria, pipeline } from 'https://esm.sh/@huggingface/transformers@4.3.2';
 import { DEFAULT_MODEL, MODEL_PROFILES } from './model.js';
 
 let reported = 0;

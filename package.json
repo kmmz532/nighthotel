@@ -7,8 +7,7 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "lint": "biome lint .",
-    "check": "npm test",
-    "publish:pages": "bash scripts/publish-pages.sh"
+    "check": "npm test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
