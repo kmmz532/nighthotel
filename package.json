@@ -1,0 +1,24 @@
+{
+  "name": "nighthotel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Metaroom 上で動く Night Hotel と Which Shoji",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs",
+    "lint": "biome lint .",
+    "check": "npm run lint && npm test && npm run build"
+  },
+  "dependencies": {
+    "@metaroom/avatar": "github:kmmz532/metaroom-avatar#ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0",
+    "metaroom": "github:kmmz532/metaroom#44680781dbb145516277b09ca8da15e488503a86",
+    "three": "^0.168.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "vite": "^6.4.6"
+  }
+}
