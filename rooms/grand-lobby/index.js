@@ -84,10 +84,10 @@ export function createGrandLobby(roomGroup, stairsApi) {
   M.areaRug.map = loadTexture(artTextures.carpet, 2, 2);
   M.areaRug.roughness = 0.98;
   M.green.map = loadTexture(artTextures.wall, 2, 3);
-  M.walnut.map = loadTexture(artTextures.wood, 1.5, 1);
-  M.walnutMid.map = loadTexture(artTextures.wood, 1.5, 1);
-  M.walnutLight.map = loadTexture(artTextures.wood, 1.5, 1);
-  M.walnutDark.map = loadTexture(artTextures.wood, 1.5, 1);
+  const woodTexture = loadTexture(artTextures.wood, 1.5, 1);
+  for (const material of [M.walnut, M.walnutDark, M.walnutMid, M.walnutLight]) {
+    material.map = woodTexture;
+  }
   M.walnut.roughness = 0.82;
 
   const colliders = [];
