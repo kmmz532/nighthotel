@@ -63,6 +63,7 @@ export function createGrandLobby(roomGroup, stairsApi) {
     greenLight: mat(0x345c50),
     burgundy: mat(0x67303b),
     rug: mat(0xffffff),
+    areaRug: mat(0xffffff),
     velvet: mat(0x285047),
     velvetLight: mat(0x456b5d),
     glass: mat(0x314c54, { metalness: 0.14, roughness: 0.25 }),
@@ -80,6 +81,8 @@ export function createGrandLobby(roomGroup, stairsApi) {
   M.marble.roughness = 0.68;
   M.rug.map = loadTexture(artTextures.carpet, 1, 5);
   M.rug.roughness = 0.96;
+  M.areaRug.map = loadTexture(artTextures.carpet, 2, 2);
+  M.areaRug.roughness = 0.98;
   M.green.map = loadTexture(artTextures.wall, 2, 3);
   M.walnut.map = loadTexture(artTextures.wood, 1.5, 1);
   M.walnutMid.map = loadTexture(artTextures.wood, 1.5, 1);
@@ -136,6 +139,15 @@ export function createGrandLobby(roomGroup, stairsApi) {
   }
   box(0, 0.025, -10.75, 6.8, 0.04, 1.35, M.rug);
   box(0, 0.025, 8.05, 6.8, 0.04, 1.1, M.rug);
+
+  // Seating alcoves receive their own inset rugs, leaving the arrival axis unobstructed.
+  for (const [x, z, w, d] of [[-6.3, -4.1, 4.0, 3.3], [4.5, 4.55, 3.3, 3.3]]) {
+    box(x, 0.014, z, w, 0.025, d, M.areaRug);
+    for (const edge of [-1, 1]) {
+      box(x, 0.031, z + edge * (d / 2 - 0.07), w - 0.14, 0.012, 0.035, M.brassDark);
+      box(x + edge * (w / 2 - 0.07), 0.031, z, 0.035, 0.012, d - 0.14, M.brassDark);
+    }
+  }
 
   // A shallow brass-and-stone medallion, flush with the carpet.
   cylinder(0, 0.026, 0.1, 2.35, 2.35, 0.035, M.brassDark, 64);
@@ -210,11 +222,17 @@ export function createGrandLobby(roomGroup, stairsApi) {
   box(eastX, L.ceiling / 2, centerZ, 0.14, L.ceiling, depth, M.plaster);
   wallCollision(L.maxX - 0.14, L.maxX, L.minZ, L.maxZ);
   for (const z of [-8.3, -4.2, 0.0, 4.2, 8.3]) {
-    box(L.maxX - 0.19, 2.05, z, 0.10, 3.9, 2.55, M.walnut);
-    box(L.maxX - 0.25, 2.05, z, 0.035, 3.62, 2.27, M.green);
-    box(L.maxX - 0.28, 2.05, z, 0.025, 0.045, 2.27, M.brass);
+    // The three panels beneath the mezzanine stop below its floor instead of clipping through it.
+    const underMezzanine = isUnderGrandMezzanine({ x: L.maxX - 0.2, z });
+    const panelHeight = underMezzanine ? L.upperBottom - 0.28 : 3.62;
+    const panelY = 0.1 + panelHeight / 2;
+    box(L.maxX - 0.19, panelY, z, 0.10, panelHeight + 0.28, 2.55, M.walnut);
+    box(L.maxX - 0.25, panelY, z, 0.035, panelHeight, 2.27, M.green);
+    for (const y of [0.16, panelHeight + 0.04]) {
+      box(L.maxX - 0.28, y, z, 0.025, 0.045, 2.27, M.brass);
+    }
     for (const dz of [-1.08, 1.08]) {
-      box(L.maxX - 0.28, 2.05, z + dz, 0.025, 3.60, 0.045, M.brassDark);
+      box(L.maxX - 0.28, panelY, z + dz, 0.025, panelHeight - 0.02, 0.045, M.brassDark);
     }
   }
   for (const z of [-6.2, -2.1, 2.1, 6.2]) {
