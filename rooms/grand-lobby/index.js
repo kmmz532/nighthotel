@@ -367,29 +367,30 @@ export function createGrandLobby(roomGroup) {
   // Shared fixture used by both the hotel lobby and Golden Hall.
   createHotelChandelier(group, { x: 0, y: 2.42, z: 0, ceiling, scale: 1,
     metalMaterial: bronze, shadeMaterial: lamp });
-  // Reception counter and a seat, at the original sample interaction coordinates.
-  box(1.50, 0.40, -1.50, 1.65, 0.80, 0.78, walnut, true, true);
-  soft(1.50, 0.83, -1.50, 1.78, 0.06, 0.9, dark, 0.02);
-  box(1.50, 0.05, -1.50, 1.71, 0.1, 0.84, dark);
-  for (const x of [0.97, 1.50, 2.03]) {
+  // Reception is offset from the central carpet, leaving a clear arrival axis from the entrance.
+  const reception = L.reception;
+  box(reception.x, 0.40, reception.z, 1.65, 0.80, 0.78, walnut, true, true);
+  soft(reception.x, 0.83, reception.z, 1.78, 0.06, 0.9, dark, 0.02);
+  box(reception.x, 0.05, reception.z, 1.71, 0.1, 0.84, dark);
+  for (const x of [reception.x - 0.53, reception.x, reception.x + 0.53]) {
     // Both long sides carry framed panels.
     for (const side of [-1, 1]) {
-      box(x, 0.44, -1.50 + side * 0.395, 0.42, 0.54, 0.02, walnut);
-      frame(x, 0.44, -1.50 + side * 0.395, 0.42, 0.54, 0.015, 0.03, bronze);
+      box(x, 0.44, reception.z + side * 0.395, 0.42, 0.54, 0.02, walnut);
+      frame(x, 0.44, reception.z + side * 0.395, 0.42, 0.54, 0.015, 0.03, bronze);
     }
   }
   // The guest book and a brass desk bell.
-  book(1.15, 0.86, -1.50, 0.36, 0.26, material(0x6d2c32));
+  book(reception.x - 0.35, 0.86, reception.z, 0.36, 0.26, material(0x6d2c32));
   const bell = new THREE.Group();
   bell.name = 'grand-lobby-reception-bell';
   bell.userData.moving = true;
-  bell.position.set(1.97, 0, -1.52);
+  bell.position.set(reception.bellX, 0, reception.bellZ);
   group.add(bell);
   rod(0, 0.87, 0, 0.07, 0.075, 0.02, dark, 24, bell);
   add(new THREE.SphereGeometry(0.06, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2),
     0, 0.885, 0, bronze, 0.945, bell);
   rod(0, 0.955, 0, 0.009, 0.009, 0.03, bronze, 10, bell);
-  const seat = { x: 1.5, wz: -0.72, seatY: 0.45, faceYaw: Math.PI };
+  const seat = { x: reception.x, wz: reception.seatZ, seatY: 0.45, faceYaw: Math.PI };
   seats.push(seat);
   box(seat.x, 0.385, seat.wz, 0.46, 0.06, 0.46, walnut);
   soft(seat.x, 0.44, seat.wz - 0.01, 0.47, 0.08, 0.45, fabric, 0.03);
