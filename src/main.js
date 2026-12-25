@@ -1,8 +1,6 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js?v=grand-lobby-2';
 import whichShoji from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js?v=grand-lobby-2';
-import stairs from 'metaroom/plugins/stairs';
-import audio from 'metaroom/plugins/audio';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
 import { HOTEL_ENTRANCE } from '../rooms/grand-lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
@@ -16,6 +14,16 @@ const app = Metaroom.createMetaroom({
   background: 0x171b24,
   plugins: {
     options: {
+        audio: {
+          volumeKey: 'nighthotel:volume',
+          footsteps: {
+            default: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-${n}.mp3`),
+            carpet: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-carpet-${n}.mp3`),
+            grass: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-grass-${n}.mp3`),
+            sand: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-sand-${n}.mp3`),
+            wood: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-wood-${n}.mp3`)
+          }
+        },
       multiplayer: {
         idPrefix: 'nighthotel-',
         nameStorageKey: 'nighthotel:player-name',
@@ -30,19 +38,7 @@ const nightHotelAvatars = ['voxel', 'pixel'].map((id) =>
   globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.find((model) => model.id === id)
 ).filter(Boolean);
 
-// 共通の階段ビルダーを登録し、そのAPIでロビーの階段・踊り場・支持面を生成する。
-host.use(stairs());
-// Sample と同じ共通 Audio プラグインを登録する。ホテル固有音と足音の再生に必要。
-host.use(audio({
-  volumeKey: 'nighthotel:volume',
-  footsteps: {
-    default: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-3.mp3'],
-    carpet: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-carpet-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-carpet-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-carpet-3.mp3'],
-    grass: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-grass-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-grass-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-grass-3.mp3'],
-    sand: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-sand-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-sand-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-sand-3.mp3'],
-    wood: ['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-wood-1.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-wood-2.mp3', 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom@b1d493241458ce9db53a63e155ee786a1ebb5940/src/plugins/audio/assets/footstep-wood-3.mp3']
-  }
-}));
+//階段と音声はMetaroom script版の既定プラグインを使う。設定はcreateMetaroomのplugins.optionsで渡す。
 host.use(nightHotelLobby());
 
 // Script版の既定プラグインに含まれるChat・MultiplayerをAI本体が利用する。
