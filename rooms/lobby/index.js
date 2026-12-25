@@ -254,47 +254,65 @@ export function createLobby(room, half, ceiling) {
     box(x, 0.027, -1.15, 0.035, 0.018, 11.20, palette.brass);
   }
 
-  // A two-storey gallery frames the central atrium. The east stair lands directly on it.
+  // A two-storey gallery frames the atrium. The east gallery leaves a real stairwell opening.
   const galleryY = 2.92;
-  for (const x of [-5.75, 5.75]) {
-    box(x, galleryY - 0.09, 0.55, 2.65, 0.18, 11.35, palette.walnut);
-    colliders.push({
-      minX: x - 1.33, maxX: x + 1.33, minZ: -5.2, maxZ: 6.3,
-      minY: galleryY - 0.18, height: galleryY, topY: galleryY
-    });
-    const railX = x < 0 ? -4.36 : 4.36;
-    box(railX, galleryY + 0.55, 0.55, 0.09, 1.10, 11.35, palette.walnut);
-    box(railX, galleryY + 1.08, 0.55, 0.13, 0.08, 11.35, palette.brass);
-    colliders.push({
-      minX: railX - 0.06, maxX: railX + 0.06, minZ: -5.12, maxZ: 6.22,
-      minY: galleryY, height: galleryY + 1.10
-    });
-    for (let z = -4.8; z <= 5.8; z += 1.5) {
-      box(railX, galleryY + 0.55, z, 0.12, 1.10, 0.12, palette.brassDark);
-    }
-  }
-  box(0, galleryY - 0.09, 5.95, 9.0, 0.18, 2.05, palette.walnut);
+  const westGalleryX = -5.75;
+  box(westGalleryX, galleryY - 0.09, 0.55, 2.65, 0.18, 11.35, palette.walnut);
   colliders.push({
-    minX: -4.55, maxX: 4.55, minZ: 4.88, maxZ: 7.0,
+    minX: -7.08, maxX: -4.42, minZ: -5.2, maxZ: 6.3,
     minY: galleryY - 0.18, height: galleryY, topY: galleryY
   });
-  box(0, galleryY + 0.55, 4.88, 9.0, 1.10, 0.09, palette.walnut);
-  box(0, galleryY + 1.08, 4.88, 9.0, 0.08, 0.13, palette.brass);
-  colliders.push({ minX: -4.5, maxX: 4.5, minZ: 4.82, maxZ: 4.94, minY: galleryY, height: galleryY + 1.10 });
-  for (let x = -4.2; x <= 4.2; x += 1.4) box(x, galleryY + 0.55, 4.88, 0.12, 1.10, 0.12, palette.brassDark);
+  box(-4.36, galleryY + 0.55, 0.55, 0.09, 1.10, 11.35, palette.walnut);
+  box(-4.36, galleryY + 1.08, 0.55, 0.13, 0.08, 11.35, palette.brass);
+  colliders.push({
+    minX: -4.42, maxX: -4.30, minZ: -5.12, maxZ: 6.22,
+    minY: galleryY, height: galleryY + 1.10
+  });
+  for (let z = -4.8; z <= 5.8; z += 1.5) {
+    box(-4.36, galleryY + 0.55, z, 0.12, 1.10, 0.12, palette.brassDark);
+  }
 
-  // Broad, shallow stairs: risers stay below the engine's 0.12 m step limit.
+  // East-side gallery runs along the outer wall; the central strip is left open for stairs.
+  box(6.65, galleryY - 0.09, 0.55, 1.70, 0.18, 11.35, palette.walnut);
+  colliders.push({
+    minX: 5.80, maxX: 7.50, minZ: -5.2, maxZ: 6.3,
+    minY: galleryY - 0.18, height: galleryY, topY: galleryY
+  });
+  box(5.80, galleryY + 0.55, 3.85, 0.09, 1.10, 5.0, palette.walnut);
+  box(5.80, galleryY + 1.08, 3.85, 0.13, 0.08, 5.0, palette.brass);
+  colliders.push({
+    minX: 5.74, maxX: 5.86, minZ: 1.30, maxZ: 6.35,
+    minY: galleryY, height: galleryY + 1.10
+  });
+  for (let z = 1.45; z <= 6.0; z += 1.1) {
+    box(5.80, galleryY + 0.55, z, 0.12, 1.10, 0.12, palette.brassDark);
+  }
+
+  // The rear gallery joins both side wings and provides a quiet upper-floor lounge.
+  box(0, galleryY - 0.09, 5.95, 14.3, 0.18, 2.05, palette.walnut);
+  colliders.push({
+    minX: -7.15, maxX: 7.15, minZ: 4.88, maxZ: 7.0,
+    minY: galleryY - 0.18, height: galleryY, topY: galleryY
+  });
+  box(0, galleryY + 0.55, 4.88, 14.3, 1.10, 0.09, palette.walnut);
+  box(0, galleryY + 1.08, 4.88, 14.3, 0.08, 0.13, palette.brass);
+  colliders.push({ minX: -7.15, maxX: 7.15, minZ: 4.82, maxZ: 4.94, minY: galleryY, height: galleryY + 1.10 });
+  for (let x = -6.8; x <= 6.8; x += 1.4) {
+    box(x, galleryY + 0.55, 4.88, 0.12, 1.10, 0.12, palette.brassDark);
+  }
+
+  // Broad, shallow stairs rise through the open well. Each riser stays below 0.12 m.
   const stairCount = 25, stairRise = galleryY / stairCount, stairRun = 0.22;
   for (let i = 0; i < stairCount; i++) {
     const top = (i + 1) * stairRise;
     const z = -5.05 + i * stairRun;
-    box(5.45, top - 0.06, z, 1.55, 0.12, 0.24, palette.walnut);
+    box(5.0, top - 0.06, z, 1.55, 0.12, 0.24, palette.walnut);
     colliders.push({
-      minX: 4.66, maxX: 6.24, minZ: z - 0.12, maxZ: z + 0.12,
+      minX: 4.225, maxX: 5.775, minZ: z - 0.12, maxZ: z + 0.12,
       minY: top - 0.12, height: top, topY: top
     });
   }
-  for (const x of [4.62, 6.28]) {
+  for (const x of [4.15, 5.85]) {
     for (let i = 0; i <= 8; i++) {
       const progress = i / 8;
       const z = -5.05 + progress * (stairCount * stairRun);
@@ -303,11 +321,11 @@ export function createLobby(room, half, ceiling) {
     }
     colliders.push({ minX: x - 0.06, maxX: x + 0.06, minZ: -5.10, maxZ: 0.55, minY: 0.96, height: galleryY + 0.96 });
     const start = new THREE.Vector3(x, 0.96, -5.05);
-    const end = new THREE.Vector3(x, galleryY + 0.96, -5.05 + stairCount * stairRun);
-    const direction = end.clone().sub(start);
+    const finish = new THREE.Vector3(x, galleryY + 0.96, -5.05 + stairCount * stairRun);
+    const direction = finish.clone().sub(start);
     const rail = add(new THREE.CylinderGeometry(0.045, 0.045, direction.length(), 10),
-      (x === 4.62 ? palette.walnut : palette.brass), 0, 0, 0);
-    rail.position.copy(start.clone().add(end).multiplyScalar(0.5));
+      x < 5 ? palette.walnut : palette.brass, 0, 0, 0);
+    rail.position.copy(start.clone().add(finish).multiplyScalar(0.5));
     rail.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
   }
   // Upper-floor lounge: two armchairs, a shared table and warm gallery lanterns.
