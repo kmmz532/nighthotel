@@ -74,8 +74,10 @@
     <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=44680781"></script>
     <script type="module">
       const panel = document.getElementById('startup-status');
+      let detailedFailureShown = false;
       const show = (lines) => {
         if (!panel) return;
+        detailedFailureShown = true;
         panel.hidden = false;
         panel.textContent = lines.join('\n');
       };
@@ -85,11 +87,11 @@
       const resolveSpecifier = (specifier, parentUrl) => {
         if (/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(specifier)) return new URL(specifier, parentUrl).href;
         if (specifier.startsWith('.')) return new URL(specifier, parentUrl).href;
-        if (Object.hasOwn(imports, specifier)) return new URL(imports[specifier], parentUrl).href;
+        if (Object.hasOwn(imports, specifier)) return new URL(imports[specifier], document.baseURI).href;
         const prefix = Object.keys(imports)
           .filter((key) => key.endsWith('/') && specifier.startsWith(key))
           .sort((a, b) => b.length - a.length)[0];
-        if (prefix) return new URL(imports[prefix] + specifier.slice(prefix.length), parentUrl).href;
+        if (prefix) return new URL(imports[prefix] + specifier.slice(prefix.length), document.baseURI).href;
         throw new Error('Import Mapに登録されていない依存関係: ' + specifier);
       };
       const getSpecifiers = (source) => {
@@ -161,7 +163,7 @@
 
         await import(mainUrl.href);
       } catch (error) {
-        if (!panel || panel.hidden) {
+        if (!detailedFailureShown) {
           show([
             'Night Hotel の起動に失敗しました。',
             '依存関係の事前確認またはモジュール起動に失敗しました。',
