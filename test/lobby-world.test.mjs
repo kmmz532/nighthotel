@@ -65,7 +65,7 @@ test('the staircase meets the landing and does not pass below an upper floor', (
   const eastGallery = LOBBY_LAYOUT.upperFloors.find((area) => area.id === 'east-gallery');
   const rearGallery = LOBBY_LAYOUT.upperFloors.find((area) => area.id === 'rear-gallery');
 
-  assert.equal(stair.height / stair.expectedSteps, 0.12);
+  assert.ok(Math.abs(stair.height / stair.expectedSteps - 0.12) < 1e-9);
   assert.ok(Math.abs(flight.maxZ - landing.minZ) < 1e-9, 'the last tread meets the landing');
   assert.ok(Math.abs(landing.maxX - eastGallery.minX) < 1e-9, 'the landing meets the east gallery');
   assert.ok(Math.abs(eastGallery.maxZ - rearGallery.minZ) < 1e-9, 'the east gallery meets the rear gallery');
