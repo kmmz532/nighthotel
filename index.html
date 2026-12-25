@@ -58,7 +58,7 @@
             '[' + time + '] [' + entry.type + '] ' + entry.message,
             entry.file ? '発生元: ' + entry.file + (entry.line ? ':' + entry.line + (entry.column ? ':' + entry.column : '') : '') : '',
             entry.detail || ''
-          ].filter(Boolean).join('\\n');
+          ].filter(Boolean).join('\n');
         };
         const render = () => {
           const panel = document.getElementById('startup-status');
@@ -70,7 +70,7 @@
           if (count) {
             panel.hidden = false;
             if (message) message.textContent = 'Night Hotel 診断ログ（' + count + '件）';
-            output.value = entries.map(format).join('\\n\\n');
+            output.value = entries.map(format).join('\n\n');
             if (copy) copy.hidden = false;
           } else if (ready) {
             panel.hidden = true;
@@ -175,7 +175,7 @@
       const panel = document.getElementById('startup-status');
       const show = (lines) => {
         window.NightHotelDiagnostics?.record('STARTUP', lines[1] || lines[0], {
-          detail: lines.slice(2).join('\\n')
+          detail: lines.slice(2).join('\n')
         });
       };
       const imports = JSON.parse(
