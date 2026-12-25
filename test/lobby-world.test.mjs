@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
-test('Night Hotel uses the existing compact Metaroom sample lobby design', async () => {
+test('Night Hotel keeps the 12 m lobby footprint and registers its own room interactions', async () => {
   const [main, plugin, lobby, shoji] = await Promise.all([
     read('../src/main.js'),
     read('../plugins/nighthotel-lobby/index.js'),
@@ -32,7 +32,7 @@ test('Night Hotel uses the existing compact Metaroom sample lobby design', async
   assert.match(plugin, /context\.register\('interactable', 'grand-lobby-reception-bell'/);
 });
 
-test('the original mezzanine and stair supports fit inside the 8 m lobby', async () => {
+test('the relocated north mezzanine and stair supports fit inside the 12 m lobby', async () => {
   const secondFloorText = await read('../rooms/grand-lobby/second-floor.js');
   assert.equal(L.upperY, 2.8);
   assert.equal(L.staircase.steps, 24);
@@ -42,7 +42,7 @@ test('the original mezzanine and stair supports fit inside the 8 m lobby', async
     assert.ok(area.minZ >= L.minZ && area.maxZ <= L.maxZ);
   }
   assert.match(secondFloorText, /STAIR =/);
-  assert.equal(isUnderGrandMezzanine({ x: 0, z: -3 }), true);
+  assert.equal(isUnderGrandMezzanine({ x: 0, z: 3 }), true);
   assert.equal(isUnderGrandMezzanine({ x: 0, z: 0 }), false);
-  assert.equal(isUnderGrandMezzanine({ x: 3.5, z: -3.5 }), true);
+  assert.equal(isUnderGrandMezzanine({ x: 3.5, z: 3.5 }), true);
 });
