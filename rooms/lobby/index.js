@@ -4,6 +4,7 @@ import { freezeStatic, mergeStaticMeshes } from 'metaroom/static-batch.js';
 import { HOTEL_ENTRANCE } from './doorway.js';
 import { DOOR_OPENING, wallSpans } from '../doorway.js';
 import { createHotelChandelier } from '../hotel-chandelier.js';
+import { createEntrance } from '../which-shoji/entrance.js';
 
 function canvasTexture(paint, repeat = 1) {
   const canvas = document.createElement('canvas');
@@ -125,64 +126,26 @@ export function createLobby(room, half, ceiling) {
       for (const y of [0.09, 0.92, ceiling - 0.05]) box(0, y, s * (half - 0.045), half * 2, 0.10, 0.09, dark);
     }
   }
-  // Shoji-style sliding entrance: a restrained Japanese accent beside the hotel-first reception.
+  // The Which Shoji entrance reuses its real sliding-door and noren asset.
   {
-    const { z, width, height } = SHOJI_ENTRY;
-    const x = -half + 0.015;
-    const frameMat = bronze;
-    for (const side of [-1, 1]) {
-      box(x + side * (width / 2 + 0.07), height / 2, z, 0.15, height + 0.16, 0.20, walnut);
-      box(x + side * (width / 2 + 0.015), height / 2, z + 0.11, 0.035, height, 0.035, bronze);
-    }
-    box(x, height + 0.06, z, width + 0.25, 0.16, 0.22, walnut);
-    box(x, 0.08, z, width + 0.18, 0.12, 0.32, dark);
-    for (const side of [-1, 1]) {
-      const leafX = x + side * width * 0.245;
-      box(leafX, height / 2, z + 0.10, width * 0.49, height - 0.08, 0.045, cream);
-      for (const edge of [-1, 1]) {
-        box(leafX + edge * (width * 0.245 - 0.035), height / 2, z + 0.14, 0.07, height - 0.08, 0.07, walnut);
-        box(leafX, 0.12 + edge * (height / 2 - 0.06), z + 0.14, width * 0.49, 0.07, 0.07, walnut);
-      }
-      for (let i = 1; i <= 4; i++) box(leafX + (i - 2.5) * (width * 0.49 / 5), height / 2, z + 0.145, 0.025, height - 0.13, 0.025, walnut);
-      for (const y of [0.62, 1.12, 1.62]) box(leafX, y, z + 0.145, width * 0.49 - 0.12, 0.025, 0.025, walnut);
-      box(leafX, height / 2, z + 0.18, width * 0.49 - 0.15, height - 0.28, 0.012, material(0xe9dfc9, { transparent: true, opacity: 0.42 }));
-    }
-    // Brass plaque and a warm lantern make this a destination, not a blank hole.
-    box(x, height + 0.31, z + 0.02, 1.25, 0.28, 0.07, dark);
-    box(x, height + 0.31, z + 0.065, 1.16, 0.19, 0.025, bronze);
-    box(x, height + 0.31, z + 0.082, 1.10, 0.15, 0.018, dark);
-    for (const side of [-1, 1]) {
-      box(x + side * 1.42, 1.65, z, 0.13, 0.34, 0.16, bronze);
-      box(x + side * 1.42, 1.65, z + 0.10, 0.08, 0.23, 0.08, lamp);
-    }
+    const { z } = SHOJI_ENTRY;
+    const entrance = createEntrance(group, {
+      box(parent, mat, x, y, z, w, h, d) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        mesh.position.set(x, y, z); parent.add(mesh); return mesh;
+      },
+      mesh(parent, geometry, mat, x, y, z) {
+        const mesh = new THREE.Mesh(geometry, mat);
+        mesh.position.set(x, y, z); parent.add(mesh); return mesh;
+      },
+      wood: walnut, paper: cream, pale: bronze, cloth: curtain, beyond: dark
+    });
+    entrance.root.name = 'ryokan-garden-entrance';
+    entrance.root.position.set(-half + 0.015, 0, z);
+    entrance.root.rotation.y = Math.PI / 2;
+    // Keep the entrance controller available to Which Shoji's transition animation.
+    entrance.root.userData.entrance = entrance;
   }
-  // A real opening through every wall layer, including the wainscot and trims.
-  const { x: entryX } = HOTEL_ENTRANCE;
-  const { width, height } = DOOR_OPENING;
-  for (const [left, right] of wallSpans(-half, half, entryX, width)) {
-    const x = (left + right) / 2;
-    const w = right - left;
-    box(x, ceiling / 2, -half - 0.04, w, ceiling, 0.08, cream);
-    box(x, 0.48, -half + 0.045, w, 0.82, 0.075, walnut);
-    panels(x, -half + 0.09, w - 0.2, true);
-    for (const y of [0.09, 0.92, ceiling - 0.05]) box(x, y, -half + 0.045, w, 0.10, 0.09, dark);
-  }
-  box(entryX, (height + ceiling) / 2, -half - 0.04, width, ceiling - height, 0.08, cream);
-  box(entryX, ceiling - 0.05, -half + 0.045, width, 0.10, 0.09, dark);
-  // The casing hides where the wall layers meet the opening.
-  for (const side of [-1, 1]) box(entryX + side * (width / 2 + 0.045), height / 2, -half + 0.04, 0.1, height, 0.16, dark);
-  box(entryX, height + 0.055, -half + 0.04, width + 0.3, 0.12, 0.2, dark);
-  // A short, dark vestibule makes the entrance look like a real passage.
-  const corridorDepth = 1.8;
-  const corridorZ = -half - corridorDepth / 2;
-  box(entryX, -0.035, corridorZ, width, 0.07, corridorDepth, dark);
-  box(entryX, ceiling + 0.05, corridorZ, width, 0.10, corridorDepth, dark);
-  for (const side of [-1, 1]) {
-    const x = entryX + side * (width / 2 + 0.05);
-    box(x, ceiling / 2, corridorZ, 0.10, ceiling, corridorDepth, cream);
-    box(x - side * 0.07, 0.44, corridorZ, 0.06, 0.88, corridorDepth, walnut);
-  }
-  box(entryX, ceiling / 2, -half - corridorDepth, width + 0.2, ceiling, 0.10, material(0x100c0b));
   for (const x of [-3.65, -1.25, 1.25, 3.65]) {
     box(x, 1.4, 3.90, 0.12, 2.8, 0.18, dark);
     box(x, 0.12, 3.89, 0.17, 0.24, 0.23, dark);
