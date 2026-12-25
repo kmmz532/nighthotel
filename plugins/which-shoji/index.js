@@ -31,7 +31,6 @@ import './style.css';
 import { createWhichShoji } from '../../rooms/which-shoji/index.js';
 import { requiresCover } from '../../rooms/which-shoji/shelter-layout.js';
 import { chapterAt, CREST_LABELS, kanjiNumber, daijiNumber, ENTRY, ROOM_COUNT, ROOM_DEPTH, SHOJI_ROOM, SHOJI_ORIGIN, SPAWN, roomKanji, roomNumber } from '../../rooms/which-shoji/layout.js';
-import { HOTEL_ENTRANCE } from '../../rooms/lobby/doorway.js';
 
 // Rooms that still say where to go; later ones show a task only when there is one.
 const INTRO_ROOMS = 3;
@@ -235,7 +234,7 @@ export default function whichShoji() {
       });
       // The lobby façade and the back of the reception share the same sliding-door controller.
       let facade = null;
-      const outer = () => (facade ??= scene.getObjectByName('ryokan-garden-entrance')?.userData.entrance ?? null);
+      const outer = () => (facade ??= scene.getObjectByName('which-shoji-lobby-entrance')?.userData.entrance ?? null);
       const passage = createPassage({ walkTo: stage.walkTo, reach: handle => playReach(player, handle),
         sound: at => sound.play('shoji-slide', .6, undefined, at) });
       // A hand reaches out first, and the action follows when it arrives.
