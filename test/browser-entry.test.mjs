@@ -23,7 +23,7 @@ test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Mod
   assert.match(html, /<script type="module">\s*import\('\.\/src\/main\.js'\)\.catch\(/);
   assert.doesNotMatch(html, /startup-status|startup-error|NightHotelDiagnostics|fetch\(url, \{ cache: 'reload' \}\)/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
-  assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf("import('./src/main.js')"));
+  assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf("import('./src/" + "main.js')"));
   const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
   assert.match(main, /\['voxel', 'pixel'\]\.map/);
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
