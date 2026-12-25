@@ -17,7 +17,7 @@ test('shoji passage keeps idle rendering alive through reach and door-open phase
   const leave = passage.leave(() => door, { x: 0, z: 0 }, { x: 0, z: 1 });
   assert.equal(leave(1 / 60), false);
   assert.equal(passage.walking(), true, 'reach phase must continue rendering');
-  for (let i = 0; i < 17; i++) {
+  for (let i = 0; i < 60; i++) {
     assert.equal(leave(1 / 60), false);
     assert.equal(passage.walking(), true, 'door opening phase must continue rendering');
   }
