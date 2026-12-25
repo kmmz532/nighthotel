@@ -124,11 +124,11 @@ export function createShojiCompanion({ session, world, paused, join, leave, part
       const hard = run.difficulty === 'hard';
       if (hard && (previousRun !== run || !bodyRecord || !contains(bodyRecord.position))) return [];
       const room = hard ? locate(bodyRecord.position) : run.next;
-      const facts = [['sample.shoji.objective.passage']];
-      if (run.isBlackout(room)) facts[0] = ['sample.shoji.objective.blackout'];
-      else if (run.plan[room]?.mode === 'key' && !run.hasKey(room)) facts[0] = ['sample.shoji.objective.key'];
+      const facts = [['shoji.objective.passage']];
+      if (run.isBlackout(room)) facts[0] = ['shoji.objective.blackout'];
+      else if (run.plan[room]?.mode === 'key' && !run.hasKey(room)) facts[0] = ['shoji.objective.key'];
       const encounter = perceivedThreat(run);
-      if (encounter) facts.push(['sample.shoji.encounter.' + encounter.kind + '.' + encounter.phase,
+      if (encounter) facts.push(['shoji.encounter.' + encounter.kind + '.' + encounter.phase,
         hard ? { time: '?' } : { time: Math.ceil(encounter.duration - encounter.time) }]);
       return [['hotel.ai.room', { number: Math.min(ROOM_COUNT, room + 1), count: ROOM_COUNT }], ...facts];
     },
