@@ -216,14 +216,12 @@ export function createGrandLobby(roomGroup, stairsApi) {
     for (const dz of [-1.08, 1.08]) {
       box(L.maxX - 0.28, 2.05, z + dz, 0.025, 3.60, 0.045, M.brassDark);
     }
-    light(L.maxX - 0.62, 2.9, z, 0.55, 3.3, 0xffd5a3);
   }
   for (const z of [-6.2, -2.1, 2.1, 6.2]) {
     box(L.maxX - 0.42, 2.85, z, 0.11, 0.42, 0.34, M.brassDark);
     box(L.maxX - 0.49, 2.96, z, 0.16, 0.08, 0.22, M.brass);
     const shade = add(new THREE.SphereGeometry(0.14, 16, 12), L.maxX - 0.55, 2.75, z, M.glow);
     shade.scale.set(0.7, 1.0, 0.9);
-    light(L.maxX - 0.78, 2.78, z, 0.72, 3.8, 0xffd7a5);
   }
 
   // Rear reception wall: symmetrical Art-Deco panels around the hotel's name.
@@ -513,8 +511,9 @@ export function createGrandLobby(roomGroup, stairsApi) {
   for (const x of [-7.8, -3.4, 3.4, 7.8]) {
     light(x, 5.5, -1.8, 0.8, 5.0);
   }
-  for (const z of [-6.2, -1.2, 3.8, 8.3]) {
-    light(10.9, L.upperY + 0.9, z, 0.5, 3.0);
+  // Upper-floor sconces are emissive; keep only two real point lights on mobile.
+  for (const z of [-4.2, 4.2]) {
+    light(10.9, L.upperY + 0.9, z, 0.42, 3.0);
   }
 
 
