@@ -260,14 +260,14 @@ export function createLobby(room, half, ceiling) {
     box(x, galleryY - 0.09, 0.55, 2.65, 0.18, 11.35, palette.walnut);
     colliders.push({
       minX: x - 1.33, maxX: x + 1.33, minZ: -5.2, maxZ: 6.3,
-      minY: galleryY - 0.18, height: 0.18, topY: galleryY
+      minY: galleryY - 0.18, height: galleryY, topY: galleryY
     });
     const railX = x < 0 ? -4.36 : 4.36;
     box(railX, galleryY + 0.55, 0.55, 0.09, 1.10, 11.35, palette.walnut);
     box(railX, galleryY + 1.08, 0.55, 0.13, 0.08, 11.35, palette.brass);
     colliders.push({
       minX: railX - 0.06, maxX: railX + 0.06, minZ: -5.12, maxZ: 6.22,
-      minY: galleryY, height: 1.10
+      minY: galleryY, height: galleryY + 1.10
     });
     for (let z = -4.8; z <= 5.8; z += 1.5) {
       box(railX, galleryY + 0.55, z, 0.12, 1.10, 0.12, palette.brassDark);
@@ -291,7 +291,7 @@ export function createLobby(room, half, ceiling) {
     box(5.45, top - 0.06, z, 1.55, 0.12, 0.24, palette.walnut);
     colliders.push({
       minX: 4.66, maxX: 6.24, minZ: z - 0.12, maxZ: z + 0.12,
-      minY: top - 0.12, height: 0.12, topY: top
+      minY: top - 0.12, height: top, topY: top
     });
   }
   for (const x of [4.62, 6.28]) {
@@ -301,7 +301,7 @@ export function createLobby(room, half, ceiling) {
       const base = progress * galleryY;
       box(x, base + 0.48, z, 0.08, 0.96, 0.08, palette.brassDark);
     }
-    colliders.push({ minX: x - 0.06, maxX: x + 0.06, minZ: -5.10, maxZ: 0.55, minY: 0.96, height: 2.95 });
+    colliders.push({ minX: x - 0.06, maxX: x + 0.06, minZ: -5.10, maxZ: 0.55, minY: 0.96, height: galleryY + 0.96 });
     const start = new THREE.Vector3(x, 0.96, -5.05);
     const end = new THREE.Vector3(x, galleryY + 0.96, -5.05 + stairCount * stairRun);
     const direction = end.clone().sub(start);
