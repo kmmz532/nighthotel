@@ -311,7 +311,13 @@ export function createGrandLobby(roomGroup, stairsApi) {
         part(new THREE.BoxGeometry(0.075, 0.25, 0.075), side * 1.10, 0.14, zOffset, M.walnutDark);
       }
     }
-    colliders.push(positionCollider(x, z, 1.42, 2.9, 0, 1.35));
+    const sideFacing = Math.abs(Math.sin(facing)) > 0.7;
+    colliders.push(positionCollider(
+      x, z,
+      sideFacing ? 1.42 : 2.9,
+      sideFacing ? 2.9 : 1.42,
+      0, 1.35
+    ));
     for (const offset of [-0.55, 0.55]) {
       seats.push({
         id: 'lounge-' + x + '-' + (offset < 0 ? 'a' : 'b'),

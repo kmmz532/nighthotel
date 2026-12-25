@@ -133,6 +133,8 @@ test('lobby interactions and seats use Metaroom registries with matching object 
   assert.match(lobby, /x: x \+ Math\.cos\(facing\) \* offset/);
   assert.match(lobby, /wz: z - Math\.sin\(facing\) \* offset/);
   assert.match(lobby, /approachDistance: 0\.75/);
+  assert.match(lobby, /sideFacing \? 1\.42 : 2\.9/);
+  assert.match(lobby, /sideFacing \? 2\.9 : 1\.42/);
   assert.match(lobby, /approachDistance: 0\.72/);
   assert.match(lobby, /blocksInteraction: false/);
   assert.match(lobby, /bell\.userData\.moving = true/);
