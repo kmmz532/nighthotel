@@ -449,10 +449,10 @@ export function createLobby(room, stairsApi) {
   }
 
   const rearPosts = [];
-  for (let x = -9.9; x <= 9.9; x += 1.0) rearPosts.push([x, 9.5]);
+  for (let x = -8.9; x <= 8.9; x += 1.0) rearPosts.push([x, 9.5]);
   galleryRail(
-    [-10.05, upperY + 1.02, 9.5],
-    [10.05, upperY + 1.02, 9.5],
+    [-9.0, upperY + 1.02, 9.5],
+    [9.0, upperY + 1.02, 9.5],
     rearPosts
   );
 

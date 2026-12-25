@@ -108,9 +108,9 @@ test('the two galleries connect to the rear bridge through their landings', () =
   assert.equal(west.maxZ, rear.minZ);
   assert.equal(east.maxZ, rear.minZ);
   assert.equal(west.maxX, westLanding.minX);
-  assert.equal(east.minX, eastLanding.maxX);
-  assert.ok(overlaps(westLanding, west));
-  assert.ok(overlaps(eastLanding, east));
+  assert.equal(eastLanding.maxX, east.minX);
+  assert.ok(west.minZ < westLanding.maxZ && west.maxZ > westLanding.minZ);
+  assert.ok(east.minZ < eastLanding.maxZ && east.maxZ > eastLanding.minZ);
 });
 
 test('upper-floor ceiling detection matches the walkable floors', () => {
