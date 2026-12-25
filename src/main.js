@@ -8,7 +8,6 @@ import multiplayer from 'metaroom/plugins/multiplayer';
 const Metaroom = globalThis.Metaroom;
 if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。');
 
-const THREE = Metaroom.THREE;
 const app = Metaroom.createMetaroom({
   title: 'Night Hotel',
   lang: [hotelLang],
@@ -33,7 +32,7 @@ app.host.use(multiplayer({
 app.host.use(portal({ room: 'room' }));
 
 app.host.use(nightHotel({
-  roomGroup: hub,
+  roomGroup,
   entrance: { x: 2.9, z: -3.99 },
   returnPosition: { x: 2.9, z: -2.5 }
 }));
