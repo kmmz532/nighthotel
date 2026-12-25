@@ -147,13 +147,13 @@ export function createStaircase({
       const railBase = sideX * side;
       for (let index = 0; index < postCount; index++) {
         const localZ = run * index / (postCount - 1);
-        const baseY = y + height * (localZ / run);
+        const baseY = height * (localZ / run);
         const start = new THREE.Vector3(railBase, baseY, localZ);
         const end = new THREE.Vector3(railBase, baseY + railHeight, localZ);
         addRailSegment(railGroup, start, end, 0.035, materials.rail);
       }
-      const startY = y + railHeight;
-      const endY = y + height + railHeight;
+      const startY = railHeight;
+      const endY = height + railHeight;
       addRailSegment(railGroup,
         new THREE.Vector3(railBase, startY, 0),
         new THREE.Vector3(railBase, endY, run),
