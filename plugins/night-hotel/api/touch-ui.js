@@ -7,7 +7,7 @@ export function createHotelTouchUi({hud,app,hooks,player,t}){
  const buttons=new Map();
  function run(id){
   if(app.ui.modal.isOpen()||!hooks.applyFilters('input:command',true,id))return;
-  app.controls.run(id);
+  app.input.controls.run(id);
  }
  for(const [id,icon] of [['prone','crawl'],['crouch','crouch'],['jump','jump']]){
   const button=document.createElement('button');button.type='button';button.className='night-hotel-touch-button';
