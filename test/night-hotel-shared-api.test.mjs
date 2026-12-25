@@ -126,7 +126,7 @@ test('number keys use the plugin context UI API and respect open UI', () => {
 test('touch menu and view buttons dispatch through the plugin input API', () => {
   const oldDocument = globalThis.document;
   const makeNode = () => ({
-    children: [], listeners: new Map(), attributes: {},
+    children: [], listeners: new Map(), attributes: {}, dataset: {},
     append(...nodes) { this.children.push(...nodes); },
     addEventListener(type, listener) { this.listeners.set(type, listener); },
     setAttribute(name, value) { this.attributes[name] = value; },
