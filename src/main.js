@@ -42,7 +42,7 @@ const nightHotelAvatars = ['voxel', 'pixel'].map((id) =>
 ).filter(Boolean);
 
 Metaroom.createPlayer(app, {
-  spawn: [0, 0, -10.7],
+  spawn: [0, 0, 2],
   touchControls: true,
   avatar: {
     defaultModels: nightHotelAvatars

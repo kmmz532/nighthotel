@@ -10,11 +10,10 @@ export default function nightHotelLobby() {
       const { scene } = context.render;
       const { player } = context;
       const roomGroup = new THREE.Group();
-      roomGroup.name = 'night-hotel-grand-lobby';
+      roomGroup.name = 'night-hotel-lobby';
       scene.add(roomGroup);
 
-      const stairs = context.plugin('stairs');
-      const { colliders, seats, surfaceAt, bell } = createGrandLobby(roomGroup, stairs);
+      const { colliders, seats, surfaceAt, bell } = createGrandLobby(roomGroup);
 
       context.register('room', 'room', {
         avatarCollision: 'soft',
@@ -23,7 +22,7 @@ export default function nightHotelLobby() {
           bounds: {
             minX: L.minX,
             maxX: L.maxX,
-            minZ: L.minZ - 0.75,
+            minZ: L.minZ - 0.65,
             maxZ: L.maxZ
           }
         },
@@ -38,7 +37,7 @@ export default function nightHotelLobby() {
         )
       });
 
-      // Metaroomの座席はRoom.seatsではなくseatレジストリへ登録する。
+      // Sampleロビーの席をMetaroomのseatレジストリへ登録する。
       for (const [index, seat] of seats.entries()) {
         context.register('seat', 'grand-lobby-' + index, {
           seat: {
@@ -55,17 +54,17 @@ export default function nightHotelLobby() {
         action() {
           if (context.plugin('portal').room() !== 'room') return null;
           const position = player.group.position;
-          const distance = Math.hypot(position.x - 1.1, position.z - 8.48);
-          if (distance > 1.3 || position.y > 0.5 || player.sitState.active) return null;
+          if (Math.hypot(position.x - 1.97, position.z + 1.52) > 1.3 ||
+              position.y > 0.5 || player.sitState.active) return null;
           return {
-            target: { x: 1.1, y: 1.5, z: 8.48 },
+            target: { x: 1.97, y: 0.98, z: -1.52 },
             name: '受付ベル',
             verb: '鳴らす',
             reach: 1.3,
             run() {
               const current = player.group.position;
               if (context.plugin('portal').room() !== 'room' ||
-                  Math.hypot(current.x - 1.1, current.z - 8.48) > 1.3) return;
+                  Math.hypot(current.x - 1.97, current.z + 1.52) > 1.3) return;
               bellPulse = 0.42;
               context.ui.showToast('チリン♪');
             }
