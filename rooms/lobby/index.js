@@ -234,11 +234,11 @@ export function createLobby(room, half, ceiling) {
     }
     seats.push({ x, wz: z - 0.02, seatY: 0.62, faceYaw: rotation });
   };
-  sofa(-3.8, 0.55, Math.PI / 2);
-  sofa(3.8, 0.55, -Math.PI / 2);
+  sofa(-3.8, 1.55, Math.PI / 2);
+  sofa(3.8, 1.55, -Math.PI / 2);
   colliders.push(
-    { minX: -4.28, maxX: -3.32, minZ: -0.22, maxZ: 1.32, topY: 0.62 },
-    { minX: 3.32, maxX: 4.28, minZ: -0.22, maxZ: 1.32, topY: 0.62 }
+    { minX: -4.28, maxX: -3.32, minZ: 0.78, maxZ: 2.32, topY: 0.62 },
+    { minX: 3.32, maxX: 4.28, minZ: 0.78, maxZ: 2.32, topY: 0.62 }
   );
   box(0, 0.40, 0.70, 0.94, 0.08, 0.94, palette.walnut);
   soft(0, 0.47, 0.70, 1.02, 0.07, 1.02, palette.brass, 0.035);
