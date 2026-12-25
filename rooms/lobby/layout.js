@@ -52,7 +52,7 @@ export const LOBBY_LAYOUT = Object.freeze({
     rect('east-gallery', 10.05, 11.78, -10.3, 9.5),
     rect('east-landing', eastStair.landing.minX, eastStair.landing.maxX,
       eastStair.landing.minZ, eastStair.landing.maxZ),
-    rect('rear-gallery', -10.05, 10.05, 9.5, 11.78)
+    rect('rear-gallery', -11.78, 11.78, 9.5, 11.78)
   ]),
   clearPaths: Object.freeze([
     rect('正面玄関から受付への中央大通路', -2.8, 2.8, -11.5, 8.35),

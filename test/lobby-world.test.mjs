@@ -109,6 +109,8 @@ test('the two galleries connect to the rear bridge through their landings', () =
   const eastLanding = LOBBY_LAYOUT.upperFloors.find(area => area.id === 'east-landing');
   assert.equal(west.maxZ, rear.minZ);
   assert.equal(east.maxZ, rear.minZ);
+  assert.ok(Math.min(west.maxX, rear.maxX) > Math.max(west.minX, rear.minX));
+  assert.ok(Math.min(east.maxX, rear.maxX) > Math.max(east.minX, rear.minX));
   assert.equal(west.maxX, westLanding.minX);
   assert.equal(eastLanding.maxX, east.minX);
   assert.ok(west.minZ < westLanding.maxZ && west.maxZ > westLanding.minZ);
