@@ -23,7 +23,7 @@ export default function nightHotelLobby() {
         group: roomGroup,
         camera: { bounds: { minX: -HALF, maxX: HALF, minZ: -HALF - 0.65, maxZ: HALF } },
         colliders: () => colliders,
-        supports: () => colliders.filter((box) => box.topY !== undefined)
+        supports: () => colliders.filter((box) => box.topY !== undefined && !box.id?.startsWith('stairs-rail-'))
       });
 
       context.hooks.filter('floor:surface', (surface, position) =>
@@ -34,7 +34,6 @@ export default function nightHotelLobby() {
 
       context.onDispose(() => {
         scene.remove(roomGroup);
-        stair.dispose();
       });
       return { roomGroup, seats, surfaceAt, ceiling: CEILING, stair };
     }
