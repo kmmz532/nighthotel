@@ -101,19 +101,63 @@ test('item slots are used by a press, and a long touch discards without using th
     assert.deepEqual(calls, [['use', 0], ['discard', 0], ['use', 0]]);
   } finally { globalThis.document = old; }
 });
-test('number keys press a slot only while the game accepts them', () => {
-  let guard, enabled = true, dialog = false;
+test('number keys use the plugin context UI API and respect open UI', () => {
+  let guard, enabled = true, modal = false, menu = false, dialog = false;
   const pressed = [];
   api.registerSlotKeys({
     hooks: { guard: (name, run) => { guard = run; } }, enabled: () => enabled, press: (i) => pressed.push(i),
-    app: { modal: { isOpen: () => false }, menu: { state: { open: false } }, dialog: { isDialogOpen: () => dialog } }
+    app: {
+      ui: { modal: { isOpen: () => modal }, dialog: { isDialogOpen: () => dialog } },
+      menu: { state: { get open() { return menu; } } }
+    }
   });
-  const key = (code, more) => guard({ code, target: {}, preventDefault() {}, ...more });
+  const key = (code, more = {}) => guard({ code, target: { closest: () => null }, preventDefault() {}, ...more });
   assert.equal(key('Digit3'), false);
   assert.equal(key('Digit6'), true);
   assert.equal(key('KeyA'), true);
   assert.equal(key('Digit1', { ctrlKey: true }), true);
+  modal = true; assert.equal(key('Digit1'), true); modal = false;
+  menu = true; assert.equal(key('Digit1'), true); menu = false;
   dialog = true; assert.equal(key('Digit1'), true); dialog = false;
   enabled = false; assert.equal(key('Digit1'), true);
   assert.deepEqual(pressed, [2]);
+});
+
+test('touch menu and view buttons dispatch through the plugin input API', () => {
+  const oldDocument = globalThis.document;
+  const makeNode = () => ({
+    children: [], listeners: new Map(), attributes: {},
+    append(...nodes) { this.children.push(...nodes); },
+    addEventListener(type, listener) { this.listeners.set(type, listener); },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    toggleAttribute(name, enabled) { if (enabled) this.attributes[name] = ''; else delete this.attributes[name]; },
+    hasAttribute(name) { return Object.hasOwn(this.attributes, name); },
+    click() { this.listeners.get('click')?.(); }
+  });
+  globalThis.document = { createElement: makeNode };
+  try {
+    const commands = [];
+    const hud = makeNode();
+    const app = {
+      ui: { modal: { isOpen: () => false } },
+      input: { controls: { run: (id) => { commands.push(id); return true; } } }
+    };
+    const hooks = { applyFilters: (name, allowed, id) => {
+      assert.equal(name, 'input:command');
+      assert.equal(allowed, true);
+      assert.ok(['menu', 'cycleView', 'prone', 'crouch', 'jump'].includes(id));
+      return true;
+    } };
+    const player = {
+      view: { state: { mode: 1 } },
+      movement: { isProne: () => false, state: { deepCrouchBlend: 0 } }
+    };
+    api.createHotelTouchUi({ hud, app, hooks, player, t: (key) => key });
+    const panel = hud.children[0];
+    panel.children[0].click();
+    panel.children[1].click();
+    assert.deepEqual(commands, ['menu', 'cycleView']);
+  } finally {
+    globalThis.document = oldDocument;
+  }
 });
