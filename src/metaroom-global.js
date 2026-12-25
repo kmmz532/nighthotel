@@ -3,3 +3,4 @@ const api = globalThis.Metaroom;
 if (!api) throw new Error('metaroom.min.js を先に読み込んでください。');
 
 export const EntityObject = api.EntityObject;
+export const portalPlugin = api.portalPlugin;
