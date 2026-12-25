@@ -47,7 +47,7 @@ const terminal = (phase) => phase === 'failed' || phase === 'complete';
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
-export default function nightHotel({ roomGroup, entrance = HOTEL_ENTRANCE, returnPosition = { x: HOTEL_ENTRANCE.x, z: -2.5 }, extraEntrances = [] }) {
+export default function nightHotel({ roomGroup, entrance = HOTEL_ENTRANCE, returnPosition = { x: HOTEL_ENTRANCE.x, z: -5.8 }, extraEntrances = [] }) {
   return {
     id: TOPIC,
     requires: ['portal', 'audio', 'multiplayer'],
