@@ -73,14 +73,55 @@
     <script src="https://kmmz.jp/metaroom/metaroom.min.js?v=44680781"></script>
     <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=44680781"></script>
     <script type="module">
-      import('./src/main.js').catch((error) => {
-        const panel = document.getElementById('startup-status');
+      const panel = document.getElementById('startup-status');
+      const show = (lines) => {
         if (!panel) return;
         panel.hidden = false;
-        panel.textContent = 'Night Hotel の起動に失敗しました。\\n' +
-          (error?.stack || error?.message || String(error));
+        panel.textContent = lines.join('\\n');
+      };
+      const mainUrl = new URL('./src/main.js', document.baseURI);
+
+      try {
+        const response = await fetch(mainUrl, { cache: 'reload' });
+        const contentType = response.headers.get('content-type') || '(なし)';
+        const source = await response.text();
+
+        if (!response.ok) {
+          show([
+            'Night Hotel の起動に失敗しました。',
+            'main.js の取得に失敗しました。',
+            'HTTP: ' + response.status + ' ' + response.statusText,
+            'Content-Type: ' + contentType,
+            'URL: ' + response.url,
+            source.slice(0, 300)
+          ]);
+          throw new Error('main.js HTTP ' + response.status);
+        }
+
+        if (!/(javascript|ecmascript)/i.test(contentType)) {
+          show([
+            'Night Hotel の起動に失敗しました。',
+            'main.js が JavaScript として配信されていません。',
+            'HTTP: ' + response.status,
+            'Content-Type: ' + contentType,
+            'URL: ' + response.url,
+            source.slice(0, 300)
+          ]);
+          throw new Error('main.js の Content-Type が不正です: ' + contentType);
+        }
+
+        await import(mainUrl.href);
+      } catch (error) {
+        if (panel && panel.hidden) {
+          show([
+            'Night Hotel の起動に失敗しました。',
+            'main.js のHTTP取得は成功しましたが、モジュールの読み込みに失敗しました。',
+            'URL: ' + mainUrl.href,
+            error?.stack || error?.message || String(error)
+          ]);
+        }
         console.error('Night Hotel startup failed:', error);
-      });
+      }
     </script>
   </body>
 </html>
