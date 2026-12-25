@@ -20,7 +20,11 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
 
 test('起動時にMetaroom Scriptを先に読み込み、Night HotelはViteを要求しない', async () => {
   assert.match(html, /<script type="module" src="\.\/src\/main\.js"><\/script>/);
-  assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('./src/main.js'));
+  assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
+  assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('./src/main.js'));
+  const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
+  assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.filter/);
+  assert.match(main, /id === 'voxel' \|\| id === 'pixel'/);
   assert.equal(packageJson.devDependencies?.vite, undefined);
   assert.ok(Object.values(packageJson.scripts ?? {}).every((script) => !/\bvite\b/i.test(script)));
   await assert.rejects(access(resolve(root, 'vite.config.js')));
