@@ -32,7 +32,7 @@ import { closetPeekPose, closetCameraMode, outsideClosetCamera } from '../../roo
 import { lowPassOverlap, chaseVisualRoute, chaseIntroProgress, chaseSource } from '../../rooms/night-hotel/chase-layout.js';
 import { stopEmote } from 'metaroom/avatar/pose.js';
 import { chaseCrouchHint, guidanceFor, isProminent } from './guidance.js';
-import { keyLabel } from '../../../src/input/key-bindings.js';
+import { keyLabel } from 'metaroom/input/key-bindings.js';
 import { createHotelAnimation, reachParams } from './animation.js';
 import { createCompanionGame } from './companion-game.js';
 import { cleanReachMotion, motionDelay, UNLOCK_CONTACT, unlockTwist, reachTime } from './interaction-motion.js';

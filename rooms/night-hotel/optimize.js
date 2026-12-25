@@ -1,4 +1,4 @@
-import { collectReferencedObjects, mergeScope } from '../../../src/static-batch.js';
+import { collectReferencedObjects, mergeScope } from 'metaroom/static-batch.js';
 import { hotelRoomSteps, disposeHotel } from './index.js';
 
 // Merge the fixed parts of a finished room per material and stop recomputing their matrices.
