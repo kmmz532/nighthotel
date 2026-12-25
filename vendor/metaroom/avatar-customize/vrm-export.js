@@ -1,4 +1,4 @@
-import { cleanCustomValue, createUvIslandMask, customizationPalette, recolorPixels, shadePixels, stampStroke } from '../../avatar/appearance-model.js';
+import { cleanCustomValue, createUvIslandMask, customizationPalette, recolorPixels, shadePixels, stampStroke } from 'metaroom/avatar/appearance-model.js';
 import { compactVrm } from './vrm-compact.js';
 import { applyShape } from './vrm-shape.js';
 
