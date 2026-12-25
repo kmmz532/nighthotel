@@ -3,8 +3,8 @@
 import defaults from './config.json' with { type: 'json' };
 import en_us from './lang/en_us.json' with { type: 'json' };
 import ja_jp from './lang/ja_jp.json' with { type: 'json' };
-import { mergeConfig } from '../../config.js';
-import { loadPref, savePref } from '../../prefs.js';
+import { mergeConfig } from 'metaroom/config.js';
+import { loadPref, savePref } from 'metaroom/prefs.js';
 import { createChatBubbles } from './chat-bubbles.js';
 import { createChatOverlay } from './chat-overlay.js';
 

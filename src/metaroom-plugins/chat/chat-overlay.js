@@ -2,7 +2,7 @@
 // - 届いた発言は一定時間表示し、徐々に消す
 // - open() で入力欄を開き、Enter で送信、Esc で閉じる。開いている間は過去の発言も表示する
 // - 送信した文字列は onSend に渡す。送受信そのものはこの画面の外で行う
-import { createElement as el } from '../../util.js';
+import { createElement as el } from 'metaroom/util.js';
 
 export function createChatOverlay({ config, t, onSend, renderMessage = (parent, text) => parent.append(parent.ownerDocument.createTextNode(text)), suggestions = () => [], parent = document.body, toolbar }) {
   const root = el('div', 'chat-overlay');
