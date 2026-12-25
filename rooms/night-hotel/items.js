@@ -176,6 +176,20 @@ export function disposeItem(model){
  for(const resource of resources)resource.dispose();
  model.removeFromParent();
 }
+// Offscreen GPU capture can fail on mobile browsers after context pressure. Keep a real
+// pictogram in the inventory instead of silently degrading to a text-only slot.
+function fallbackItemThumbnail(id) {
+ const drawings = {
+  F: '<path d="M22 38h43l13 12v16L65 78H22z" fill="#343b3b" stroke="#c8a96e" stroke-width="4"/><path d="M78 48l15 8v12L78 76z" fill="#f5dfaa"/><path d="M29 43v26m8-26v26" stroke="#8d7959" stroke-width="3"/>',
+  P: '<path d="M30 76l39-45q9-9 17 0t-1 17L43 87" fill="none" stroke="#c8cbd0" stroke-width="8" stroke-linecap="round"/><path d="M26 78l15 12" stroke="#9b7848" stroke-width="8" stroke-linecap="round"/>',
+  L: '<rect x="35" y="35" width="38" height="54" rx="7" fill="#a98245" stroke="#e5c98c" stroke-width="4"/><path d="M40 29h27v10H40z" fill="#c5cbd0"/><path d="M56 25q-12-13 0-22 10 11 0 22" fill="#ffd47b"/>',
+  W: '<circle cx="54" cy="59" r="27" fill="#b18a4b" stroke="#e3c98e" stroke-width="5"/><circle cx="54" cy="59" r="20" fill="#e8dfc8"/><path d="M54 43v17l12 8" fill="none" stroke="#44382a" stroke-width="4" stroke-linecap="round"/><path d="M47 29h14v-9H47zM47 89h14v9H47z" fill="#b18a4b"/>',
+  S: '<path d="M44 27h21v12l10 12v34q0 8-8 8H42q-8 0-8-8V51l10-12z" fill="#d8e0dc" fill-opacity=".8" stroke="#d8c69e" stroke-width="4"/><path d="M39 62h31v18H39z" fill="#e7ddc6"/><path d="M44 27h21v10H44z" fill="#a47e4e"/>'
+ };
+ const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#39352e"/><stop offset="1" stop-color="#171613"/></linearGradient></defs><rect x="2" y="2" width="104" height="104" rx="8" fill="url(#bg)" stroke="#a88d61" stroke-width="2"/><g stroke-linejoin="round" stroke-linecap="round">'+(drawings[id] || '')+'</g></svg>';
+ return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
 // items: [[id, make]], where make returns a new model.
 export async function createItemThumbnails(renderer,items=[['F',()=>flashlightModel().model],['P',lockpickModel],['L',lighterModel],['W',watchModel],['S',saltModel]]){
  const urls={};
@@ -191,7 +205,7 @@ export async function createItemThumbnails(renderer,items=[['F',()=>flashlightMo
   const radius=Math.max(size.x,size.y,size.z)*.5;
   camera.position.set(1,.85,1.2).normalize().multiplyScalar(radius/Math.tan(Math.PI*32/360)*1.24);camera.lookAt(0,0,0);
   try{urls[id]=await renderToImageUrl(renderer,scene,camera,{width:112});}
-  catch(error){console.warn('Item thumbnail failed',id,error);/* The item name stays readable. */}
+  catch(error){console.warn('Item thumbnail failed; using the built-in icon',id,error);urls[id]=fallbackItemThumbnail(id);}
   disposeItem(model);pivot.removeFromParent();
  }
  return urls;
