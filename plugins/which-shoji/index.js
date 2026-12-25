@@ -31,17 +31,18 @@ import './style.css';
 import { createWhichShoji } from '../../rooms/which-shoji/index.js';
 import { requiresCover } from '../../rooms/which-shoji/shelter-layout.js';
 import { chapterAt, CREST_LABELS, kanjiNumber, daijiNumber, ENTRY, ROOM_COUNT, ROOM_DEPTH, SHOJI_ROOM, SHOJI_ORIGIN, SPAWN, roomKanji, roomNumber } from '../../rooms/which-shoji/layout.js';
-import { GARDEN } from '../../rooms/garden/layout.js';
-import { RYOKAN_SITE } from '../../rooms/garden/ryokan-site.js';
+import { HOTEL_ENTRANCE } from '../../rooms/lobby/doorway.js';
 
 // Rooms that still say where to go; later ones show a task only when there is one.
 const INTRO_ROOMS = 3;
 // On either side of the entrance: where the visitor takes hold of the door, and where the walk through it ends.
-const FACADE = GARDEN.z + RYOKAN_SITE.z + RYOKAN_SITE.depth / 2, WALL = SHOJI_ORIGIN.z + ROOM_DEPTH / 2 - .11;
-const OUTSIDE = { x: GARDEN.x + RYOKAN_SITE.x + ENTRANCE_OPENING_X, z: FACADE + 1 }, OUTSIDE_DOOR = { x: OUTSIDE.x, z: FACADE + .42 };
+const WALL = SHOJI_ORIGIN.z + ROOM_DEPTH / 2 - .11;
+// The shared lobby is the only exterior destination; no garden room or Sample coordinates are used.
+const LOBBY_DOOR = { x: -3.985, z: -1.35 };
+const OUTSIDE = { x: -2.65, z: LOBBY_DOOR.z }, OUTSIDE_DOOR = { x: -3.52, z: LOBBY_DOOR.z };
 const INSIDE = { x: SHOJI_ORIGIN.x - ENTRANCE_OPENING_X, z: WALL - 1 }, INSIDE_DOOR = { x: INSIDE.x, z: WALL - .42 };
-const GATE = { x: GARDEN.x + RYOKAN_SITE.x, z: GARDEN.z + RYOKAN_SITE.entranceZ };
-const RETURN = { x: GATE.x, z: GARDEN.z + RYOKAN_SITE.returnZ };
+const GATE = { x: -3.45, z: LOBBY_DOOR.z };
+const RETURN = { x: -2.45, z: LOBBY_DOOR.z };
 const checkpointsFor = difficulty => createCheckpointStore('metaroom.which-shoji.checkpoints.v1' + (difficulty === 'hard' ? '.hard' : ''), shojiCheckpoints(difficulty));
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
@@ -177,7 +178,7 @@ export default function whichShoji() {
         ledger.close({ instant: true }); run = null; curtain.hidden = true;
         coveredShelter = hiding = pending = null;
         sound.stop(); atmosphere.leave();
-        portal.setRoom('garden'); stage.place(RETURN, 0);
+        portal.setRoom('room'); stage.place(RETURN, 0);
       }
       function openResult() {
         if (!run || (!localFailure() && !run.complete)) return false;
@@ -232,7 +233,7 @@ export default function whichShoji() {
         group, build: world.build, bounds: world.bounds,
         colliders: () => world.colliders(!player.movement.jump.active && (player.movement.state.deepCrouchBlend > .75 || player.movement.state.proneBlend > .90)), supports: world.supports
       });
-      // The same doors stand on the façade in the garden and at the back of the reception.
+      // The lobby façade and the back of the reception share the same sliding-door controller.
       let facade = null;
       const outer = () => (facade ??= scene.getObjectByName('ryokan-garden-entrance')?.userData.entrance ?? null);
       const passage = createPassage({ walkTo: stage.walkTo, reach: handle => playReach(player, handle),
@@ -349,14 +350,14 @@ export default function whichShoji() {
       hooks.guard('action:find', () => !active() || !pending && !hiding);
       hooks.filter('render:rate', rate => outer()?.moving() || active() && (pending || hiding || world.entrance()?.moving() || world.doorsMoving()) ? Math.max(rate, 60) : rate);
       const inward = portal.add({
-        id: 'which-shoji-entrance', rooms: ['garden', SHOJI_ROOM], anchor: GATE,
+        id: 'which-shoji-entrance', rooms: ['room', SHOJI_ROOM], anchor: GATE,
         reach: 1.3, teleport: true, name: 'Which Shoji', verb: () => t('sample.shoji.enter'),
-        canUse: () => portal.room() === 'garden', destination: () => INSIDE_DOOR, facing: () => Math.PI,
+        canUse: () => portal.room() === 'room', destination: () => INSIDE_DOOR, facing: () => Math.PI,
         prepare: passage.leave(outer, OUTSIDE, OUTSIDE_DOOR), finish: passage.arrive(world.entrance, SPAWN)
       });
       const leave = (id, anchor, canUse = () => true, way = {}) => portal.add({
-        id, rooms: [SHOJI_ROOM, 'garden'], anchor, reach: 1.3, teleport: true,
-        name: () => t('sample.portal.garden'), verb: () => t('sample.shoji.leave'),
+        id, rooms: [SHOJI_ROOM, 'room'], anchor, reach: 1.3, teleport: true,
+        name: 'ホテルロビー', verb: () => t('sample.shoji.leave'),
         canUse: () => active() && canUse(), destination: () => RETURN, facing: () => 0, ...way
       });
       const back = leave('which-shoji-back', ENTRY, undefined, { destination: () => OUTSIDE_DOOR,
