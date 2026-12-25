@@ -21,7 +21,7 @@ jobs:
       - name: 単体テスト
         run: npm test
       - name: Lint
-        run: npm run lint -- --max-diagnostics=1000
+        run: npm run lint
       - name: 必須ファイルを確認
         run: |
           test -f index.html
