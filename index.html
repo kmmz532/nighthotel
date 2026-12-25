@@ -20,6 +20,31 @@
         white-space: pre-wrap;
       }
       #startup-status[hidden] { display: none; }
+      #startup-error {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 120px;
+        max-height: 38vh;
+        margin-top: 10px;
+        padding: 8px;
+        border: 1px solid #596273;
+        border-radius: 6px;
+        background: #111827;
+        color: #fff;
+        font: 12px/1.45 ui-monospace, monospace;
+        user-select: text;
+        white-space: pre-wrap;
+      }
+      #startup-copy {
+        margin-top: 8px;
+        padding: 8px 14px;
+        border: 1px solid #8793a8;
+        border-radius: 6px;
+        background: #354155;
+        color: #fff;
+        font: 14px system-ui, sans-serif;
+      }
     </style>
     <script>
       (() => {
@@ -27,7 +52,9 @@
           const panel = document.getElementById('startup-status');
           if (!panel) return;
           panel.hidden = false;
-          panel.textContent = message;
+          const output = document.getElementById('startup-error');
+          if (output) output.value = message;
+          else panel.textContent = message;
         };
         window.addEventListener('error', (event) => {
           const target = event.target;
@@ -47,6 +74,7 @@
       })();
     </script>
     <link rel="stylesheet" href="https://kmmz.jp/metaroom/metaroom.min.css?v=44680781" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kmmz532/metaroom@44680781dbb145516277b09ca8da15e488503a86/src/ui/side-dialog.css" />
     <link rel="stylesheet" href="./plugins/night-hotel/style.css" />
     <link rel="stylesheet" href="./plugins/night-hotel/fonts.css" />
     <link rel="stylesheet" href="./plugins/which-shoji/style.css" />
@@ -56,6 +84,7 @@
           "three": "./src/metaroom-three.js",
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/",
           "metaroom": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@44680781dbb145516277b09ca8da15e488503a86/src/index.js",
+          "metaroom/ui/side-dialog.js": "./vendor/metaroom/side-dialog.js",
           "metaroom/": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@44680781dbb145516277b09ca8da15e488503a86/src/",
           "@metaroom/avatar/": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom-avatar@ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0/src/",
           "idb": "https://esm.sh/idb@8.0.2",
@@ -69,7 +98,28 @@
   </head>
   <body>
     <div id="canvas-container"></div>
-    <div id="startup-status" role="status">Night Hotel を起動しています…</div>
+    <div id="startup-status" role="status">
+      <div id="startup-message">Night Hotel を起動しています…</div>
+      <textarea id="startup-error" aria-label="起動エラー詳細" readonly spellcheck="false"></textarea>
+      <button id="startup-copy" type="button" hidden>エラー内容をコピー</button>
+    </div>
+    <script>
+      (() => {
+        const button = document.getElementById('startup-copy');
+        const output = document.getElementById('startup-error');
+        button?.addEventListener('click', async () => {
+          const value = output?.value || '';
+          try {
+            await navigator.clipboard.writeText(value);
+            button.textContent = 'コピーしました';
+          } catch {
+            output?.focus();
+            output?.select();
+            button.textContent = '選択しました。コピーしてください';
+          }
+        });
+      })();
+    </script>
     <script src="https://kmmz.jp/metaroom/metaroom.min.js?v=44680781"></script>
     <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=44680781"></script>
     <script type="module">
@@ -79,7 +129,16 @@
         if (!panel) return;
         detailedFailureShown = true;
         panel.hidden = false;
-        panel.textContent = lines.join('\n');
+        const output = document.getElementById('startup-error');
+        const message = document.getElementById('startup-message');
+        if (output) {
+          if (message) message.textContent = lines[0] || 'Night Hotel の起動に失敗しました。';
+          output.value = lines.join('\n');
+          const copy = document.getElementById('startup-copy');
+          if (copy) copy.hidden = false;
+        } else {
+          panel.textContent = lines.join('\n');
+        }
       };
       const imports = JSON.parse(
         document.querySelector('script[type="importmap"]').textContent
@@ -158,7 +217,8 @@
               }
             }
           }
-          panel.textContent = 'Night Hotel の依存モジュールを確認中… ' + checked.size;
+          const message = document.getElementById('startup-message');
+          if (message) message.textContent = 'Night Hotel の依存モジュールを確認中… ' + checked.size;
         }
 
         await import(mainUrl.href);
