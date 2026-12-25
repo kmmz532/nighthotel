@@ -15,6 +15,7 @@ test('Night Hotel keeps the 12 m lobby footprint and registers its own room inte
   ]);
   assert.deepEqual([L.minX, L.maxX, L.minZ, L.maxZ, L.ceiling], [-6, 6, -6, 6, 5.6]);
   assert.deepEqual(HOTEL_ENTRANCE, { x: 2.9, z: -5.99 });
+  assert.deepEqual(L.reception, { x: -2.2, z: -2.5, bellX: -1.73, bellZ: -2.52, seatZ: -1.72 });
   assert.match(main, /spawn: \[0, 0, 2\]/);
   assert.match(plugin, /createGrandLobby\(roomGroup\)/);
   assert.match(plugin, /cameraCutaway,/);
