@@ -26,12 +26,6 @@ const app = Metaroom.createMetaroom({
 const { host } = app;
 
 // Script版の既定プラグインに含まれるChat・MultiplayerをAI本体が利用する。
-// AI本体をゲームアダプターより先に登録する。Sample専用の設定領域は使わない。
-host.use(aiCompanion({
-  avatars: globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS,
-  prefPrefix: 'nighthotel:ai-companion:'
-}));
-
 // Hotel と Which Shoji をつなぐ、独立した屋内ロビーを登録する。
 host.use(nightHotelLobby());
 const { roomGroup } = host.plugins.get('nighthotel-lobby');
