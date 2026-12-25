@@ -5,10 +5,8 @@ export function createHotelTouchUi({hud,app,hooks,player,t}){
  const view=document.createElement('button');view.type='button';view.className='night-hotel-touch-view';
  const actions=document.createElement('div');actions.className='night-hotel-touch-actions';
  const buttons=new Map();
- function run(id){
-  if(app.ui.modal.isOpen()||!hooks.applyFilters('input:command',true,id))return;
-  app.input.controls.run(id);
- }
+ function allowed(id){return !app.ui.modal.isOpen()&&hooks.applyFilters('input:command',true,id);}
+ function run(id){if(allowed(id))app.input.controls.run(id);}
  for(const [id,icon] of [['prone','crawl'],['crouch','crouch'],['jump','jump']]){
   const button=document.createElement('button');button.type='button';button.className='night-hotel-touch-button';
   button.dataset.command=id;
@@ -16,8 +14,8 @@ export function createHotelTouchUi({hud,app,hooks,player,t}){
   const label=document.createElement('span');label.textContent=t('hotel.touch.'+id);button.append(glyph,label);
   button.setAttribute('aria-label',label.textContent);button.addEventListener('click',()=>run(id));actions.append(button);buttons.set(id,button);
  }
- menu.addEventListener('click',()=>run('menu'));
- view.addEventListener('click',()=>run('cycleView'));
+ menu.addEventListener('click',()=>{if(allowed('menu'))app.menu.toggle();});
+ view.addEventListener('click',()=>{if(allowed('cycleView'))player.view.cycle();});
  panel.append(menu,view,actions);hud.append(panel);
  for(const name of ['pointerdown','pointerup','pointercancel','contextmenu'])panel.addEventListener(name,e=>e.stopPropagation());
  let mode=null;
