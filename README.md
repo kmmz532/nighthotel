@@ -5,39 +5,42 @@ Metaroom をエンジンとして利用する、Night Hotel と Which Shoji の�
 ## 方針
 
 - Sample の Hotel・Shoji の rooms / plugins / 素材をこのリポジトリへコピーして管理します。
-- 実行時・ビルド時に Metaroom の Sample ディレクトリは参照しません。
+- 実行時・公開時に Metaroom の Sample ディレクトリは参照しません。
 - Metaroom 本体は配布済みの `metaroom.min.js` / `metaroom.min.css` を読み込みます。
-- Metaroom の公開補助モジュールは npm/GitHub パッケージから利用し、Three.js はランタイムの `Metaroom.THREE` に統一します。
+- ブラウザー標準の ES Modules と Import Maps を使い、Vite のビルド工程を設けません。
+- Three.js は Metaroom ランタイムと同じ実体を利用します。別インスタンスを生成する構成にはしません。
 - Sample 側の既存実装は移植完了と比較検証が済むまで保持します。
 
 ## 開発
 
+Node.js 22 以降を用意し、依存関係をインストールします。
+
 ```sh
 npm install
-npm run dev
+npm test
+npm run lint
 ```
 
-## 検証・ビルド
+ブラウザーで動作確認する場合は、リポジトリのルートで静的 HTTP サーバーを起動します。
 
 ```sh
-npm run lint
-npm test
-npm run build
+python -m http.server 8000
 ```
+
+その後、`http://localhost:8000/` を開きます。HTML を直接 `file://` で開く方法は ES Modules の制約により使用できません。
 
 ## GitHub Pages への公開（Actions 不使用）
 
-Pages のデプロイは GitHub Actions に依存させません。ローカルでビルドし、生成物だけを専用の `gh-pages` ブランチへ push します。
+Pages のデプロイは GitHub Actions に依存させません。ビルドせず、リポジトリのソースを専用の `gh-pages` ブランチへ反映します。
 
 初回のみ GitHub リポジトリの **Settings → Pages → Build and deployment → Source** を **Deploy from a branch** にし、Branch を `gh-pages`、Folder を `/ (root)` に設定してください。
 
 以降、リポジトリを clone した作業環境で次を実行します。
 
 ```sh
-npm install
 npm run publish:pages
 ```
 
-`publish:pages` は `npm run build` を実行し、`dist/` の内容と `.nojekyll` だけを `gh-pages` に反映します。`main` のソースコードは変更しません。公開ブランチは生成物専用として扱い、更新時はそのブランチを生成物で置き換えます。
+`publish:pages` は現在のコミットをそのまま `gh-pages` に反映し、`.nojekyll` を追加します。`main` のソースコードは変更しません。公開ブランチは公開用コピーとして扱います。
 
-GitHub Actions の CI はテストとビルド検証専用です。Pages の公開処理は行いません。
+GitHub Actions の CI は単体テスト・静的解析・必須ファイルの確認を行い、Pages の公開処理は行いません。
