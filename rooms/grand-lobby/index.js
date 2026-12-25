@@ -450,25 +450,25 @@ export function createGrandLobby(roomGroup) {
   box(0, 1.82, -3.92, 1.81, 1.00, 0.02, art);
   // Sconces on the two middle posts.
   for (const x of [-1.25, 1.25]) {
-    box(x, 1.8, 3.8, 0.09, 0.34, 0.03, bronze);
-    rod(x, 1.72, 3.73, 0.05, 0.02, 0.05, bronze);
-    box(x, 1.71, 3.77, 0.02, 0.02, 0.08, bronze);
-    rod(x, 1.83, 3.73, 0.075, 0.05, 0.17, lamp, 20);
+    box(x, 1.8, 5.8, 0.09, 0.34, 0.03, bronze);
+    rod(x, 1.72, 5.73, 0.05, 0.02, 0.05, bronze);
+    box(x, 1.71, 5.77, 0.02, 0.02, 0.08, bronze);
+    rod(x, 1.83, 5.73, 0.075, 0.05, 0.17, lamp, 20);
   }
   // Night windows with sills and curtains.
   for (const x of [-2.2, 2.2]) {
     const glass = material(0x1e3945, { emissive: 0x315568, emissiveIntensity: 0.38, roughness: 0.2 });
-    box(x, 1.65, 3.95, 1.46, 1.25, 0.06, glass, false, false, northWall);
-    frame(x, 1.65, 3.93, 1.46, 1.25, 0.09, 0.14, walnut, northWall);
-    box(x, 1.65, 3.91, 0.035, 1.25, 0.04, walnut, false, false, northWall);
-    box(x, 1.65, 3.91, 1.46, 0.035, 0.04, walnut, false, false, northWall);
-    box(x, 0.97, 3.87, 1.74, 0.045, 0.24, walnut, false, false, northWall);
+    box(x, 1.65, 5.95, 1.46, 1.25, 0.06, glass, false, false, northWall);
+    frame(x, 1.65, 5.93, 1.46, 1.25, 0.09, 0.14, walnut, northWall);
+    box(x, 1.65, 5.91, 0.035, 1.25, 0.04, walnut, false, false, northWall);
+    box(x, 1.65, 5.91, 1.46, 0.035, 0.04, walnut, false, false, northWall);
+    box(x, 0.97, 5.87, 1.74, 0.045, 0.24, walnut, false, false, northWall);
     // Curtains on a rod, drawn to the sides.
-    rod(x, 2.43, 3.8, 0.014, 0.014, 1.86, bronze, 10, northWall).rotation.z = Math.PI / 2;
+    rod(x, 2.43, 5.8, 0.014, 0.014, 1.86, bronze, 10, northWall).rotation.z = Math.PI / 2;
     for (const side of [-1, 1]) {
-      add(new THREE.SphereGeometry(0.028, 12, 8), x + side * 0.93, 2.43, 3.8, bronze, 2.5, northWall);
-      box(x + side * 0.88, 2.43, 3.87, 0.02, 0.02, 0.14, bronze, false, false, northWall);
-      for (let i = 0; i < 5; i++) rod(x + side * (0.87 - i * 0.052), 1.715, 3.8 + (i % 2) * 0.018, 0.032, 0.036, 1.43, curtain, 10, northWall);
+      add(new THREE.SphereGeometry(0.028, 12, 8), x + side * 0.93, 2.43, 5.8, bronze, 2.5, northWall);
+      box(x + side * 0.88, 2.43, 5.87, 0.02, 0.02, 0.14, bronze, false, false, northWall);
+      for (let i = 0; i < 5; i++) rod(x + side * (0.87 - i * 0.052), 1.715, 5.8 + (i % 2) * 0.018, 0.032, 0.036, 1.43, curtain, 10, northWall);
     }
   }
   // ---- 2階（東壁沿いの階段＋北側メザニン） ----

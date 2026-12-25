@@ -23,7 +23,7 @@ export function stairSteps() {
 
 // 2階の床。階段レーン（x >= 2.94）の上には床を張らない（上る途中で床の判定に当たるため）。
 // 踊り場だけ最上段の北側に張る。
-export const MEZZANINE = { minX: -4, maxX: 2.94, minZ: -4, maxZ: -2.4, topY: LOBBY_FLOOR_Y };
+export const MEZZANINE = { minX: -6, maxX: 2.94, minZ: -6, maxZ: -2.4, topY: LOBBY_FLOOR_Y };
 export const LANDING = { minX: 2.94, maxX: 3.9, minZ: -4, maxZ: -3.36, topY: LOBBY_FLOOR_Y };
 
 // 階段本体のコライダーは stairs プラグイン（createStairs）が返す。ここは床と手すりだけ。

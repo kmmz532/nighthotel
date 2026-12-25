@@ -13,7 +13,7 @@ test('Night Hotel uses the existing compact Metaroom sample lobby design', async
     read('../rooms/grand-lobby/index.js'),
     read('../plugins/which-shoji/index.js')
   ]);
-  assert.deepEqual([L.minX, L.maxX, L.minZ, L.maxZ, L.ceiling], [-4, 4, -4, 4, 5.6]);
+  assert.deepEqual([L.minX, L.maxX, L.minZ, L.maxZ, L.ceiling], [-6, 6, -6, 6, 5.6]);
   assert.deepEqual(HOTEL_ENTRANCE, { x: 2.9, z: -3.99 });
   assert.match(main, /spawn: \[0, 0, 2\]/);
   assert.match(plugin, /createGrandLobby\(roomGroup\)/);
@@ -27,7 +27,7 @@ test('Night Hotel uses the existing compact Metaroom sample lobby design', async
   assert.match(lobby, /mergeStaticMeshes\(\[group\]/);
   assert.match(lobby, /createEntrance\(group/);
   assert.match(lobby, /which-shoji-lobby-entrance/);
-  assert.match(shoji, /const LOBBY_DOOR = \{ x: -3\.985, z: -2\.4 \}/);
+  assert.match(shoji, /const LOBBY_DOOR = \{ x: -5\.985, z: -2\.4 \}/);
   assert.match(plugin, /context\.register\('seat'/);
   assert.match(plugin, /context\.register\('interactable', 'grand-lobby-reception-bell'/);
 });

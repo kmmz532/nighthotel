@@ -4,7 +4,7 @@ Night Hotel の玄関は、Metaroom Sample に既にあるロビー実装をベ�
 
 ## 空間
 
-- Metaroom Sample と同じ 8m × 8m、天井高 5.6m
+- Metaroom Sample と同じ 12m × 12m、天井高 5.6m
 - 木目の床・腰板、赤い絨毯、漆喰、真鍮の装飾
 - 既存のシャンデリア、受付カウンター、椅子、ソファ、読書スペース
 - 2階メザニン、読書席、公式 stairs プラグインの階段
