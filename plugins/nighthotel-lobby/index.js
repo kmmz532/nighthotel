@@ -41,7 +41,7 @@ export default function nightHotelLobby() {
         )
       });
 
-      // Sampleロビーの席をMetaroomのseatレジストリへ登録する。
+      // ロビー内の椅子を Metaroom の seat レジストリへ登録する。
       for (const [index, seat] of seats.entries()) {
         context.register('seat', 'grand-lobby-' + index, {
           seat: {
@@ -58,17 +58,17 @@ export default function nightHotelLobby() {
         action() {
           if (context.plugin('portal').room() !== 'room') return null;
           const position = player.group.position;
-          if (Math.hypot(position.x - 1.97, position.z + 1.52) > 1.3 ||
+          if (Math.hypot(position.x - L.reception.bellX, position.z - L.reception.bellZ) > 1.3 ||
               position.y > 0.5 || player.sitState.active) return null;
           return {
-            target: { x: 1.97, y: 0.98, z: -1.52 },
+            target: { x: L.reception.bellX, y: 0.98, z: L.reception.bellZ },
             name: '受付ベル',
             verb: '鳴らす',
             reach: 1.3,
             run() {
               const current = player.group.position;
               if (context.plugin('portal').room() !== 'room' ||
-                  Math.hypot(current.x - 1.97, current.z + 1.52) > 1.3) return;
+                  Math.hypot(current.x - L.reception.bellX, current.z - L.reception.bellZ) > 1.3) return;
               bellPulse = 0.42;
               context.ui.showToast('チリン♪');
             }
