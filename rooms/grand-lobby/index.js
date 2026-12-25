@@ -265,7 +265,7 @@ export function createGrandLobby(roomGroup, stairsApi) {
 
   // Reception desk faces the arrival axis. A clear standing area remains in front.
   box(0, 0.62, 8.8, 6.5, 1.24, 1.16, M.walnut, {
-    minY: 0, height: 1.28
+    minY: 0, height: 1.28, blocksInteraction: false
   });
   softBox(0, 1.27, 8.8, 6.68, 0.14, 1.28, M.brass, 0.035);
   softBox(0, 1.36, 8.8, 6.42, 0.09, 1.15, M.plaster, 0.035);
