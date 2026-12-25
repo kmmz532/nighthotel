@@ -8,12 +8,13 @@ export default function nightHotelLobby() {
     requires: ['stairs'],
     setup(context) {
       const { scene } = context.render;
+      const { player } = context;
       const roomGroup = new THREE.Group();
       roomGroup.name = 'night-hotel-grand-lobby';
       scene.add(roomGroup);
 
       const stairs = context.plugin('stairs');
-      const { colliders, seats, surfaceAt } = createGrandLobby(roomGroup, stairs);
+      const { colliders, seats, surfaceAt, bell } = createGrandLobby(roomGroup, stairs);
 
       context.register('room', 'room', {
         avatarCollision: 'soft',
@@ -34,9 +35,56 @@ export default function nightHotelLobby() {
         colliders: () => colliders,
         supports: () => colliders.filter((collider) =>
           collider.topY !== undefined && !collider.id?.startsWith('stairs-rail-')
-        ),
-        seats: () => seats
+        )
       });
+
+      // Metaroomの座席はRoom.seatsではなくseatレジストリへ登録する。
+      for (const [index, seat] of seats.entries()) {
+        context.register('seat', 'grand-lobby-' + index, {
+          seat: {
+            ...seat,
+            room: 'room',
+            approachYaw: seat.approachYaw ?? seat.faceYaw,
+            approachDistance: seat.approachDistance ?? 0.72
+          }
+        });
+      }
+
+      let bellPulse = 0;
+      context.register('interactable', 'grand-lobby-reception-bell', {
+        action() {
+          if (context.plugin('portal').room() !== 'room') return null;
+          const position = player.group.position;
+          const distance = Math.hypot(position.x - 1.1, position.z - 8.48);
+          if (distance > 1.3 || position.y > 0.5 || player.sitState.active) return null;
+          return {
+            target: { x: 1.1, y: 1.5, z: 8.48 },
+            name: '受付ベル',
+            verb: '鳴らす',
+            reach: 1.3,
+            run() {
+              const current = player.group.position;
+              if (context.plugin('portal').room() !== 'room' ||
+                  Math.hypot(current.x - 1.1, current.z - 8.48) > 1.3) return;
+              bellPulse = 0.42;
+              context.ui.showToast('チリン♪');
+            }
+          };
+        }
+      });
+
+      context.hooks.on('frame', (dt) => {
+        if (bellPulse <= 0) {
+          bell.rotation.z = 0;
+          return;
+        }
+        const elapsed = 0.42 - bellPulse;
+        bell.rotation.z = Math.sin(elapsed * 48) * 0.16 * Math.max(0, bellPulse / 0.42);
+        bellPulse = Math.max(0, bellPulse - dt);
+      });
+      context.hooks.filter('render:rate', (rate) =>
+        bellPulse > 0 ? Math.max(rate, 60) : rate
+      );
 
       context.hooks.filter('floor:surface', (surface, position) =>
         context.plugin('portal').room() === 'room'
@@ -44,7 +92,10 @@ export default function nightHotelLobby() {
           : surface
       );
 
-      context.onDispose(() => scene.remove(roomGroup));
+      context.onDispose(() => {
+        roomGroup.userData.hotelDisposed = true;
+        scene.remove(roomGroup);
+      });
       return { roomGroup, seats, surfaceAt, ceiling: L.ceiling };
     }
   };

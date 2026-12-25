@@ -1,20 +1,12 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { freezeStatic, mergeStaticMeshes } from 'metaroom/static-batch.js';
+import { artTextures, mountArt } from '../night-hotel/art.js';
+import { createHotelChandelier } from '../hotel-chandelier.js';
 import { createEntrance } from '../which-shoji/entrance.js';
 import { wallSpans } from '../doorway.js';
 import { GRAND_LOBBY_LAYOUT as L, isUnderGrandMezzanine } from './layout.js';
 
-function makeTexture(paint, repeatX = 1, repeatY = 1) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 512;
-  paint(canvas.getContext('2d'));
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(repeatX, repeatY);
-  return texture;
-}
 
 function rod(parent, a, b, radius, material, segments = 12) {
   const direction = b.clone().sub(a);
@@ -62,6 +54,7 @@ export function createGrandLobby(roomGroup, stairsApi) {
     plaster: mat(0xeee6d9),
     plasterShadow: mat(0xd4c8b6),
     walnut: mat(0x39261e),
+    walnutDark: mat(0x241812),
     walnutMid: mat(0x5b3d2c),
     walnutLight: mat(0x89613e),
     brass: mat(0xc9a66b, { metalness: 0.68, roughness: 0.34 }),
@@ -76,57 +69,23 @@ export function createGrandLobby(roomGroup, stairsApi) {
     glow: mat(0xffe6bd, { emissive: 0xffc47d, emissiveIntensity: 0.58 })
   };
 
-  M.marble.map = new THREE.TextureLoader().load(new URL('../night-hotel/art/textures/floor_stone_pattern_small.png', import.meta.url).href);
-  M.marble.map.colorSpace = THREE.SRGBColorSpace;
-  M.marble.map.wrapS = M.marble.map.wrapT = THREE.RepeatWrapping;
-  M.marble.map.repeat.set(8, 8);
+  const loadTexture = (url, repeatX = 1, repeatY = 1) => {
+    const texture = new THREE.TextureLoader().load(url);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(repeatX, repeatY);
+    return texture;
+  };
+  M.marble.map = loadTexture(artTextures.stone, 8, 8);
   M.marble.roughness = 0.68;
-  /*
-  M.marble.map = makeTexture((ctx) => {
-    ctx.fillStyle = '#ded7cc';
-    ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 24; i++) {
-      const y = (i * 89) % 512;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.bezierCurveTo(130, y - 26, 312, y + 37, 512, y - 12);
-      ctx.strokeStyle = i % 4 === 0 ? '#a99f9180' : '#ffffff91';
-      ctx.lineWidth = i % 4 === 0 ? 2 : 1;
-      ctx.stroke();
-    }
-  }, 8, 8);
-  */
-
-  M.rug.map = makeTexture((ctx) => {
-    ctx.fillStyle = '#542a34';
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.strokeStyle = '#c7a36b';
-    ctx.lineWidth = 7;
-    for (const inset of [15, 34, 52]) {
-      ctx.strokeRect(inset, inset, 512 - inset * 2, 512 - inset * 2);
-    }
-    ctx.lineWidth = 2;
-    for (let x = 64; x < 512; x += 96) {
-      ctx.beginPath();
-      ctx.moveTo(x, 48);
-      ctx.lineTo(x + 18, 256);
-      ctx.lineTo(x, 464);
-      ctx.stroke();
-    }
-    for (let y = 84; y < 512; y += 104) {
-      for (let x = 82; x < 512; x += 104) {
-        ctx.beginPath();
-        ctx.arc(x, y, 5, 0, Math.PI * 2);
-        ctx.fillStyle = '#e6d0a1aa';
-        ctx.fill();
-      }
-    }
-  }, 1, 6);
-
-  M.green.map = new THREE.TextureLoader().load(new URL('../night-hotel/art/textures/pattern_12.png', import.meta.url).href);
-  M.green.map.colorSpace = THREE.SRGBColorSpace;
-  M.green.map.wrapS = M.green.map.wrapT = THREE.RepeatWrapping;
-  M.green.map.repeat.set(2, 3);
+  M.rug.map = loadTexture(artTextures.carpet, 1, 5);
+  M.rug.roughness = 0.96;
+  M.green.map = loadTexture(artTextures.wall, 2, 3);
+  M.walnut.map = loadTexture(artTextures.wood, 1.5, 1);
+  M.walnutMid.map = loadTexture(artTextures.wood, 1.5, 1);
+  M.walnutLight.map = loadTexture(artTextures.wood, 1.5, 1);
+  M.walnutDark.map = loadTexture(artTextures.wood, 1.5, 1);
+  M.walnut.roughness = 0.82;
 
   const colliders = [];
   const seats = [];
@@ -242,7 +201,7 @@ export function createGrandLobby(roomGroup, stairsApi) {
     cloth: M.burgundy,
     beyond: M.walnutDark
   });
-  entrance.root.name = 'grand-lobby-which-shoji-door';
+  entrance.root.name = 'which-shoji-lobby-entrance';
   entrance.root.position.set(L.minX + 0.015, 0, shoji.z);
   entrance.root.rotation.y = Math.PI / 2;
 
@@ -258,6 +217,13 @@ export function createGrandLobby(roomGroup, stairsApi) {
       box(L.maxX - 0.28, 2.05, z + dz, 0.025, 3.60, 0.045, M.brassDark);
     }
     light(L.maxX - 0.62, 2.9, z, 0.55, 3.3, 0xffd5a3);
+  }
+  for (const z of [-6.2, -2.1, 2.1, 6.2]) {
+    box(L.maxX - 0.42, 2.85, z, 0.11, 0.42, 0.34, M.brassDark);
+    box(L.maxX - 0.49, 2.96, z, 0.16, 0.08, 0.22, M.brass);
+    const shade = add(new THREE.SphereGeometry(0.14, 16, 12), L.maxX - 0.55, 2.75, z, M.glow);
+    shade.scale.set(0.7, 1.0, 0.9);
+    light(L.maxX - 0.78, 2.78, z, 0.72, 3.8, 0xffd7a5);
   }
 
   // Rear reception wall: symmetrical Art-Deco panels around the hotel's name.
@@ -310,8 +276,15 @@ export function createGrandLobby(roomGroup, stairsApi) {
   }
   box(-2.0, 1.46, 8.65, 0.60, 0.035, 0.34, M.burgundy);
   box(-2.0, 1.49, 8.65, 0.52, 0.018, 0.28, M.plaster);
-  cylinder(1.1, 1.46, 8.48, 0.085, 0.085, 0.04, M.brass);
-  add(new THREE.SphereGeometry(0.047, 16, 12), 1.1, 1.52, 8.48, M.glow);
+  const bell = new THREE.Group();
+  bell.name = 'grand-lobby-reception-bell';
+  bell.userData.moving = true;
+  bell.position.set(1.1, 1.44, 8.48);
+  architecture.add(bell);
+  cylinder(0, 0.012, 0, 0.072, 0.072, 0.025, M.brass, 20, bell);
+  add(new THREE.SphereGeometry(0.056, 20, 16), 0, 0.052, 0, M.glow, bell);
+  cylinder(0, 0.093, 0, 0.014, 0.014, 0.06, M.brass, 12, bell);
+  add(new THREE.SphereGeometry(0.021, 12, 10), 0, 0.127, 0, M.brass, bell);
   cylinder(2.0, 1.55, 8.78, 0.14, 0.17, 0.22, M.green, 20);
   softBox(2.0, 1.73, 8.78, 0.34, 0.11, 0.31, M.glow, 0.045);
   light(2.0, 1.82, 8.78, 0.35, 2.4);
@@ -339,10 +312,18 @@ export function createGrandLobby(roomGroup, stairsApi) {
       }
     }
     colliders.push(positionCollider(x, z, 1.42, 2.9, 0, 1.35));
-    seats.push(
-      { id: 'lounge-' + x + '-a', x: x - 0.55, wz: z, seatY: 0.66, floorY: 0, faceYaw: facing },
-      { id: 'lounge-' + x + '-b', x: x + 0.55, wz: z, seatY: 0.66, floorY: 0, faceYaw: facing }
-    );
+    for (const offset of [-0.55, 0.55]) {
+      seats.push({
+        id: 'lounge-' + x + '-' + (offset < 0 ? 'a' : 'b'),
+        x: x + Math.cos(facing) * offset,
+        wz: z - Math.sin(facing) * offset,
+        seatY: 0.66,
+        floorY: 0,
+        faceYaw: facing,
+        approachYaw: facing,
+        approachDistance: 0.75
+      });
+    }
   };
   const sideTable = (x, z) => {
     cylinder(x, 0.43, z, 0.34, 0.34, 0.075, M.brass);
@@ -354,6 +335,28 @@ export function createGrandLobby(roomGroup, stairsApi) {
   sideTable(-5.0, -4.1);
   createSofa(4.35, 4.55, -Math.PI / 2);
   sideTable(5.95, 4.55);
+
+  // Existing Night Hotel CC0 props give the lounge and reception real, shared object models.
+  mountArt(architecture, 'lamp', {
+    x: -5.0, y: 0.47, z: -4.1, w: 0.56, h: 1.02, d: 0.56
+  });
+  mountArt(architecture, 'lamp', {
+    x: 5.95, y: 0.47, z: 4.55, w: 0.56, h: 1.02, d: 0.56
+  });
+  mountArt(architecture, 'plant', {
+    x: -10.25, y: 0, z: -8.65, w: 1.18, h: 1.72, d: 1.18
+  });
+  mountArt(architecture, 'plant', {
+    x: 10.35, y: 0, z: -8.65, w: 1.18, h: 1.72, d: 1.18
+  });
+  mountArt(architecture, 'books', {
+    x: -2.75, y: 1.41, z: 8.78, w: 0.56, h: 0.24, d: 0.42
+  });
+  mountArt(architecture, 'radio', {
+    x: -0.85, y: 1.41, z: 8.78, w: 0.48, h: 0.32, d: 0.36
+  });
+  colliders.push(positionCollider(-10.25, -8.65, 0.9, 0.9, 0, 1.72));
+  colliders.push(positionCollider(10.35, -8.65, 0.9, 0.9, 0, 1.72));
 
   // One pair of sculptural columns frame the main hall without narrowing the central route.
   const column = (x, z) => {
@@ -383,7 +386,47 @@ export function createGrandLobby(roomGroup, stairsApi) {
       rail: M.brass
     }
   });
-  colliders.push(...stair.colliders);
+  colliders.push(...stair.colliders.map((collider) => {
+    if (!collider.id?.startsWith('stairs-rail-')) return collider;
+    const { topY, ...railCollider } = collider;
+    return { ...railCollider, height: topY };
+  }));
+
+  // Return the sloping handrails into the lower approach and upper landing.
+  const stairRailX = [-1, 1].map((side) =>
+    L.staircase.position[0] + side * L.staircase.width / 2
+  );
+  const stairBottomZ = L.staircase.position[2];
+  const stairTopZ = stairBottomZ + L.staircase.run;
+  for (const [index, x] of stairRailX.entries()) {
+    rod(architecture,
+      new THREE.Vector3(x, 0.95, stairBottomZ - 0.58),
+      new THREE.Vector3(x, 0.95, stairBottomZ + 0.18),
+      0.052, M.brass, 12);
+    rod(architecture,
+      new THREE.Vector3(x, L.upperY + 0.95, stairTopZ - 0.16),
+      new THREE.Vector3(x, L.upperY + 0.95, stairTopZ + 0.78),
+      0.052, M.brass, 12);
+    for (const [z, baseY, topY] of [
+      [stairBottomZ - 0.58, 0, 0.95],
+      [stairTopZ + 0.78, L.upperY, L.upperY + 0.95]
+    ]) {
+      rod(architecture, new THREE.Vector3(x, baseY, z), new THREE.Vector3(x, topY, z),
+        0.032, M.brassDark, 10);
+    }
+    colliders.push({
+      id: 'grand-stair-return-' + index,
+      minX: x - 0.065, maxX: x + 0.065,
+      minZ: stairBottomZ - 0.58, maxZ: stairBottomZ + 0.18,
+      minY: 0, height: 1.0
+    });
+    colliders.push({
+      id: 'grand-stair-landing-return-' + index,
+      minX: x - 0.065, maxX: x + 0.065,
+      minZ: stairTopZ - 0.16, maxZ: stairTopZ + 0.78,
+      minY: L.upperBottom, height: L.upperY + 1.05
+    });
+  }
 
   // Official Metaroom stairs own both continuous handrails and their collision geometry.
   // Do not layer a second, independently positioned rail system over them.
@@ -442,43 +485,32 @@ export function createGrandLobby(roomGroup, stairsApi) {
       wz: z,
       seatY: L.upperY + 0.60,
       floorY: L.upperY,
-      faceYaw: Math.PI
+      faceYaw: Math.PI,
+      approachYaw: Math.PI,
+      approachDistance: 0.72
     });
   };
   upperBench(10.0, 4.2);
   upperBench(10.0, 7.0);
   upperBench(5.7, 10.65);
 
-  // The chandelier is a new concentric brass fixture suspended above the central atrium.
-  const fixture = new THREE.Group();
-  fixture.position.set(0, 7.15, 0.2);
-  architecture.add(fixture);
-  const ring = (radius, tube, y) => {
-    const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 10, 64), M.brass);
-    mesh.rotation.x = Math.PI / 2;
-    mesh.position.y = y;
-    fixture.add(mesh);
-  };
-  ring(1.55, 0.055, 0);
-  ring(1.08, 0.042, -0.48);
-  ring(0.55, 0.032, -0.90);
-  rod(fixture, new THREE.Vector3(0, 0.2, 0), new THREE.Vector3(0, -1.12, 0), 0.045, M.brass);
-  for (let i = 0; i < 8; i++) {
-    const angle = i / 8 * Math.PI * 2;
-    const x = Math.cos(angle) * 1.55;
-    const z = Math.sin(angle) * 1.55;
-    rod(fixture, new THREE.Vector3(x * 0.72, 0.45, z * 0.72),
-      new THREE.Vector3(x, -0.02, z), 0.022, M.brassDark, 8);
-    const bulb = add(new THREE.SphereGeometry(0.12, 16, 12), x, -0.12, z, M.glow, fixture);
-    bulb.scale.set(1, 1.18, 1);
-    light(x, -0.10, z, 0.22, 2.1, 0xffd7a8);
-  }
+  // Reuse the existing six-arm brass hotel chandelier above the open atrium.
+  createHotelChandelier(architecture, {
+    x: 0,
+    y: 7.15,
+    z: 0.2,
+    ceiling: L.ceiling,
+    scale: 2.1,
+    metalMaterial: M.brass,
+    shadeMaterial: M.glow
+  });
   for (const x of [-7.8, -3.4, 3.4, 7.8]) {
     light(x, 5.5, -1.8, 0.8, 5.0);
   }
   for (const z of [-6.2, -1.2, 3.8, 8.3]) {
     light(10.9, L.upperY + 0.9, z, 0.5, 3.0);
   }
+
 
   // Ceiling coffers and perimeter details finish the architecture without filling the floor.
   for (const x of [-10, -5, 0, 5, 10]) {
@@ -504,6 +536,7 @@ export function createGrandLobby(roomGroup, stairsApi) {
     ceiling: L.ceiling,
     upperY: L.upperY,
     isUnderUpperFloor: isUnderGrandMezzanine,
-    stair
+    stair,
+    bell
   };
 }

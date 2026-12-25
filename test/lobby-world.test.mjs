@@ -107,6 +107,8 @@ test('grand lobby uses the Shoji controller hook and complete official stair rai
   assert.match(lobby, /entrance\.root\.name = 'which-shoji-lobby-entrance'/);
   assert.match(shoji, /getObjectByName\('which-shoji-lobby-entrance'\)/);
   assert.match(lobby, /railing: 'both'/);
+  assert.match(lobby, /const \{ topY, \.\.\.railCollider \} = collider/);
+  assert.match(lobby, /return \{ \.\.\.railCollider, height: topY \}/);
   assert.doesNotMatch(lobby, /const stairAngle/);
   assert.doesNotMatch(lobby, /NIGHT HOTEL/);
   assert.match(lobby, /floor_stone_pattern_small\.png/);
@@ -114,4 +116,30 @@ test('grand lobby uses the Shoji controller hook and complete official stair rai
   assert.match(lobby, /cezanne-apples\.jpg/);
   assert.match(lobby, /vangogh-wheatfield\.jpg/);
   assert.match(lobby, /renoir-peaches\.jpg/);
+});
+
+test('lobby interactions and seats use Metaroom registries with matching object names', async () => {
+  const [plugin, lobby, shoji] = await Promise.all([
+    read('../plugins/nighthotel-lobby/index.js'),
+    read('../rooms/grand-lobby/index.js'),
+    read('../plugins/which-shoji/index.js')
+  ]);
+  assert.match(plugin, /context\.register\('seat'/);
+  assert.match(plugin, /context\.register\('interactable', 'grand-lobby-reception-bell'/);
+  assert.match(plugin, /room: 'room'/);
+  assert.doesNotMatch(plugin, /seats:\s*\(\)\s*=>\s*seats/);
+  assert.match(lobby, /entrance\.root\.name = 'which-shoji-lobby-entrance'/);
+  assert.match(shoji, /getObjectByName\('which-shoji-lobby-entrance'\)/);
+  assert.match(lobby, /x: x \+ Math\.cos\(facing\) \* offset/);
+  assert.match(lobby, /wz: z - Math\.sin\(facing\) \* offset/);
+  assert.match(lobby, /approachDistance: 0\.75/);
+  assert.match(lobby, /approachDistance: 0\.72/);
+  assert.match(lobby, /blocksInteraction: false/);
+  assert.match(lobby, /bell\.userData\.moving = true/);
+  assert.match(lobby, /createHotelChandelier/);
+  assert.match(lobby, /mountArt\(architecture, 'lamp'/);
+  assert.match(lobby, /mountArt\(architecture, 'plant'/);
+  assert.match(lobby, /walnutDark: mat/);
+  assert.match(lobby, /artTextures\.stone/);
+  assert.doesNotMatch(lobby, /NIGHT HOTEL/);
 });
