@@ -4,405 +4,432 @@ import { freezeStatic, mergeStaticMeshes } from 'metaroom/static-batch.js';
 import { createHotelChandelier } from '../hotel-chandelier.js';
 import { createEntrance } from '../which-shoji/entrance.js';
 import { wallSpans } from '../doorway.js';
+import { LOBBY_LAYOUT, isUnderUpperFloor } from './layout.js';
 
-const SHOJI_ENTRY = { z: -1.35, width: 3, height: 2.28 };
-const OVERHEAD = 5.2;
-
-function makeTexture(paint, repeat = 1) {
+function texture(paint, repeatX = 1, repeatY = 1) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 512;
   paint(canvas.getContext('2d'));
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(repeat, repeat);
-  return texture;
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(repeatX, repeatY);
+  return map;
 }
 
-export function createLobby(room, half, ceiling) {
+function addRail(parent, start, end, radius, material) {
+  const direction = end.clone().sub(start);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, direction.length(), 10), material);
+  mesh.position.copy(start).add(end).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+export function createLobby(room, half = LOBBY_LAYOUT.half, ceiling = LOBBY_LAYOUT.ceiling, stairsApi) {
+  if (!stairsApi?.create) throw new TypeError('階段プラグインの stairs API が必要です');
   const group = new THREE.Group();
   group.name = 'hotel-reception-lobby';
   room.add(group);
 
+  // Static architecture is batched separately. Stair meshes remain independent so their own
+  // plugin can animate the treads without being flattened into a static mesh.
+  const staticGroup = new THREE.Group();
+  staticGroup.name = 'hotel-lobby-static-architecture';
+  group.add(staticGroup);
+
+  const upperY = LOBBY_LAYOUT.upperY;
+  const upperBottom = LOBBY_LAYOUT.upperBottom;
   const material = (color, options = {}) => new THREE.MeshStandardMaterial({
-    color, roughness: 0.78, ...options
+    color, roughness: 0.82, ...options
   });
   const palette = {
-    ivory: material(0xe8dfce),
-    plaster: material(0xd6cbb8),
-    walnut: material(0x51382c),
-    walnutLight: material(0x76543d),
-    dark: material(0x211c1a),
-    brass: material(0xb9955c, { metalness: 0.72, roughness: 0.3 }),
-    brassDark: material(0x76552f, { metalness: 0.68, roughness: 0.4 }),
-    green: material(0x29443e),
-    greenLight: material(0x49685a),
-    burgundy: material(0x702d38),
-    goldGlow: material(0xffe0ad, { emissive: 0xffb968, emissiveIntensity: 0.55 }),
-    glass: material(0x29434a, { emissive: 0x152c36, emissiveIntensity: 0.32, roughness: 0.2 })
+    floor: material(0xffffff),
+    wall: material(0xe3d8c8),
+    wallLight: material(0xf2e9dc),
+    walnut: material(0x3c2a21),
+    walnutLight: material(0x76543b),
+    walnutDark: material(0x251b17),
+    brass: material(0xc39c5d, { metalness: 0.7, roughness: 0.34 }),
+    brassDark: material(0x89683b, { metalness: 0.62, roughness: 0.42 }),
+    emerald: material(0x25453d),
+    emeraldLight: material(0x4c6b5e),
+    burgundy: material(0x713640),
+    upholstery: material(0x31564b),
+    upholsteryLight: material(0x557568),
+    goldGlow: material(0xffe4bb, { emissive: 0xffb969, emissiveIntensity: 0.58 })
   };
 
-  const marble = material(0xffffff, {
-    map: makeTexture(ctx => {
-      ctx.fillStyle = '#c9c1b2';
-      ctx.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 42; i++) {
-        ctx.strokeStyle = i % 4 === 0 ? '#f3ead7a0' : '#8d887d35';
-        ctx.lineWidth = 1 + i % 3;
+  palette.floor.map = texture((ctx) => {
+    ctx.fillStyle = '#d7cdbd';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 38; i++) {
+      ctx.strokeStyle = i % 4 === 0 ? '#f8f0e299' : '#91877733';
+      ctx.lineWidth = i % 5 === 0 ? 2 : 1;
+      ctx.beginPath();
+      const y = (i * 89) % 512;
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(130, y - 28, 340, y + 34, 512, y - 10);
+      ctx.stroke();
+    }
+  }, 3, 3);
+  const runnerMap = texture((ctx) => {
+    ctx.fillStyle = '#632f39';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = '#c7a66f';
+    ctx.lineWidth = 5;
+    for (const inset of [14, 28, 45]) {
+      ctx.strokeRect(inset, inset, 512 - inset * 2, 512 - inset * 2);
+    }
+    ctx.lineWidth = 2;
+    for (let x = 72; x < 512; x += 96) {
+      ctx.beginPath();
+      ctx.moveTo(x, 64);
+      ctx.lineTo(x + 20, 256);
+      ctx.lineTo(x, 448);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#d7bd8955';
+    for (let y = 84; y < 512; y += 112) {
+      for (let x = 84; x < 512; x += 112) {
         ctx.beginPath();
-        const y = (i * 83) % 512;
-        ctx.moveTo(0, y);
-        ctx.bezierCurveTo(120, y - 45, 340, y + 35, 512, y - 12);
-        ctx.stroke();
+        ctx.moveTo(x, y - 12);
+        ctx.lineTo(x + 12, y);
+        ctx.lineTo(x, y + 12);
+        ctx.lineTo(x - 12, y);
+        ctx.closePath();
+        ctx.fill();
       }
-    }, 7)
-  });
-  const carpet = material(0xffffff, {
-    map: makeTexture(ctx => {
-      ctx.fillStyle = '#632b35';
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = '#c4a16a';
-      ctx.lineWidth = 5;
-      for (const inset of [14, 28, 46]) ctx.strokeRect(inset, inset, 512 - inset * 2, 512 - inset * 2);
-      ctx.lineWidth = 2;
-      for (let x = 70; x < 512; x += 84) {
-        ctx.beginPath(); ctx.moveTo(x, 64); ctx.lineTo(x + 24, 256); ctx.lineTo(x, 448); ctx.stroke();
-      }
-    })
-  });
+    }
+  }, 1, 5);
+  const runnerMaterial = material(0xffffff, { map: runnerMap, roughness: 0.96 });
+  const loungeRugMaterial = material(0xffffff, { map: runnerMap, roughness: 0.96 });
 
   const colliders = [];
   const seats = [];
-  const shadowMaterials = new Map();
-  const overheadMaterial = mat => {
-    if (!shadowMaterials.has(mat)) {
-      const copy = mat.clone();
-      copy.userData.castShadow = false;
-      shadowMaterials.set(mat, copy);
-    }
-    return shadowMaterials.get(mat);
-  };
-  const add = (geometry, x, y, z, mat, top = y) => {
-    const mesh = new THREE.Mesh(geometry, top > OVERHEAD ? overheadMaterial(mat) : mat);
+  const add = (geometry, x, y, z, mat, parent = staticGroup) => {
+    const mesh = new THREE.Mesh(geometry, mat);
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    group.add(mesh);
+    parent.add(mesh);
     return mesh;
   };
-  const box = (x, y, z, w, h, d, mat, solid = false, support = false) => {
-    const mesh = add(new THREE.BoxGeometry(w, h, d), x, y, z, mat, y + h / 2);
-    if (solid) colliders.push({
+  const box = (x, y, z, w, h, d, mat, collider = null, parent = staticGroup) => {
+    const mesh = add(new THREE.BoxGeometry(w, h, d), x, y, z, mat, parent);
+    if (collider) colliders.push({
       minX: x - w / 2, maxX: x + w / 2,
       minZ: z - d / 2, maxZ: z + d / 2,
-      ...(support ? { topY: y + h / 2 } : {})
+      ...collider
     });
     return mesh;
   };
-  const soft = (x, y, z, w, h, d, mat, radius = 0.035) =>
-    add(new RoundedBoxGeometry(w, h, d, 3, radius), x, y, z, mat, y + h / 2);
-  const rod = (x, y, z, radius, length, mat, segments = 16) =>
-    add(new THREE.CylinderGeometry(radius, radius, length, segments), x, y, z, mat, y + length / 2);
-  const trim = (x, y, z, w, h, d) => box(x, y, z, w, h, d, palette.brass);
-  const wallPanel = (x, z, width, horizontal = true) => {
-    if (horizontal) {
-      box(x, 0.78, z, width, 0.92, 0.045, palette.walnutLight);
-      box(x, 0.78, z - 0.03, width - 0.16, 0.72, 0.025, palette.walnut);
-      box(x, 0.78, z - 0.05, width - 0.24, 0.62, 0.018, palette.walnutLight);
-    } else {
-      box(x, 0.78, z, 0.045, 0.92, width, palette.walnutLight);
-      box(x - 0.03, 0.78, z, 0.025, 0.72, width - 0.16, palette.walnut);
-      box(x - 0.05, 0.78, z, 0.018, 0.62, width - 0.24, palette.walnutLight);
-    }
+  const soft = (x, y, z, w, h, d, mat, radius = 0.045) =>
+    add(new RoundedBoxGeometry(w, h, d, 3, radius), x, y, z, mat);
+  const cylinder = (x, y, z, topRadius, bottomRadius, height, mat, segments = 24) =>
+    add(new THREE.CylinderGeometry(topRadius, bottomRadius, height, segments), x, y, z, mat);
+  const wallCollider = (minX, maxX, minZ, maxZ, minY = 0, height = ceiling) =>
+    colliders.push({ minX, maxX, minZ, maxZ, minY, height });
+  const light = (x, y, z, intensity, reach, color = 0xffd5a0) => {
+    const point = new THREE.PointLight(color, intensity, reach, 2);
+    point.position.set(x, y, z);
+    staticGroup.add(point);
+    return point;
   };
 
-  // Floor, ceiling and a continuous perimeter plinth.
-  box(0, -0.045, 0, half * 2, 0.09, half * 2, marble);
-  box(0, ceiling + 0.06, 0, half * 2, 0.12, half * 2, palette.ivory);
-  box(0, 0.12, half - 0.08, half * 2, 0.24, 0.16, palette.walnut);
-  box(half - 0.08, 0.12, 0, 0.16, 0.24, half * 2, palette.walnut);
-  box(-half + 0.08, 0.12, 0, 0.16, 0.24, half * 2, palette.walnut);
+  // Open entrance hall. Only the walls and furniture have collision; decorative trim does not.
+  box(0, -0.055, 0, half * 2, 0.11, half * 2, palette.floor);
+  box(0, ceiling + 0.06, 0, half * 2, 0.12, half * 2, palette.wallLight);
 
-  // Back wall: a calm, symmetrical reception feature wall.
-  box(0, ceiling / 2, half - 0.04, half * 2, ceiling, 0.08, palette.plaster);
-  box(0, 2.32, half - 0.095, 5.8, 0.08, 0.12, palette.walnut);
-  box(0, 0.34, half - 0.095, 5.8, 0.12, 0.12, palette.walnut);
-  for (const x of [-3.25, -2.35, -1.45, 1.45, 2.35, 3.25]) {
-    wallPanel(x, half - 0.12, 0.68, false);
-    trim(x, 1.73, half - 0.16, 0.045, 1.62, 0.045);
+  // Rear wall behind the reception counter.
+  box(0, ceiling / 2, half - 0.045, half * 2, ceiling, 0.09, palette.wall);
+  wallCollider(-half, half, half - 0.11, half);
+  box(0, 0.22, half - 0.12, half * 2 - 0.2, 0.26, 0.16, palette.walnut);
+  box(0, 0.37, half - 0.17, 8.2, 0.055, 0.06, palette.brass);
+  box(0, 2.65, half - 0.14, 8.3, 3.05, 0.06, palette.emerald);
+  box(0, 1.12, half - 0.18, 8.3, 0.09, 0.07, palette.walnut);
+  box(0, 4.16, half - 0.18, 8.3, 0.09, 0.07, palette.walnut);
+  for (const x of [-4.0, -2.7, 2.7, 4.0]) {
+    box(x, 2.65, half - 0.19, 0.045, 2.95, 0.05, palette.brass);
   }
-  // Central inset and backlit hotel crest, deliberately made from geometry rather than text.
-  box(0, 1.55, half - 0.105, 2.35, 1.48, 0.045, palette.walnut);
-  box(0, 1.55, half - 0.14, 2.16, 1.30, 0.025, palette.green);
-  box(0, 2.13, half - 0.17, 1.12, 0.025, 0.018, palette.brass);
-  const crest = add(new THREE.TorusGeometry(0.28, 0.018, 8, 48), 0, 1.62, half - 0.18, palette.brass);
+  const signCanvas = document.createElement('canvas');
+  signCanvas.width = 1024;
+  signCanvas.height = 256;
+  const signContext = signCanvas.getContext('2d');
+  signContext.textAlign = 'center';
+  signContext.fillStyle = '#e7c995';
+  signContext.font = '600 92px Georgia, serif';
+  signContext.fillText('NIGHT HOTEL', 512, 112);
+  signContext.fillStyle = '#f2e5d1';
+  signContext.font = '28px Georgia, serif';
+  signContext.fillText('RECEPTION  ·  WELCOME', 512, 190);
+  const signMap = new THREE.CanvasTexture(signCanvas);
+  signMap.colorSpace = THREE.SRGBColorSpace;
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 1.02),
+    new THREE.MeshBasicMaterial({ map: signMap, transparent: true, side: THREE.DoubleSide, toneMapped: false }));
+  sign.position.set(0, 2.68, half - 0.235);
+  staticGroup.add(sign);
+  const crest = add(new THREE.TorusGeometry(0.27, 0.025, 10, 40), -2.35, 2.68, half - 0.23, palette.brass);
   crest.rotation.x = Math.PI / 2;
-  box(0, 1.62, half - 0.18, 0.025, 0.54, 0.025, palette.brass);
-  box(0, 1.62, half - 0.18, 0.36, 0.025, 0.025, palette.brass);
-  for (const x of [-1.02, 1.02]) {
-    box(x, 1.55, half - 0.18, 0.018, 0.82, 0.018, palette.brassDark);
-    box(x, 1.55, half - 0.18, 0.30, 0.018, 0.018, palette.brassDark);
+  box(-2.35, 2.68, half - 0.25, 0.035, 0.52, 0.035, palette.brass);
+  box(-2.35, 2.68, half - 0.25, 0.34, 0.035, 0.035, palette.brass);
+
+  // West wall: split around the real Which Shoji doorway.
+  const shoji = LOBBY_LAYOUT.shojiEntry;
+  const westX = -half + 0.045;
+  for (const [start, end] of wallSpans(-half, half, shoji.z, shoji.width)) {
+    const centre = (start + end) / 2;
+    const length = end - start;
+    box(westX, ceiling / 2, centre, 0.09, ceiling, length, palette.wall);
+    wallCollider(-half, -half + 0.09, start, end);
+    box(-half + 0.14, 0.46, centre, 0.09, 0.9, length, palette.walnut);
+    box(-half + 0.19, 0.47, centre, 0.025, 0.68, Math.max(0.15, length - 0.22), palette.emerald);
+  }
+  box(westX, (shoji.height + ceiling) / 2, shoji.z, 0.09, ceiling - shoji.height, shoji.width, palette.wall);
+  wallCollider(-half, -half + 0.09, shoji.z - shoji.width / 2, shoji.z + shoji.width / 2,
+    shoji.height, ceiling);
+
+  // East wall is continuous; evenly spaced panels and sconces keep it calm rather than cluttered.
+  box(half - 0.045, ceiling / 2, 0, 0.09, ceiling, half * 2, palette.wall);
+  wallCollider(half - 0.09, half, -half, half);
+  for (const z of [-4.8, -2.3, 0.5, 3.2, 5.7]) {
+    box(half - 0.13, 1.16, z, 0.04, 1.48, 1.25, palette.walnutLight);
+    box(half - 0.16, 1.16, z, 0.035, 1.30, 1.07, palette.emerald);
+    box(half - 0.21, 2.05, z, 0.08, 0.30, 0.16, palette.brass);
+    soft(half - 0.30, 2.05, z, 0.08, 0.20, 0.11, palette.goldGlow, 0.02);
+    light(half - 0.43, 2.10, z, 1.05, 3.1);
   }
 
-  // Side walls. The west wall has a genuine opening for the Which Shoji entrance.
-  for (const side of [-1, 1]) {
-    if (side < 0) {
-      const spans = wallSpans(-half, half, SHOJI_ENTRY.z, SHOJI_ENTRY.width);
-      for (const [a, b] of spans) {
-        const center = (a + b) / 2, length = b - a;
-        box(side * (half - 0.04), ceiling / 2, center, 0.08, ceiling, length, palette.plaster);
-        box(side * (half - 0.10), 0.48, center, 0.08, 0.82, length, palette.walnut);
-        wallPanel(side * (half - 0.15), center, length - 0.18, false);
-      }
-      box(side * (half - 0.04), (SHOJI_ENTRY.height + ceiling) / 2, SHOJI_ENTRY.z,
-        0.08, ceiling - SHOJI_ENTRY.height, SHOJI_ENTRY.width, palette.plaster);
-    } else {
-      box(side * (half - 0.04), ceiling / 2, 0, 0.08, ceiling, half * 2, palette.plaster);
-      box(side * (half - 0.10), 0.48, 0, 0.08, 0.82, half * 2, palette.walnut);
-      for (const z of [-2.8, -0.9, 1.0, 2.9]) wallPanel(side * (half - 0.15), z, 1.45, false);
-    }
+  // Front wall contains the full-width Hotel doorway. The opening aligns with the return spawn.
+  const frontZ = -half + 0.045;
+  const hotel = LOBBY_LAYOUT.hotelEntry;
+  const doorMin = hotel.x - hotel.width / 2;
+  const doorMax = hotel.x + hotel.width / 2;
+  for (const [start, end] of [[-half, doorMin], [doorMax, half]]) {
+    const width = end - start;
+    const centre = (start + end) / 2;
+    box(centre, ceiling / 2, frontZ, width, ceiling, 0.09, palette.wall);
+    wallCollider(start, end, -half, -half + 0.09);
+    box(centre, 0.50, frontZ + 0.09, width, 0.98, 0.13, palette.walnut);
   }
-  // Entry-side portal remains open; paired piers and a shallow canopy frame the arrival.
-  const frontZ = -half + 0.14;
-  for (const x of [-6.2, -4.8, -3.4, 1.95, 3.85]) {
-    box(x, 1.38, frontZ, 0.18, 2.76, 0.22, palette.walnut);
-    box(x, 2.77, frontZ, 0.30, 0.10, 0.34, palette.brass);
-    box(x, 0.14, frontZ, 0.30, 0.28, 0.34, palette.dark);
+  box(hotel.x, (hotel.height + ceiling) / 2, frontZ,
+    hotel.width, ceiling - hotel.height, 0.09, palette.wall);
+  wallCollider(doorMin, doorMax, -half, -half + 0.09, hotel.height, ceiling);
+  for (const x of [doorMin + 0.16, doorMax - 0.16]) {
+    box(x, 1.42, frontZ + 0.15, 0.18, 2.84, 0.25, palette.walnut);
+    box(x, 2.88, frontZ + 0.15, 0.30, 0.10, 0.34, palette.brass);
   }
-  box(2.90, 2.76, frontZ, 2.05, 0.12, 0.28, palette.walnut);
-  box(2.90, 2.68, frontZ, 1.86, 0.025, 0.30, palette.brass);
+  box(hotel.x, 2.86, frontZ + 0.15, hotel.width - 0.25, 0.13, 0.28, palette.walnut);
+  box(hotel.x, 2.77, frontZ + 0.15, hotel.width - 0.42, 0.025, 0.30, palette.brass);
 
-  // Reuse the actual Shoji door controller and its own visual assets.
-  {
-    const entrance = createEntrance(group, {
-      box(parent, mat, x, y, z, w, h, d) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        mesh.position.set(x, y, z); parent.add(mesh); return mesh;
-      },
-      mesh(parent, geometry, mat, x, y, z) {
-        const mesh = new THREE.Mesh(geometry, mat);
-        mesh.position.set(x, y, z); parent.add(mesh); return mesh;
-      },
-      wood: palette.walnut, paper: palette.ivory, pale: palette.brass,
-      cloth: palette.burgundy, beyond: palette.dark
-    });
-    entrance.root.name = 'which-shoji-lobby-entrance';
-    entrance.root.position.set(-half + 0.015, 0, SHOJI_ENTRY.z);
-    entrance.root.rotation.y = Math.PI / 2;
-    entrance.root.userData.entrance = entrance;
-  }
+  // Which Shoji's original sliding door and curtain remain at the west opening.
+  const entrance = createEntrance(staticGroup, {
+    box(parent, mat, x, y, z, w, h, d) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      parent.add(mesh);
+      return mesh;
+    },
+    mesh(parent, geometry, mat, x, y, z) {
+      const mesh = new THREE.Mesh(geometry, mat);
+      mesh.position.set(x, y, z);
+      parent.add(mesh);
+      return mesh;
+    },
+    wood: palette.walnut, paper: palette.wallLight, pale: palette.brass,
+    cloth: palette.burgundy, beyond: palette.walnutDark
+  });
+  entrance.root.name = 'which-shoji-lobby-entrance';
+  entrance.root.position.set(-half + 0.015, 0, shoji.z);
+  entrance.root.rotation.y = Math.PI / 2;
+  entrance.root.userData.entrance = entrance;
 
-  // Reception desk is the visual anchor: broad front, layered stone top and warm brass reveal.
-  box(0, 0.43, 5.30, 2.65, 0.86, 0.82, palette.walnut, true, true);
-  box(0, 0.88, 5.30, 2.82, 0.09, 0.94, palette.brass);
-  soft(0, 0.95, 5.30, 2.78, 0.07, 0.90, palette.dark, 0.025);
-  box(0, 0.47, 4.875, 2.42, 0.58, 0.035, palette.walnutLight);
-  box(0, 0.47, 4.845, 2.26, 0.44, 0.025, palette.walnut);
-  for (const x of [-0.78, 0, 0.78]) {
-    box(x, 0.47, 4.82, 0.018, 0.34, 0.018, palette.brass);
-    box(x, 0.30, 4.82, 0.42, 0.018, 0.018, palette.brass);
-    box(x, 0.64, 4.82, 0.42, 0.018, 0.018, palette.brass);
+  // Reception is the visual focus. Guests approach its public side along the open runner.
+  box(0, 0.47, 5.10, 3.75, 0.94, 0.92, palette.walnut,
+    { minY: 0, height: 1.0 });
+  box(0, 0.99, 5.10, 3.95, 0.12, 1.08, palette.brass);
+  soft(0, 1.065, 5.10, 3.86, 0.06, 1.00, palette.wallLight, 0.025);
+  box(0, 0.48, 4.615, 3.40, 0.68, 0.04, palette.emerald);
+  box(0, 0.48, 4.585, 3.20, 0.53, 0.025, palette.walnut);
+  for (const x of [-1.15, 0, 1.15]) {
+    box(x, 0.48, 4.56, 0.025, 0.43, 0.02, palette.brass);
+    box(x, 0.25, 4.56, 0.52, 0.025, 0.02, palette.brass);
+    box(x, 0.70, 4.56, 0.52, 0.025, 0.02, palette.brass);
   }
-  // Bell, guest ledger and a small arrangement on the counter.
-  box(-0.78, 1.01, 5.27, 0.36, 0.035, 0.26, palette.burgundy);
-  box(-0.78, 1.035, 5.27, 0.31, 0.018, 0.22, palette.ivory);
-  rod(0.78, 1.00, 5.25, 0.065, 0.025, palette.brass, 24);
-  add(new THREE.SphereGeometry(0.045, 20, 12), 0.78, 1.04, 5.25, palette.goldGlow);
-  for (const x of [1.05, 1.22, 1.39]) {
-    const leaf = add(new THREE.ConeGeometry(0.07, 0.25, 8), x, 1.10, 5.30, palette.greenLight);
-    leaf.rotation.z = (x - 1.22) * 1.4;
-  }
+  // Ledger, bell, desk lamp and a little greenery on top of the counter.
+  box(-1.08, 1.105, 5.14, 0.44, 0.035, 0.28, palette.burgundy);
+  box(-1.08, 1.13, 5.14, 0.38, 0.018, 0.23, palette.wallLight);
+  cylinder(0.88, 1.115, 5.08, 0.075, 0.075, 0.035, palette.brass, 24);
+  add(new THREE.SphereGeometry(0.045, 16, 12), 0.88, 1.16, 5.08, palette.goldGlow);
+  cylinder(1.35, 1.17, 5.15, 0.13, 0.17, 0.25, palette.emerald, 20);
+  soft(1.35, 1.36, 5.15, 0.32, 0.13, 0.32, palette.goldGlow, 0.06);
+  light(1.35, 1.42, 5.15, 0.45, 2.5, 0xffca86);
 
-  // Guest waiting lounge: two compact sofas and a low table, leaving a clear central route.
-  const sofa = (x, z, rotation = 0) => {
+  // Matched lounge chairs sit to either side of the runner, not in the route to either door.
+  const chair = (x, z, facing = 0) => {
     const root = new THREE.Group();
     root.position.set(x, 0, z);
-    root.rotation.y = rotation;
-    group.add(root);
+    root.rotation.y = facing;
+    staticGroup.add(root);
     const part = (geometry, px, py, pz, mat) => {
       const mesh = new THREE.Mesh(geometry, mat);
       mesh.position.set(px, py, pz);
-      mesh.castShadow = true; mesh.receiveShadow = true; root.add(mesh);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      root.add(mesh);
       return mesh;
     };
-    part(new THREE.BoxGeometry(1.45, 0.30, 0.62), 0, 0.32, 0, palette.walnut);
-    part(new RoundedBoxGeometry(1.34, 0.15, 0.54, 3, 0.07), 0, 0.53, -0.015, palette.green);
-    part(new RoundedBoxGeometry(1.42, 0.66, 0.16, 3, 0.06), 0, 0.69, 0.24, palette.green);
-    for (const dx of [-0.62, 0.62]) {
-      part(new RoundedBoxGeometry(0.16, 0.48, 0.60, 3, 0.06), dx, 0.54, 0, palette.greenLight);
-      part(new THREE.BoxGeometry(0.09, 0.25, 0.09), dx, 0.14, -0.18, palette.dark);
-    }
-    seats.push({ x, wz: z - 0.02, seatY: 0.62, faceYaw: rotation });
-  };
-  sofa(-3.8, 1.55, Math.PI / 2);
-  sofa(3.8, 1.55, -Math.PI / 2);
-  colliders.push(
-    { minX: -4.28, maxX: -3.32, minZ: 0.78, maxZ: 2.32, topY: 0.62 },
-    { minX: 3.32, maxX: 4.28, minZ: 0.78, maxZ: 2.32, topY: 0.62 }
-  );
-  box(0, 0.40, 0.70, 0.94, 0.08, 0.94, palette.walnut);
-  soft(0, 0.47, 0.70, 1.02, 0.07, 1.02, palette.brass, 0.035);
-  box(0, 0.19, 0.70, 0.72, 0.06, 0.72, palette.dark);
-  for (const x of [-0.34, 0.34]) for (const z of [0.36, 1.04]) {
-    box(x, 0.29, z, 0.055, 0.24, 0.055, palette.walnut);
-  }
-  colliders.push({ minX: -0.52, maxX: 0.52, minZ: 0.18, maxZ: 1.22, topY: 0.51 });
-
-  // Carpet runner guides guests from the entrance to reception; marble remains visible around it.
-  box(0, 0.012, -1.15, 1.82, 0.024, 11.25, carpet);
-  for (const x of [-0.91, 0.91]) {
-    box(x, 0.027, -1.15, 0.035, 0.018, 11.20, palette.brass);
-  }
-
-  // A two-storey gallery frames the atrium. The east gallery leaves a real stairwell opening.
-  const galleryY = 2.92;
-  const westGalleryX = -5.75;
-  box(westGalleryX, galleryY - 0.09, 0.55, 2.65, 0.18, 11.35, palette.walnut);
-  colliders.push({
-    minX: -7.08, maxX: -4.42, minZ: -5.2, maxZ: 6.3,
-    minY: galleryY - 0.18, height: galleryY, topY: galleryY
-  });
-  box(-4.36, galleryY + 0.55, 0.55, 0.09, 1.10, 11.35, palette.walnut);
-  box(-4.36, galleryY + 1.08, 0.55, 0.13, 0.08, 11.35, palette.brass);
-  colliders.push({
-    minX: -4.42, maxX: -4.30, minZ: -5.12, maxZ: 6.22,
-    minY: galleryY, height: galleryY + 1.10
-  });
-  for (let z = -4.8; z <= 5.8; z += 1.5) {
-    box(-4.36, galleryY + 0.55, z, 0.12, 1.10, 0.12, palette.brassDark);
-  }
-
-  // East-side gallery runs along the outer wall; the central strip is left open for stairs.
-  box(6.65, galleryY - 0.09, 0.55, 1.70, 0.18, 11.35, palette.walnut);
-  colliders.push({
-    minX: 5.80, maxX: 7.50, minZ: -5.2, maxZ: 6.3,
-    minY: galleryY - 0.18, height: galleryY, topY: galleryY
-  });
-  box(5.80, galleryY + 0.55, 3.85, 0.09, 1.10, 5.0, palette.walnut);
-  box(5.80, galleryY + 1.08, 3.85, 0.13, 0.08, 5.0, palette.brass);
-  colliders.push({
-    minX: 5.74, maxX: 5.86, minZ: 1.30, maxZ: 6.35,
-    minY: galleryY, height: galleryY + 1.10
-  });
-  for (let z = 1.45; z <= 6.0; z += 1.1) {
-    box(5.80, galleryY + 0.55, z, 0.12, 1.10, 0.12, palette.brassDark);
-  }
-
-  // The rear gallery joins both side wings and provides a quiet upper-floor lounge.
-  box(0, galleryY - 0.09, 5.95, 14.3, 0.18, 2.05, palette.walnut);
-  colliders.push({
-    minX: -7.15, maxX: 7.15, minZ: 4.88, maxZ: 7.0,
-    minY: galleryY - 0.18, height: galleryY, topY: galleryY
-  });
-  box(0, galleryY + 0.55, 4.88, 14.3, 1.10, 0.09, palette.walnut);
-  box(0, galleryY + 1.08, 4.88, 14.3, 0.08, 0.13, palette.brass);
-  colliders.push({ minX: -7.15, maxX: 7.15, minZ: 4.82, maxZ: 4.94, minY: galleryY, height: galleryY + 1.10 });
-  for (let x = -6.8; x <= 6.8; x += 1.4) {
-    box(x, galleryY + 0.55, 4.88, 0.12, 1.10, 0.12, palette.brassDark);
-  }
-
-  // Broad, shallow stairs rise through the open well. Each riser stays below 0.12 m.
-  const stairCount = 25, stairRise = galleryY / stairCount, stairRun = 0.22;
-  for (let i = 0; i < stairCount; i++) {
-    const top = (i + 1) * stairRise;
-    const z = -5.05 + i * stairRun;
-    box(5.0, top - 0.06, z, 1.55, 0.12, 0.24, palette.walnut);
-    colliders.push({
-      minX: 4.225, maxX: 5.775, minZ: z - 0.12, maxZ: z + 0.12,
-      minY: top - 0.12, height: top, topY: top
-    });
-  }
-  for (const x of [4.15, 5.85]) {
-    for (let i = 0; i <= 8; i++) {
-      const progress = i / 8;
-      const z = -5.05 + progress * (stairCount * stairRun);
-      const base = progress * galleryY;
-      box(x, base + 0.48, z, 0.08, 0.96, 0.08, palette.brassDark);
-    }
-    colliders.push({ minX: x - 0.06, maxX: x + 0.06, minZ: -5.10, maxZ: 0.55, minY: 0.96, height: galleryY + 0.96 });
-    const start = new THREE.Vector3(x, 0.96, -5.05);
-    const finish = new THREE.Vector3(x, galleryY + 0.96, -5.05 + stairCount * stairRun);
-    const direction = finish.clone().sub(start);
-    const rail = add(new THREE.CylinderGeometry(0.045, 0.045, direction.length(), 10),
-      x < 5 ? palette.walnut : palette.brass, 0, 0, 0);
-    rail.position.copy(start.clone().add(finish).multiplyScalar(0.5));
-    rail.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
-  }
-  // Upper-floor lounge: two armchairs, a shared table and warm gallery lanterns.
-  for (const x of [-2.35, 2.35]) {
-    const z = 5.55;
-    box(x, galleryY + 0.19, z, 0.96, 0.30, 0.82, palette.walnut);
-    soft(x, galleryY + 0.48, z - 0.04, 0.84, 0.16, 0.70, palette.green, 0.07);
-    soft(x, galleryY + 0.82, z + 0.31, 0.86, 0.72, 0.16, palette.green, 0.07);
+    part(new THREE.BoxGeometry(0.92, 0.30, 0.86), 0, 0.34, 0, palette.walnut);
+    part(new RoundedBoxGeometry(0.82, 0.16, 0.74, 3, 0.06), 0, 0.55, 0.02, palette.upholstery);
+    part(new RoundedBoxGeometry(0.86, 0.82, 0.17, 3, 0.055), 0, 0.90, -0.33, palette.upholstery);
     for (const dx of [-0.40, 0.40]) {
-      soft(x + dx, galleryY + 0.53, z, 0.16, 0.42, 0.72, palette.greenLight, 0.05);
+      part(new RoundedBoxGeometry(0.14, 0.42, 0.73, 3, 0.04), dx, 0.59, 0, palette.upholsteryLight);
+      part(new THREE.BoxGeometry(0.07, 0.22, 0.07), dx, 0.13, -0.30, palette.walnutDark);
+      part(new THREE.BoxGeometry(0.07, 0.22, 0.07), dx, 0.13, 0.30, palette.walnutDark);
     }
     colliders.push({
-      minX: x - 0.52, maxX: x + 0.52, minZ: z - 0.48, maxZ: z + 0.48,
-      minY: galleryY, height: galleryY + 1.20
+      minX: x - 0.50, maxX: x + 0.50,
+      minZ: z - 0.48, maxZ: z + 0.48,
+      minY: 0, height: 1.32, topY: 0.63
     });
-    seats.push({ x, wz: z - 0.08, seatY: galleryY + 0.56, floorY: galleryY, faceYaw: Math.PI });
-  }
-  box(0, galleryY + 0.20, 5.62, 0.92, 0.08, 0.72, palette.walnut);
-  soft(0, galleryY + 0.27, 5.62, 0.98, 0.06, 0.78, palette.brass, 0.03);
-  colliders.push({
-    minX: -0.52, maxX: 0.52, minZ: 5.18, maxZ: 6.06,
-    minY: galleryY, height: galleryY + 0.31, topY: galleryY + 0.31
-  });
-  for (const x of [-5.75, 5.75]) {
-    box(x, galleryY + 0.10, 2.6, 1.35, 0.12, 0.42, palette.brass);
-    box(x, galleryY + 0.55, 2.6, 0.10, 0.82, 0.10, palette.green);
-    const lantern = new THREE.PointLight(0xffd4a0, 2.8, 4.5, 2);
-    lantern.position.set(x, galleryY + 1.2, 2.6);
-    group.add(lantern);
-  }
-
-  // Warm layered lighting and ceiling details.
-  for (const x of [-3.8, 3.8]) {
-    box(x, ceiling - 0.18, 0, 0.72, 0.035, 0.72, palette.brass);
-    const light = add(new THREE.SphereGeometry(0.11, 20, 12), x, ceiling - 0.36, 0, palette.goldGlow);
-    light.scale.set(1, 0.55, 1);
-    const point = new THREE.PointLight(0xffd5a0, 5, 5, 2);
-    point.position.set(x, ceiling - 0.48, 0);
-    group.add(point);
-  }
-  createHotelChandelier(group, {
-    x: 0, y: 5.12, z: -0.35, ceiling, scale: 1.05,
-    metalMaterial: palette.brass, shadeMaterial: palette.goldGlow
-  });
-
-  // Wall sconces add a warm rhythm without competing with the reception feature.
-  for (const z of [-2.75, 0.0, 2.75]) {
-    box(half - 0.18, 1.75, z, 0.06, 0.42, 0.20, palette.brass);
-    soft(half - 0.30, 1.78, z, 0.10, 0.30, 0.15, palette.goldGlow, 0.025);
-    const point = new THREE.PointLight(0xffc98b, 2.2, 3.2, 2);
-    point.position.set(half - 0.45, 1.82, z);
-    group.add(point);
-  }
-
-  // The upper gallery receives its own lower-intensity wall lights.
-  for (const z of [-4.6, -1.2, 2.2, 5.2]) {
-    box(half - 0.18, 4.35, z, 0.06, 0.34, 0.18, palette.brass);
-    soft(half - 0.30, 4.38, z, 0.10, 0.24, 0.13, palette.goldGlow, 0.025);
-    const point = new THREE.PointLight(0xffc98b, 1.5, 3.0, 2);
-    point.position.set(half - 0.45, 4.4, z);
-    group.add(point);
-  }
-
-  // Decorative framed panels on the back of the reception desk.
-  const frame = (x, y, z, w, h) => {
-    box(x, y, z, w, h, 0.045, palette.walnut);
-    box(x, y, z - 0.03, w - 0.12, h - 0.12, 0.02, palette.green);
-    box(x, y + h / 2 - 0.045, z - 0.05, w - 0.20, 0.018, 0.018, palette.brass);
+    seats.push({ x, z, wz: z, seatY: 0.63, floorY: 0, faceYaw: facing });
   };
-  frame(-3.05, 1.68, half - 0.12, 0.62, 0.94);
-  frame(3.05, 1.68, half - 0.12, 0.62, 0.94);
+  const sideTable = (x, z) => {
+    cylinder(x, 0.44, z, 0.30, 0.30, 0.075, palette.brass);
+    cylinder(x, 0.24, z, 0.075, 0.105, 0.34, palette.walnut);
+    cylinder(x, 0.07, z, 0.26, 0.26, 0.08, palette.walnutDark);
+    colliders.push({
+      minX: x - 0.30, maxX: x + 0.30, minZ: z - 0.30, maxZ: z + 0.30,
+      round: true, minY: 0, height: 0.50, topY: 0.50
+    });
+  };
+  for (const x of [-3.85, 3.85]) {
+    box(x, 0.012, 2.35, 2.10, 0.024, 1.70, loungeRugMaterial);
+    box(x, 0.027, 2.35, 1.96, 0.014, 1.56, palette.burgundy);
+    box(x, 0.037, 2.35, 1.84, 0.012, 1.44, palette.walnutLight);
+  }
+  chair(-3.85, 2.35);
+  chair(3.85, 2.35);
+  sideTable(-3.85, 0.88);
+  sideTable(3.85, 0.88);
 
-  // Static geometry is batched after all furniture and trim have been assembled.
-  freezeStatic([group]);
-  mergeStaticMeshes([group], new Set());
+  // Planters are pushed into the rear corners, well outside the main circulation routes.
+  const planter = (x, z) => {
+    cylinder(x, 0.25, z, 0.25, 0.28, 0.48, palette.walnut);
+    cylinder(x, 0.50, z, 0.26, 0.26, 0.045, palette.brass);
+    colliders.push({
+      minX: x - 0.30, maxX: x + 0.30, minZ: z - 0.30, maxZ: z + 0.30,
+      minY: 0, height: 0.55
+    });
+    for (let index = 0; index < 7; index++) {
+      const angle = index / 7 * Math.PI * 2;
+      const leaf = add(new THREE.ConeGeometry(0.10, 0.76, 7),
+        x + Math.cos(angle) * 0.18, 0.97, z + Math.sin(angle) * 0.18, palette.emeraldLight);
+      leaf.rotation.z = Math.cos(angle) * 0.22;
+      leaf.rotation.x = Math.sin(angle) * 0.22;
+    }
+  };
+  planter(-6.55, 4.55);
+  planter(6.55, 4.55);
 
-  const surfaceAt = (x, z) =>
-    Math.abs(x) < 0.94 && z > -6.78 && z < 4.48 ? 'carpet' : 'stone';
-  return { colliders, seats, surfaceAt };
+  // Runner defines the direct path from the hotel door to the reception desk.
+  box(0, 0.012, -1.32, 2.55, 0.024, 11.0, runnerMaterial);
+  for (const x of [-1.26, 1.26]) {
+    box(x, 0.027, -1.32, 0.035, 0.016, 10.94, palette.brass);
+  }
+  // A separate threshold mat makes the entrance read as a deliberate arrival point.
+  box(hotel.x, 0.014, -6.75, 3.7, 0.028, 1.08, loungeRugMaterial);
+
+  // Two upper galleries and a rear bridge. The stairwell itself remains open to the ceiling.
+  const upperAreas = LOBBY_LAYOUT.upperFloors.filter((area) => area.id !== 'stair-landing');
+  for (const area of upperAreas) {
+    const width = area.maxX - area.minX;
+    const depth = area.maxZ - area.minZ;
+    const x = (area.minX + area.maxX) / 2;
+    const z = (area.minZ + area.maxZ) / 2;
+    box(x, upperY - 0.09, z, width, 0.18, depth, palette.walnut,
+      { minY: upperBottom, height: upperY, topY: upperY });
+  }
+  // Inner rails overlook the atrium. Side-wall edges remain open for sight lines, not walking.
+  const rail = (start, end, baseY = upperY) => {
+    addRail(staticGroup, new THREE.Vector3(...start), new THREE.Vector3(...end), 0.045, palette.brass);
+    const minX = Math.min(start[0], end[0]) - 0.05;
+    const maxX = Math.max(start[0], end[0]) + 0.05;
+    const minZ = Math.min(start[2], end[2]) - 0.05;
+    const maxZ = Math.max(start[2], end[2]) + 0.05;
+    wallCollider(minX, maxX, minZ, maxZ, upperBottom, baseY + 1.02);
+  };
+  for (const x of [-5.25, 6.0]) {
+    const zStart = x < 0 ? -5.45 : 1.35;
+    rail([x, upperY + 0.98, zStart], [x, upperY + 0.98, 5.48]);
+    for (let z = zStart; z <= 5.4; z += 1.35) {
+      addRail(staticGroup, new THREE.Vector3(x, upperY, z), new THREE.Vector3(x, upperY + 0.98, z),
+        0.035, palette.brassDark);
+    }
+  }
+  rail([-7.2, upperY + 0.98, 5.45], [7.2, upperY + 0.98, 5.45]);
+  for (let x = -7.1; x <= 7.1; x += 1.4) {
+    addRail(staticGroup, new THREE.Vector3(x, upperY, 5.45),
+      new THREE.Vector3(x, upperY + 0.98, 5.45), 0.035, palette.brassDark);
+  }
+
+  // The upper landing is built by the same staircase API as the flight, so it shares a support.
+  const stair = stairsApi.create({
+    parent: group,
+    origin: LOBBY_LAYOUT.staircase.origin,
+    width: LOBBY_LAYOUT.staircase.width,
+    height: LOBBY_LAYOUT.staircase.height,
+    run: LOBBY_LAYOUT.staircase.run,
+    steps: LOBBY_LAYOUT.staircase.steps,
+    direction: LOBBY_LAYOUT.staircase.direction,
+    treadMaterial: palette.walnutLight,
+    riserMaterial: palette.walnut,
+    railMaterial: palette.brass,
+    handrails: true,
+    railHeight: 0.94,
+    railInset: 0.08,
+    topLanding: {
+      ...LOBBY_LAYOUT.staircase.topLanding,
+      material: palette.walnutLight
+    }
+  });
+  colliders.push(...stair.colliders);
+
+  // A small upper-floor reading area; it sits beyond the stair landing and keeps the route open.
+  for (const x of [-2.8, 0.0, 2.8]) {
+    box(x, upperY + 0.20, 6.35, 0.72, 0.40, 0.58, palette.walnut);
+    soft(x, upperY + 0.47, 6.31, 0.64, 0.14, 0.50, palette.upholstery);
+    colliders.push({
+      minX: x - 0.40, maxX: x + 0.40, minZ: 6.02, maxZ: 6.68,
+      minY: upperY, height: upperY + 0.74, topY: upperY + 0.54
+    });
+    seats.push({ x, z: 6.25, wz: 6.25, seatY: upperY + 0.55, floorY: upperY, faceYaw: Math.PI });
+  }
+
+  // A few warm light sources define the hierarchy: chandelier first, then wall and desk lights.
+  createHotelChandelier(staticGroup, {
+    x: 0, y: 5.05, z: -0.30, ceiling,
+    scale: 1.08, metalMaterial: palette.brass, shadeMaterial: palette.goldGlow
+  });
+  for (const x of [-4.2, 4.2]) {
+    box(x, ceiling - 0.18, 0.0, 0.64, 0.035, 0.64, palette.brass);
+    const shade = add(new THREE.SphereGeometry(0.105, 18, 12), x, ceiling - 0.34, 0, palette.goldGlow);
+    shade.scale.y = 0.55;
+    light(x, ceiling - 0.48, 0, 1.8, 4.2);
+  }
+  for (const z of [-4.6, -1.0, 2.8, 5.1]) {
+    light(-half + 0.45, 2.0, z, 0.8, 2.7);
+  }
+
+  // Batch only the fixed architectural meshes. Stair animation remains available through the plugin.
+  freezeStatic([staticGroup]);
+  mergeStaticMeshes([staticGroup], new Set());
+
+  const surfaceAt = (x, z, y = 0) => {
+    if (y > upperBottom) return 'wood';
+    return Math.abs(x) < 1.30 && z > -6.85 && z < 4.20 ? 'carpet' : 'stone';
+  };
+  return { colliders, seats, surfaceAt, stair, ceiling, upperY, isUnderUpperFloor };
 }
