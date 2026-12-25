@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { createLobby } from '../../rooms/lobby/index.js';
 
-const HALF = 4;
-const CEILING = 2.8;
+const HALF = 7.5;
+const CEILING = 5.8;
 
 export default function nightHotelLobby() {
   return {
