@@ -1,6 +1,7 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
 import whichShoji from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
+import stairs from '../plugins/stairs/index.js';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
 import { HOTEL_ENTRANCE } from '../rooms/lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
@@ -28,9 +29,11 @@ const nightHotelAvatars = ['voxel', 'pixel'].map((id) =>
   globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.find((model) => model.id === id)
 ).filter(Boolean);
 
-// Script版の既定プラグインに含まれるChat・MultiplayerをAI本体が利用する。
-// Hotel と Which Shoji をつなぐ、独立した屋内ロビーを登録する。
+// 共通の階段ビルダーを登録し、そのAPIでロビーの階段・踊り場・支持面を生成する。
+host.use(stairs());
 host.use(nightHotelLobby());
+
+// Script版の既定プラグインに含まれるChat・MultiplayerをAI本体が利用する。
 const { roomGroup } = host.plugins.get('nighthotel-lobby');
 
 Metaroom.createPlayer(app, {
