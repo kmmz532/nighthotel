@@ -23,8 +23,8 @@ test('起動時にMetaroom Scriptを先に読み込み、Night HotelはViteを�
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
   assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('./src/main.js'));
   const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
-  assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.filter/);
-  assert.match(main, /id === 'voxel' \|\| id === 'pixel'/);
+  assert.match(main, /\['voxel', 'pixel'\]\.map/);
+  assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
   assert.equal(packageJson.devDependencies?.vite, undefined);
   assert.ok(Object.values(packageJson.scripts ?? {}).every((script) => !/\bvite\b/i.test(script)));
   await assert.rejects(access(resolve(root, 'vite.config.js')));
