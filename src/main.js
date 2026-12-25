@@ -18,11 +18,11 @@ const app = Metaroom.createMetaroom({
       audio: {
         volumeKey: 'nighthotel:volume',
         footsteps: {
-          default: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-${n}.mp3`),
-          carpet: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-carpet-${n}.mp3`),
-          grass: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-grass-${n}.mp3`),
-          sand: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-sand-${n}.mp3`),
-          wood: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6/src/plugins/audio/assets/footstep-wood-${n}.mp3`)
+          default: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@3e527d77e8c3350dcd72b8c559ab9e2b3aef620c/src/plugins/audio/assets/footstep-${n}.mp3`),
+          carpet: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@3e527d77e8c3350dcd72b8c559ab9e2b3aef620c/src/plugins/audio/assets/footstep-carpet-${n}.mp3`),
+          grass: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@3e527d77e8c3350dcd72b8c559ab9e2b3aef620c/src/plugins/audio/assets/footstep-grass-${n}.mp3`),
+          sand: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@3e527d77e8c3350dcd72b8c559ab9e2b3aef620c/src/plugins/audio/assets/footstep-sand-${n}.mp3`),
+          wood: ['1', '2', '3'].map((n) => `https://cdn.jsdelivr.net/gh/kmmz532/metaroom@3e527d77e8c3350dcd72b8c559ab9e2b3aef620c/src/plugins/audio/assets/footstep-wood-${n}.mp3`)
         }
       },
       multiplayer: {
