@@ -27,6 +27,13 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   assert.match(html, /id="startup-error"[^>]*readonly/);
   assert.ok(html.includes('navigator.clipboard.writeText'));
   assert.match(html, /エラー内容をコピー/);
+  assert.match(html, /NightHotelDiagnostics/);
+  assert.match(html, /unhandledrejection/);
+  assert.match(html, /securitypolicyviolation/);
+  assert.match(html, /診断ログ/);
+  assert.match(html, /limit = 200/);
+  assert.match(html, /RESOURCE/);
+  assert.match(html, /PROMISE/);
   assert.ok(html.includes('src/ui/side-dialog.css'));
   assert.ok(html.includes('"metaroom/plugins/avatar-customize/"'));
   assert.ok(html.includes('src/plugins/avatar-customize/style.css'));
