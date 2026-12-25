@@ -225,7 +225,7 @@ export function createLobby(room, half = LOBBY_LAYOUT.half, ceiling = LOBBY_LAYO
   box(hotel.x, 2.77, frontZ + 0.15, hotel.width - 0.42, 0.025, 0.30, palette.brass);
 
   // Which Shoji's original sliding door and curtain remain at the west opening.
-  const entrance = createEntrance(staticGroup, {
+  const entrance = createEntrance(group, {
     box(parent, mat, x, y, z, w, h, d) {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       mesh.position.set(x, y, z);
