@@ -17,6 +17,10 @@ test('Night Hotel uses the existing compact Metaroom sample lobby design', async
   assert.deepEqual(HOTEL_ENTRANCE, { x: 2.9, z: -3.99 });
   assert.match(main, /spawn: \[0, 0, 2\]/);
   assert.match(plugin, /createGrandLobby\(roomGroup\)/);
+  assert.match(plugin, /cameraCutaway,/);
+  assert.match(plugin, /margin: 2\.5/);
+  assert.match(lobby, /cameraCutaways\.push\(\{ object, lower, bounds \}\)/);
+  assert.match(lobby, /roof: \{ object: roofRoot, cameraHeight: 2\.7 \}/);
   assert.match(lobby, /createHotelChandelier/);
   assert.match(lobby, /createStairs\(/);
   assert.match(lobby, /freezeStatic\(\[group\]\)/);
