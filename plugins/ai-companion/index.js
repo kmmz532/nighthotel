@@ -85,7 +85,7 @@ export default function aiCompanion({ avatars = [], seats=()=>[], balls=()=>[], 
       // 一覧にない値（外した標準アバターなど）は、最初のアバターにする
       const choices = { ...Object.fromEntries(avatars.map((a) => [a.id, a.name ?? a.id])), [BOX]: t('aiCompanion.avatar.box') };
       let choice = loadPref(pref('avatar'), avatars[0]?.id ?? BOX, (id) => id === CUSTOM || id in choices);
-      const session = createAvatarSession({ dbName: 'metaroom-sample-ai-companion', cookieName: 'metaroom_sample_ai_companion' });
+      const session = createAvatarSession({ dbName: 'nighthotel-ai-companion', cookieName: 'nighthotel_ai_companion' });
 
       let body = null;
       let game = null;
