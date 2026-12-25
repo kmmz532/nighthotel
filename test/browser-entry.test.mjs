@@ -41,7 +41,7 @@ test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Mod
   assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(aiCompanion('));
   assert.equal(main.match(/host\.use\(aiCompanion\(/g)?.length, 1);
   assert.ok(main.indexOf('host.use(aiCompanion(') < main.indexOf('host.use(nightHotel('));
-  assert.doesNotMatch(main, /host\\.use\\(chat\\(/);
+  assert.doesNotMatch(main, /host\.use\(chat\(/);
   assert.match(main, /audio:\s*\{[\s\S]*?volumeKey: 'nighthotel:volume'/);
   assert.match(main, /footstep-carpet-\$\{n\}\.mp3/);
   assert.doesNotMatch(main, /host\.use\(audio\(/);
