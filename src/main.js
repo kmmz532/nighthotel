@@ -49,12 +49,6 @@ host.use(aiCompanion({
 
 host.use(portal({ room: 'room' }));
 
-// Player生成後に登録する。AI本体はPlayer・Chat・Multiplayerの各APIを利用する。
-host.use(aiCompanion({
-  avatars: nightHotelAvatars,
-  prefPrefix: 'nighthotel:ai-companion:'
-}));
-
 host.use(nightHotel({
   roomGroup,
   entrance: HOTEL_ENTRANCE
