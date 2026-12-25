@@ -6,7 +6,7 @@ import { createEntrance } from '../which-shoji/entrance.js';
 import { wallSpans } from '../doorway.js';
 
 const SHOJI_ENTRY = { z: -1.35, width: 3, height: 2.28 };
-const OVERHEAD = 2.2;
+const OVERHEAD = 5.2;
 
 function makeTexture(paint, repeat = 1) {
   const canvas = document.createElement('canvas');
@@ -103,6 +103,7 @@ export function createLobby(room, half, ceiling) {
     add(new RoundedBoxGeometry(w, h, d, 3, radius), x, y, z, mat, y + h / 2);
   const rod = (x, y, z, radius, length, mat, segments = 16) =>
     add(new THREE.CylinderGeometry(radius, radius, length, segments), x, y, z, mat, y + length / 2);
+  const trim = (x, y, z, w, h, d, mat) => box(x, y, z, w, h, d, mat);
   const wallPanel = (x, z, width, horizontal = true) => {
     if (horizontal) {
       box(x, 0.78, z, width, 0.92, 0.045, palette.walnutLight);
@@ -162,13 +163,14 @@ export function createLobby(room, half, ceiling) {
     }
   }
   // Entry-side portal remains open; paired piers and a shallow canopy frame the arrival.
-  for (const x of [-3.55, -2.45, -1.35, 1.95, 3.85]) {
-    box(x, 1.38, -3.88, 0.18, 2.76, 0.22, palette.walnut);
-    box(x, 2.77, -3.88, 0.30, 0.10, 0.34, palette.brass);
-    box(x, 0.14, -3.88, 0.30, 0.28, 0.34, palette.dark);
+  const frontZ = -half + 0.14;
+  for (const x of [-6.2, -4.8, -3.4, 1.95, 3.85]) {
+    box(x, 1.38, frontZ, 0.18, 2.76, 0.22, palette.walnut);
+    box(x, 2.77, frontZ, 0.30, 0.10, 0.34, palette.brass);
+    box(x, 0.14, frontZ, 0.30, 0.28, 0.34, palette.dark);
   }
-  box(2.90, 2.76, -3.88, 2.05, 0.12, 0.28, palette.walnut);
-  box(2.90, 2.68, -3.88, 1.86, 0.025, 0.30, palette.brass);
+  box(2.90, 2.76, frontZ, 2.05, 0.12, 0.28, palette.walnut);
+  box(2.90, 2.68, frontZ, 1.86, 0.025, 0.30, palette.brass);
 
   // Reuse the actual Shoji door controller and its own visual assets.
   {
@@ -191,23 +193,23 @@ export function createLobby(room, half, ceiling) {
   }
 
   // Reception desk is the visual anchor: broad front, layered stone top and warm brass reveal.
-  box(0, 0.43, 2.35, 2.65, 0.86, 0.82, palette.walnut, true, true);
-  box(0, 0.88, 2.35, 2.82, 0.09, 0.94, palette.brass);
-  soft(0, 0.95, 2.35, 2.78, 0.07, 0.90, palette.dark, 0.025);
-  box(0, 0.47, 1.925, 2.42, 0.58, 0.035, palette.walnutLight);
-  box(0, 0.47, 1.895, 2.26, 0.44, 0.025, palette.walnut);
+  box(0, 0.43, 5.30, 2.65, 0.86, 0.82, palette.walnut, true, true);
+  box(0, 0.88, 5.30, 2.82, 0.09, 0.94, palette.brass);
+  soft(0, 0.95, 5.30, 2.78, 0.07, 0.90, palette.dark, 0.025);
+  box(0, 0.47, 4.875, 2.42, 0.58, 0.035, palette.walnutLight);
+  box(0, 0.47, 4.845, 2.26, 0.44, 0.025, palette.walnut);
   for (const x of [-0.78, 0, 0.78]) {
-    box(x, 0.47, 1.87, 0.018, 0.34, 0.018, palette.brass);
-    box(x, 0.30, 1.87, 0.42, 0.018, 0.018, palette.brass);
-    box(x, 0.64, 1.87, 0.42, 0.018, 0.018, palette.brass);
+    box(x, 0.47, 4.82, 0.018, 0.34, 0.018, palette.brass);
+    box(x, 0.30, 4.82, 0.42, 0.018, 0.018, palette.brass);
+    box(x, 0.64, 4.82, 0.42, 0.018, 0.018, palette.brass);
   }
   // Bell, guest ledger and a small arrangement on the counter.
-  box(-0.78, 1.01, 2.32, 0.36, 0.035, 0.26, palette.burgundy);
-  box(-0.78, 1.035, 2.32, 0.31, 0.018, 0.22, palette.ivory);
-  rod(0.78, 1.00, 2.30, 0.065, 0.025, palette.brass, 24);
-  add(new THREE.SphereGeometry(0.045, 20, 12), 0.78, 1.04, 2.30, palette.goldGlow);
+  box(-0.78, 1.01, 5.27, 0.36, 0.035, 0.26, palette.burgundy);
+  box(-0.78, 1.035, 5.27, 0.31, 0.018, 0.22, palette.ivory);
+  rod(0.78, 1.00, 5.25, 0.065, 0.025, palette.brass, 24);
+  add(new THREE.SphereGeometry(0.045, 20, 12), 0.78, 1.04, 5.25, palette.goldGlow);
   for (const x of [1.05, 1.22, 1.39]) {
-    const leaf = add(new THREE.ConeGeometry(0.07, 0.25, 8), x, 1.10, 2.35, palette.greenLight);
+    const leaf = add(new THREE.ConeGeometry(0.07, 0.25, 8), x, 1.10, 5.30, palette.greenLight);
     leaf.rotation.z = (x - 1.22) * 1.4;
   }
 
@@ -232,11 +234,11 @@ export function createLobby(room, half, ceiling) {
     }
     seats.push({ x, wz: z - 0.02, seatY: 0.62, faceYaw: rotation });
   };
-  sofa(-2.55, 0.55, Math.PI / 2);
-  sofa(2.55, 0.55, -Math.PI / 2);
+  sofa(-3.8, 0.55, Math.PI / 2);
+  sofa(3.8, 0.55, -Math.PI / 2);
   colliders.push(
-    { minX: -3.02, maxX: -2.08, minZ: -0.22, maxZ: 1.32, topY: 0.62 },
-    { minX: 2.08, maxX: 3.02, minZ: -0.22, maxZ: 1.32, topY: 0.62 }
+    { minX: -4.28, maxX: -3.32, minZ: -0.22, maxZ: 1.32, topY: 0.62 },
+    { minX: 3.32, maxX: 4.28, minZ: -0.22, maxZ: 1.32, topY: 0.62 }
   );
   box(0, 0.40, 0.70, 0.94, 0.08, 0.94, palette.walnut);
   soft(0, 0.47, 0.70, 1.02, 0.07, 1.02, palette.brass, 0.035);
@@ -247,13 +249,55 @@ export function createLobby(room, half, ceiling) {
   colliders.push({ minX: -0.52, maxX: 0.52, minZ: 0.18, maxZ: 1.22, topY: 0.51 });
 
   // Carpet runner guides guests from the entrance to reception; marble remains visible around it.
-  box(0, 0.012, -0.72, 1.82, 0.024, 4.85, carpet);
+  box(0, 0.012, -1.15, 1.82, 0.024, 11.25, carpet);
   for (const x of [-0.91, 0.91]) {
-    box(x, 0.027, -0.72, 0.035, 0.018, 4.82, palette.brass);
+    box(x, 0.027, -1.15, 0.035, 0.018, 11.20, palette.brass);
+  }
+
+  // A two-storey gallery frames the central atrium. The east stair lands directly on it.
+  const galleryY = 2.92;
+  for (const x of [-5.75, 5.75]) {
+    box(x, galleryY - 0.09, 0.55, 2.65, 0.18, 11.35, palette.walnut, true, true);
+    colliders.push({ minX: x - 1.33, maxX: x + 1.33, minZ: -5.2, maxZ: 6.3, topY: galleryY });
+    const railX = x < 0 ? -4.36 : 4.36;
+    box(railX, galleryY + 0.55, 0.55, 0.09, 1.10, 11.35, palette.walnut);
+    box(railX, galleryY + 1.08, 0.55, 0.13, 0.08, 11.35, palette.brass);
+    for (let z = -4.8; z <= 5.8; z += 1.5) {
+      box(railX, galleryY + 0.55, z, 0.12, 1.10, 0.12, palette.brassDark);
+    }
+  }
+  box(0, galleryY - 0.09, 5.95, 9.0, 0.18, 2.05, palette.walnut, true, true);
+  colliders.push({ minX: -4.55, maxX: 4.55, minZ: 4.88, maxZ: 7.0, topY: galleryY });
+  box(0, galleryY + 0.55, 4.88, 9.0, 1.10, 0.09, palette.walnut);
+  box(0, galleryY + 1.08, 4.88, 9.0, 0.08, 0.13, palette.brass);
+  for (let x = -4.2; x <= 4.2; x += 1.4) box(x, galleryY + 0.55, 4.88, 0.12, 1.10, 0.12, palette.brassDark);
+
+  // Broad, low-rise stairs: every tread has its own walkable support surface.
+  const stairCount = 14, stairRise = galleryY / stairCount;
+  for (let i = 0; i < stairCount; i++) {
+    const top = (i + 1) * stairRise;
+    box(5.45, top - 0.09, -5.05 + i * 0.34, 1.55, 0.18, 0.38, palette.walnut, true, true);
+    colliders.push({ minX: 4.66, maxX: 6.24, minZ: -5.24 + i * 0.34, maxZ: -4.86 + i * 0.34, topY: top });
+  }
+  for (const x of [4.62, 6.28]) {
+    for (let i = 0; i < 8; i++) {
+      const z = -4.95 + i * 0.68;
+      const y = (i + 1) * (galleryY / 8) * 0.5;
+      box(x, y + 0.48, z, 0.08, 0.96, 0.08, palette.brassDark);
+    }
+    box(x, galleryY / 2 + 0.96, -2.65, 0.08, 0.08, 4.85, palette.walnut);
+  }
+  // Upper-floor lounge details and warm lanterns.
+  for (const x of [-5.75, 5.75]) {
+    box(x, galleryY + 0.10, 2.6, 1.35, 0.12, 0.42, palette.brass);
+    box(x, galleryY + 0.55, 2.6, 0.10, 0.82, 0.10, palette.green);
+    const lantern = new THREE.PointLight(0xffd4a0, 2.8, 4.5, 2);
+    lantern.position.set(x, galleryY + 1.2, 2.6);
+    group.add(lantern);
   }
 
   // Warm layered lighting and ceiling details.
-  for (const x of [-2.55, 2.55]) {
+  for (const x of [-3.8, 3.8]) {
     box(x, ceiling - 0.18, 0, 0.72, 0.035, 0.72, palette.brass);
     const light = add(new THREE.SphereGeometry(0.11, 20, 12), x, ceiling - 0.36, 0, palette.goldGlow);
     light.scale.set(1, 0.55, 1);
@@ -262,7 +306,7 @@ export function createLobby(room, half, ceiling) {
     group.add(point);
   }
   createHotelChandelier(group, {
-    x: 0, y: 2.42, z: -0.35, ceiling, scale: 0.9,
+    x: 0, y: 5.12, z: -0.35, ceiling, scale: 1.05,
     metalMaterial: palette.brass, shadeMaterial: palette.goldGlow
   });
 
@@ -289,6 +333,6 @@ export function createLobby(room, half, ceiling) {
   mergeStaticMeshes([group], new Set());
 
   const surfaceAt = (x, z) =>
-    Math.abs(x) < 0.94 && z > -3.15 && z < 1.72 ? 'carpet' : 'stone';
+    Math.abs(x) < 0.94 && z > -6.78 && z < 4.48 ? 'carpet' : 'stone';
   return { colliders, seats, surfaceAt };
 }
