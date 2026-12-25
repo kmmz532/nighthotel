@@ -1,7 +1,7 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
 import whichShoji from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
-import stairs from '../plugins/stairs/index.js';
+import stairs from 'metaroom/plugins/stairs';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
 import { HOTEL_ENTRANCE } from '../rooms/lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
