@@ -98,7 +98,7 @@ export function createLobby(room, half, ceiling) {
   }
   box(0, -0.035, 0, half * 2, 0.07, half * 2, material(0xffffff, { map: stone }));
   box(0, ceiling + 0.05, 0, half * 2, 0.10, half * 2, cream);
-  const SHOJI_ENTRY = { z: -1.35, width: 2.15, height: 2.28 };
+  const SHOJI_ENTRY = { z: -1.35, width: 3.0, height: 2.28 };
   for (const s of [-1, 1]) {
     if (s === -1) {
       // A real opening in the west wall for the smaller Which Shoji entrance.
