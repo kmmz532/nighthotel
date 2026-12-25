@@ -1,39 +1,46 @@
-// Shared lobby plan. The same measurements drive geometry, walkable floors and navigation tests.
+const rect = (id, minX, maxX, minZ, maxZ) => Object.freeze({ id, minX, maxX, minZ, maxZ });
+
 export const LOBBY_LAYOUT = Object.freeze({
-  half: 7.5,
-  ceiling: 5.8,
-  upperY: 2.92,
-  upperBottom: 2.74,
+  minX: -9,
+  maxX: 9,
+  minZ: -7.5,
+  maxZ: 10.5,
+  ceiling: 6.4,
+  upperY: 3.12,
+  upperBottom: 2.90,
   shojiEntry: Object.freeze({ z: -1.35, width: 3, height: 2.28 }),
   hotelEntry: Object.freeze({ x: 2.9, z: -7.49, width: 3.9, height: 2.8 }),
   staircase: Object.freeze({
-    position: Object.freeze([5.15, 0, -5.35]),
+    position: Object.freeze([5.35, 0, -5.88]),
     yaw: Math.PI,
-    width: 1.75,
-    height: 2.92,
-    tread: 0.216,
-    expectedSteps: 25,
-    landing: Object.freeze({ width: 2.65, depth: 1.55, centerZ: 0.825 })
+    width: 1.6,
+    height: 3.12,
+    tread: 0.23,
+    expectedSteps: 26,
+    landing: Object.freeze({
+      minX: 3.55,
+      maxX: 7.15,
+      minZ: 0.10,
+      maxZ: 2.30
+    })
   }),
   upperFloors: Object.freeze([
-    Object.freeze({ id: 'west-gallery', minX: -7.25, maxX: -5.25, minZ: -5.45, maxZ: 5.55 }),
-    Object.freeze({ id: 'east-gallery', minX: 6.0, maxX: 7.25, minZ: 1.35, maxZ: 5.55 }),
-    Object.freeze({ id: 'rear-gallery', minX: -7.25, maxX: 7.25, minZ: 5.45, maxZ: 7.25 }),
-    Object.freeze({ id: 'stair-landing', minX: 3.825, maxX: 6.475, minZ: 0.05, maxZ: 1.60 })
+    rect('stair-landing', 3.55, 7.15, 0.10, 2.30),
+    rect('east-gallery', 7.15, 8.82, 0.10, 8.65),
+    rect('rear-gallery', 4.10, 8.82, 8.65, 10.32)
   ]),
   clearPaths: Object.freeze([
-    Object.freeze({ id: '中央受付通路', minX: -1.25, maxX: 1.25, minZ: -6.9, maxZ: 4.05 }),
-    Object.freeze({ id: 'ホテル入口通路', minX: 1.0, maxX: 4.85, minZ: -7.2, maxZ: -5.55 }),
-    Object.freeze({ id: 'Which Shoji入口通路', minX: -6.75, maxX: -4.65, minZ: -2.75, maxZ: 0.1 }),
-    Object.freeze({ id: '階段アプローチ', minX: 4.15, maxX: 6.15, minZ: -5.55, maxZ: 0.1 })
+    rect('ホテル入口からの進入路', 1.0, 4.8, -7.30, -4.20),
+    rect('中央吹き抜け通路', -1.25, 1.25, -4.8, 6.5),
+    rect('受付へのアプローチ', -4.5, -1.25, 5.0, 7.2),
+    rect('Which Shoji入口への通路', -8.7, -4.0, -2.8, 0.2),
+    rect('階段へのアプローチ', 4.45, 6.25, -6.5, -5.9)
   ]),
   furniture: Object.freeze([
-    Object.freeze({ id: '左ラウンジチェア', minX: -4.45, maxX: -3.35, minZ: 1.8, maxZ: 2.9 }),
-    Object.freeze({ id: '右ラウンジチェア', minX: 3.35, maxX: 4.45, minZ: 1.8, maxZ: 2.9 }),
-    Object.freeze({ id: '左サイドテーブル', minX: -3.95, maxX: -3.45, minZ: 0.65, maxZ: 1.15 }),
-    Object.freeze({ id: '右サイドテーブル', minX: 3.45, maxX: 3.95, minZ: 0.65, maxZ: 1.15 }),
-    Object.freeze({ id: '左植栽', minX: -6.85, maxX: -6.15, minZ: 4.1, maxZ: 4.8 }),
-    Object.freeze({ id: '右植栽', minX: 6.05, maxX: 6.75, minZ: 4.1, maxZ: 4.8 })
+    rect('受付カウンター', -4.9, -0.3, 7.25, 8.55),
+    rect('西側ラウンジソファ', -7.35, -6.05, 3.0, 5.3),
+    rect('ラウンジテーブル', -5.7, -5.0, 3.75, 4.55),
+    rect('西奥の植栽', -8.55, -7.75, 8.6, 9.5)
   ])
 });
 
