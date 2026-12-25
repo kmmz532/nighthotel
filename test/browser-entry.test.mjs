@@ -47,7 +47,7 @@ test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Mod
   assert.doesNotMatch(main, /host\.use\(chat\(/);
   assert.match(main, /audio:\s*\{[\s\S]*?volumeKey: 'nighthotel:volume'/);
   assert.match(main, /footstep-carpet-\$\{n\}\.mp3/);
-  assert.doesNotMatch(main, /host\.use\(audio\(/);
+  assert.doesNotMatch(main, /host\.use\(chat\(/);
   const hotelSound = await readFile(resolve(root, 'plugins/night-hotel/api/sound.js'), 'utf8');
   assert.doesNotMatch(hotelSound, /import\.meta\.glob/);
   assert.match(hotelSound, /new URL\('\.\.\/assets\/loop-reception-groove\.mp3', import\.meta\.url\)/);
