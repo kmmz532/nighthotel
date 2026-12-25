@@ -405,10 +405,10 @@ export function createGrandLobby(roomGroup, stairsApi) {
   for (const [index, x] of stairRailX.entries()) {
     rod(architecture,
       new THREE.Vector3(x, 0.95, stairBottomZ - 0.58),
-      new THREE.Vector3(x, 0.95, stairBottomZ + 0.18),
+      new THREE.Vector3(x, 0.95, stairBottomZ - 0.15),
       0.052, M.brass, 12);
     rod(architecture,
-      new THREE.Vector3(x, L.upperY + 0.95, stairTopZ - 0.16),
+      new THREE.Vector3(x, L.upperY + 0.95, stairTopZ + 0.15),
       new THREE.Vector3(x, L.upperY + 0.95, stairTopZ + 0.78),
       0.052, M.brass, 12);
     for (const [z, baseY, topY] of [
