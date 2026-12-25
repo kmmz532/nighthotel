@@ -67,7 +67,11 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
 
 test('起動エントリーから辿れる相対ES Modulesがすべて存在する', async () => {
   const visited = new Set();
-  const pending = [resolve(root, 'src/main.js')];
+  const pending = [
+    resolve(root, 'src/main.js'),
+    resolve(root, 'vendor/metaroom/avatar-customize/index.js'),
+    resolve(root, 'vendor/metaroom/side-dialog.js')
+  ];
   const pattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]/g;
   while (pending.length) {
     const file = pending.pop();
