@@ -19,6 +19,7 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
   ]),
   staircase: Object.freeze({
     position: Object.freeze([STAIR.centerX, 0, STAIR.southEdge]),
+    yaw: Math.PI,
     width: STAIR.width,
     height: LOBBY_FLOOR_Y,
     tread: STAIR.tread,
