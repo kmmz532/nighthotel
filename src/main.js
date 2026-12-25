@@ -29,9 +29,9 @@ Metaroom.createPlayer(app, {
   spawn: [0, 0, 1.8],
   touchControls: true,
   avatar: {
-    defaultModels: globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.filter(
-      ({ id }) => id === 'voxel' || id === 'pixel'
-    )
+    defaultModels: ['voxel', 'pixel'].map((id) =>
+      globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.find((model) => model.id === id)
+    ).filter(Boolean)
   }
 });
 
