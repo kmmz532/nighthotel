@@ -37,7 +37,7 @@ host.use(nightHotelLobby());
 const { roomGroup } = host.plugins.get('nighthotel-lobby');
 
 Metaroom.createPlayer(app, {
-  spawn: [0, 0, 1.8],
+  spawn: [0, 0, -10.7],
   touchControls: true,
   avatar: {
     defaultModels: nightHotelAvatars

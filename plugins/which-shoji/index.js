@@ -35,11 +35,11 @@ const INTRO_ROOMS = 3;
 // On either side of the entrance: where the visitor takes hold of the door, and where the walk through it ends.
 const WALL = SHOJI_ORIGIN.z + ROOM_DEPTH / 2 - .11;
 // The shared lobby is the only exterior destination; no garden room or Sample coordinates are used.
-const LOBBY_DOOR = { x: -7.485, z: -1.35 };
-const OUTSIDE = { x: -6.65, z: LOBBY_DOOR.z }, OUTSIDE_DOOR = { x: -7.02, z: LOBBY_DOOR.z };
+const LOBBY_DOOR = { x: -10.485, z: 5.2 };
+const OUTSIDE = { x: -9.65, z: LOBBY_DOOR.z }, OUTSIDE_DOOR = { x: -10.02, z: LOBBY_DOOR.z };
 const INSIDE = { x: SHOJI_ORIGIN.x - ENTRANCE_OPENING_X, z: WALL - 1 }, INSIDE_DOOR = { x: INSIDE.x, z: WALL - .42 };
-const GATE = { x: -6.95, z: LOBBY_DOOR.z };
-const RETURN = { x: -5.95, z: LOBBY_DOOR.z };
+const GATE = { x: -9.95, z: LOBBY_DOOR.z };
+const RETURN = { x: -8.95, z: LOBBY_DOOR.z };
 const checkpointsFor = difficulty => createCheckpointStore('metaroom.which-shoji.checkpoints.v1' + (difficulty === 'hard' ? '.hard' : ''), shojiCheckpoints(difficulty));
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 

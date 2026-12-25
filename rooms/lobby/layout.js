@@ -1,46 +1,79 @@
-const rect = (id, minX, maxX, minZ, maxZ) => Object.freeze({ id, minX, maxX, minZ, maxZ });
+const rect = (id, minX, maxX, minZ, maxZ) =>
+  Object.freeze({ id, minX, maxX, minZ, maxZ });
+
+const HALF = 12;
+const UPPER_Y = 4.15;
+const STAIR_HEIGHT = UPPER_Y;
+const STAIR_TREAD = 0.25;
+const STAIR_STEPS = Math.ceil(STAIR_HEIGHT / 0.12);
+const STAIR_START_Z = -7.8;
+const STAIR_TOP_Z = STAIR_START_Z + STAIR_STEPS * STAIR_TREAD;
+
+const staircase = (id, x) => {
+  const width = 3.8;
+  const depth = 2.1;
+  const minX = x - width / 2;
+  const maxX = x + width / 2;
+  const minZ = STAIR_TOP_Z;
+  const maxZ = minZ + depth;
+  return Object.freeze({
+    id,
+    position: Object.freeze([x, 0, STAIR_START_Z]),
+    yaw: Math.PI,
+    width: 2.35,
+    height: STAIR_HEIGHT,
+    tread: STAIR_TREAD,
+    expectedSteps: STAIR_STEPS,
+    landing: Object.freeze({
+      minX, maxX, minZ, maxZ, width, depth,
+      centerZ: (minZ + maxZ) / 2
+    })
+  });
+};
+
+const westStair = staircase('west', -8.15);
+const eastStair = staircase('east', 8.15);
 
 export const LOBBY_LAYOUT = Object.freeze({
-  minX: -9,
-  maxX: 9,
-  minZ: -7.5,
-  maxZ: 10.5,
-  ceiling: 6.4,
-  upperY: 3.12,
-  upperBottom: 2.90,
-  shojiEntry: Object.freeze({ z: -1.35, width: 3, height: 2.28 }),
-  hotelEntry: Object.freeze({ x: 2.9, z: -7.49, width: 3.9, height: 2.8 }),
-  staircase: Object.freeze({
-    position: Object.freeze([5.35, 0, -5.88]),
-    yaw: Math.PI,
-    width: 1.6,
-    height: 3.12,
-    tread: 0.23,
-    expectedSteps: 26,
-    landing: Object.freeze({
-      minX: 3.55,
-      maxX: 7.15,
-      minZ: 0.10,
-      maxZ: 2.30
-    })
-  }),
+  minX: -HALF,
+  maxX: HALF,
+  minZ: -HALF,
+  maxZ: HALF,
+  ceiling: 8.6,
+  upperY: UPPER_Y,
+  upperBottom: UPPER_Y - 0.20,
+  hotelEntry: Object.freeze({ x: 0, z: -11.99, width: 6.4, height: 4.1 }),
+  shojiEntry: Object.freeze({ z: 5.2, width: 3.2, height: 3.15 }),
+  staircases: Object.freeze([westStair, eastStair]),
   upperFloors: Object.freeze([
-    rect('stair-landing', 3.55, 7.15, 0.10, 2.30),
-    rect('east-gallery', 7.15, 8.82, 0.10, 8.65),
-    rect('rear-gallery', 4.10, 8.82, 8.65, 10.32)
+    rect('west-gallery', -11.78, -10.05, -10.3, 9.5),
+    rect('west-landing', westStair.landing.minX, westStair.landing.maxX,
+      westStair.landing.minZ, westStair.landing.maxZ),
+    rect('east-gallery', 10.05, 11.78, -10.3, 9.5),
+    rect('east-landing', eastStair.landing.minX, eastStair.landing.maxX,
+      eastStair.landing.minZ, eastStair.landing.maxZ),
+    rect('rear-gallery', -10.05, 10.05, 9.5, 11.78)
   ]),
   clearPaths: Object.freeze([
-    rect('ホテル入口からの進入路', 1.0, 4.8, -7.30, -4.20),
-    rect('中央吹き抜け通路', -1.25, 1.25, -4.8, 6.5),
-    rect('受付へのアプローチ', -4.5, -1.25, 5.0, 7.2),
-    rect('Which Shoji入口への通路', -8.7, -4.0, -2.8, 0.2),
-    rect('階段へのアプローチ', 4.45, 6.25, -6.5, -5.9)
+    rect('正面玄関から受付への中央大通路', -2.8, 2.8, -11.5, 8.35),
+    rect('Which Shoji入口への西側通路', -11.55, -6.35, 4.2, 6.2),
+    rect('西側階段のアプローチ', -9.6, -6.7, -11.55, -7.78),
+    rect('東側階段のアプローチ', 6.7, 9.6, -11.55, -7.78),
+    rect('受付前の立ち位置', -3.5, 3.5, 7.0, 8.55)
   ]),
   furniture: Object.freeze([
-    rect('受付カウンター', -4.9, -0.3, 7.25, 8.55),
-    rect('西側ラウンジソファ', -7.35, -6.05, 3.0, 5.3),
-    rect('ラウンジテーブル', -5.7, -5.0, 3.75, 4.55),
-    rect('西奥の植栽', -8.55, -7.75, 8.6, 9.5)
+    rect('西手前ラウンジソファ', -6.15, -4.65, -6.2, -3.2),
+    rect('東手前ラウンジソファ', 4.65, 6.15, -6.2, -3.2),
+    rect('西奥ラウンジソファ', -6.15, -4.65, 0.2, 3.2),
+    rect('東奥ラウンジソファ', 4.65, 6.15, 0.2, 3.2),
+    rect('西手前サイドテーブル', -4.55, -3.65, -5.25, -4.35),
+    rect('東手前サイドテーブル', 3.65, 4.55, -5.25, -4.35),
+    rect('西奥サイドテーブル', -4.55, -3.65, 1.45, 2.35),
+    rect('東奥サイドテーブル', 3.65, 4.55, 1.45, 2.35),
+    rect('西玄関脇の植栽', -11.25, -10.05, -10.85, -9.55),
+    rect('東玄関脇の植栽', 10.05, 11.25, -10.85, -9.55),
+    rect('西奥の植栽', -11.25, -10.05, 9.05, 10.25),
+    rect('東奥の植栽', 10.05, 11.25, 9.05, 10.25)
   ])
 });
 
