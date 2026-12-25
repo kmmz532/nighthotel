@@ -38,7 +38,7 @@ function initialize(modelId) {
 
 let queue = Promise.resolve();
 const pending = new Map();
-onmessage = ({ data: { type, id, messages, structured, tools, temperature, maxNewTokens, modelId, reasoning } }) => {
+self.onmessage = ({ data: { type, id, messages, structured, tools, temperature, maxNewTokens, modelId, reasoning } }) => {
   if(type==='initialize'){initialize(modelId);return;}
   if (type === 'cancel') { pending.get(id)?.interrupt(); return; }
   const stopping = new InterruptableStoppingCriteria();
