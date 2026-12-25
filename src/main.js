@@ -1,6 +1,9 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
 import whichShoji from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
+import portal from 'metaroom/plugins/portal';
+import audio from 'metaroom/plugins/audio';
+import multiplayer from 'metaroom/plugins/multiplayer';
 
 const Metaroom = globalThis.Metaroom;
 if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。');
@@ -20,6 +23,14 @@ Metaroom.createPlayer(app, {
   spawn: [0, 0, 1.8],
   touchControls: true
 });
+
+app.host.use(audio());
+app.host.use(multiplayer({
+  idPrefix: 'nighthotel-',
+  nameStorageKey: 'nighthotel:player-name',
+  sharePreferenceKey: 'nighthotel:avatar-sharing:v1'
+}));
+app.host.use(portal({ room: 'room' }));
 
 app.host.use(nightHotel({
   roomGroup: hub,
