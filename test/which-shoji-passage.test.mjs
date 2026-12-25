@@ -9,8 +9,9 @@ test('shoji passage keeps idle rendering alive through reach and door-open phase
     slide(open) { calls.push(['slide', open]); },
     brush() { calls.push(['brush']); }
   };
+  let allowThrough = false, walks = 0;
   const passage = createPassage({
-    walkTo: () => true,
+    walkTo: () => ++walks === 1 || allowThrough,
     reach: () => calls.push(['reach']),
     sound: () => calls.push(['sound'])
   });
@@ -22,6 +23,7 @@ test('shoji passage keeps idle rendering alive through reach and door-open phase
     assert.equal(passage.walking(), true, 'door opening phase must continue rendering');
   }
   assert.ok(calls.some(([name]) => name === 'slide'), 'door slide should start');
+  allowThrough = true;
   assert.equal(leave(1 / 60), true);
   assert.equal(passage.walking(), false);
 });
