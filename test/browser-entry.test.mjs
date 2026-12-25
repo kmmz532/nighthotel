@@ -24,7 +24,7 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   assert.match(html, /依存モジュールの取得に失敗しました/);
   assert.match(html, /Content-Type/);
   assert.match(html, /id="startup-error"[^>]*readonly/);
-  assert.match(html, /navigator\\.clipboard\\.writeText/);
+  assert.ok(html.includes('navigator.clipboard.writeText'));
   assert.match(html, /エラー内容をコピー/);
   assert.ok(html.includes('src/ui/side-dialog.css'));
   assert.ok(html.includes('"metaroom/plugins/avatar-customize/"'));
