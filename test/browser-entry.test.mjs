@@ -27,6 +27,7 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
   assert.match(main, /host\.use\(aiCompanion\(/);
   assert.match(main, /prefPrefix: 'nighthotel:ai-companion:'/);
+  assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(aiCompanion('));
   assert.ok(main.indexOf('host.use(aiCompanion(') < main.indexOf('host.use(nightHotel('));
   assert.doesNotMatch(main, /host\.use\(chat\(/);
   const worker = await readFile(resolve(root, 'plugins/ai-companion/brain-worker.js'), 'utf8');
