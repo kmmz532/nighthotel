@@ -104,8 +104,51 @@ export function createHotelSound(audio, { random = Math.random, reception = 'rec
     audio.addEffect('night-hotel/door-impact', { url: doorImpactUrl() });
     audio.addEffect('night-hotel/warning-listener', { url: warningCueUrl('listener') });
     audio.addEffect('night-hotel/warning-echo', { url: warningCueUrl('echo') });
-    const files = import.meta.glob('../assets/*.mp3', { eager: true, query: '?url', import: 'default' });
-    for (const [path, url] of Object.entries(files)) recordings.set(path.split('/').at(-1).replace(/\.mp3$/, ''), url);
+    const files = {
+      'breaker': new URL('../assets/breaker.mp3', import.meta.url).href,
+      'chaser-rise': new URL('../assets/chaser-rise.mp3', import.meta.url).href,
+      'chest-open': new URL('../assets/chest-open.mp3', import.meta.url).href,
+      'closet-close': new URL('../assets/closet-close.mp3', import.meta.url).href,
+      'closet-open': new URL('../assets/closet-open.mp3', import.meta.url).href,
+      'closet-pressure': new URL('../assets/closet-pressure.mp3', import.meta.url).href,
+      'desk-rattle': new URL('../assets/desk-rattle.mp3', import.meta.url).href,
+      'distant-creak-1': new URL('../assets/distant-creak-1.mp3', import.meta.url).href,
+      'distant-creak-2': new URL('../assets/distant-creak-2.mp3', import.meta.url).href,
+      'distant-door': new URL('../assets/distant-door.mp3', import.meta.url).href,
+      'distant-knock': new URL('../assets/distant-knock.mp3', import.meta.url).href,
+      'distant-moan': new URL('../assets/distant-moan.mp3', import.meta.url).href,
+      'door-close': new URL('../assets/door-close.mp3', import.meta.url).href,
+      'door-locked': new URL('../assets/door-locked.mp3', import.meta.url).href,
+      'door-open': new URL('../assets/door-open.mp3', import.meta.url).href,
+      'drawer-close': new URL('../assets/drawer-close.mp3', import.meta.url).href,
+      'drawer-open': new URL('../assets/drawer-open.mp3', import.meta.url).href,
+      'exhausted-breath': new URL('../assets/exhausted-breath.mp3', import.meta.url).href,
+      'fail': new URL('../assets/fail.mp3', import.meta.url).href,
+      'glow-stick': new URL('../assets/glow-stick.mp3', import.meta.url).href,
+      'key': new URL('../assets/key.mp3', import.meta.url).href,
+      'lighter': new URL('../assets/lighter.mp3', import.meta.url).href,
+      'lockpick': new URL('../assets/lockpick.mp3', import.meta.url).href,
+      'loop-ambient': new URL('../assets/loop-ambient.mp3', import.meta.url).href,
+      'loop-chase': new URL('../assets/loop-chase.mp3', import.meta.url).href,
+      'loop-deep': new URL('../assets/loop-deep.mp3', import.meta.url).href,
+      'loop-echo': new URL('../assets/loop-echo.mp3', import.meta.url).href,
+      'loop-heart-fast': new URL('../assets/loop-heart-fast.mp3', import.meta.url).href,
+      'loop-heart-slow': new URL('../assets/loop-heart-slow.mp3', import.meta.url).href,
+      'loop-hush': new URL('../assets/loop-hush.mp3', import.meta.url).href,
+      'loop-last-circuit': new URL('../assets/loop-last-circuit.mp3', import.meta.url).href,
+      'loop-narrow-passage': new URL('../assets/loop-narrow-passage.mp3', import.meta.url).href,
+      'loop-reception-groove': new URL('../assets/loop-reception-groove.mp3', import.meta.url).href,
+      'loop-rush': new URL('../assets/loop-rush.mp3', import.meta.url).href,
+      'loop-still-corridor': new URL('../assets/loop-still-corridor.mp3', import.meta.url).href,
+      'pickup': new URL('../assets/pickup.mp3', import.meta.url).href,
+      'presence': new URL('../assets/presence.mp3', import.meta.url).href,
+      'shelf-rattle': new URL('../assets/shelf-rattle.mp3', import.meta.url).href,
+      'success': new URL('../assets/success.mp3', import.meta.url).href,
+      'switch': new URL('../assets/switch.mp3', import.meta.url).href,
+      'unlock': new URL('../assets/unlock.mp3', import.meta.url).href,
+      'warning': new URL('../assets/warning.mp3', import.meta.url).href
+    };
+    for (const [name, url] of Object.entries(files)) recordings.set(name, url);
     for (const [name, url] of Object.entries(own)) recordings.set(name, url);
     for (const name of recordings.keys()) if (!music.includes(name.replace(/^loop-/, ''))) prepare(name);
   }
