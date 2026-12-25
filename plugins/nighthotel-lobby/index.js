@@ -1,34 +1,42 @@
 import * as THREE from 'three';
 import { createLobby } from '../../rooms/lobby/index.js';
+import { LOBBY_LAYOUT, isUnderUpperFloor } from '../../rooms/lobby/layout.js';
 
-const HALF = 7.5;
-const CEILING = 5.8;
+const { half: HALF, ceiling: CEILING, upperBottom } = LOBBY_LAYOUT;
 
 export default function nightHotelLobby() {
   return {
     id: 'nighthotel-lobby',
+    requires: ['stairs'],
     setup(context) {
       const { scene } = context.render;
       const roomGroup = new THREE.Group();
       roomGroup.name = 'nighthotel-lobby';
       scene.add(roomGroup);
 
-      const { colliders, seats, surfaceAt } = createLobby(roomGroup, HALF, CEILING);
+      const stairs = context.plugin('stairs');
+      const { colliders, seats, surfaceAt, stair } = createLobby(roomGroup, HALF, CEILING, stairs);
       context.register('room', 'room', {
         avatarCollision: 'soft',
         bounds: { minX: -HALF, maxX: HALF, minZ: -HALF, maxZ: HALF },
-        ceilingAt: position => (position.x < -4.36 || position.x > 5.80 || position.z > 4.88) && position.y < 2.74 ? 2.74 : CEILING,
+        ceilingAt: position => isUnderUpperFloor(position) && position.y < upperBottom ? upperBottom : CEILING,
         group: roomGroup,
         camera: { bounds: { minX: -HALF, maxX: HALF, minZ: -HALF - 0.65, maxZ: HALF } },
         colliders: () => colliders,
         supports: () => colliders.filter((box) => box.topY !== undefined)
       });
 
-      context.hooks.filter('floor:surface', (surface, { x, z }) =>
-        context.plugin('portal').room() === 'room' ? surfaceAt(x, z) : surface
+      context.hooks.filter('floor:surface', (surface, position) =>
+        context.plugin('portal').room() === 'room'
+          ? surfaceAt(position.x, position.z, position.y)
+          : surface
       );
 
-      return { roomGroup, seats, surfaceAt, ceiling: CEILING };
+      context.onDispose(() => {
+        scene.remove(roomGroup);
+        stair.dispose();
+      });
+      return { roomGroup, seats, surfaceAt, ceiling: CEILING, stair };
     }
   };
 }
