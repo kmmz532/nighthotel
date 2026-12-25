@@ -7,13 +7,13 @@ export const LOBBY_LAYOUT = Object.freeze({
   shojiEntry: Object.freeze({ z: -1.35, width: 3, height: 2.28 }),
   hotelEntry: Object.freeze({ x: 2.9, z: -7.49, width: 3.9, height: 2.8 }),
   staircase: Object.freeze({
-    origin: Object.freeze({ x: 5.15, y: 0, z: -5.35 }),
+    position: Object.freeze([5.15, 0, -5.35]),
+    yaw: Math.PI,
     width: 1.75,
     height: 2.92,
-    run: 5.4,
-    steps: 25,
-    direction: 'z+',
-    topLanding: Object.freeze({ width: 2.65, depth: 1.55, thickness: 0.16 })
+    tread: 0.216,
+    expectedSteps: 25,
+    landing: Object.freeze({ width: 2.65, depth: 1.55, centerZ: 0.825 })
   }),
   upperFloors: Object.freeze([
     Object.freeze({ id: 'west-gallery', minX: -7.25, maxX: -5.25, minZ: -5.45, maxZ: 5.55 }),
