@@ -18,6 +18,7 @@
         color: #fff;
         font: 14px/1.5 system-ui, sans-serif;
         white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
       #startup-status[hidden] { display: none; }
       #startup-error {
@@ -53,8 +54,13 @@
           if (!panel) return;
           panel.hidden = false;
           const output = document.getElementById('startup-error');
-          if (output) output.value = message;
-          else panel.textContent = message;
+          if (output) {
+            output.value = message;
+            const title = document.getElementById('startup-message');
+            if (title) title.textContent = 'Night Hotel の起動に失敗しました。';
+            const copy = document.getElementById('startup-copy');
+            if (copy) copy.hidden = false;
+          } else panel.textContent = message;
         };
         window.addEventListener('error', (event) => {
           const target = event.target;
