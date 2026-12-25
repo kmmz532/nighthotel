@@ -36,7 +36,7 @@ import { keyLabel } from 'metaroom/input/key-bindings.js';
 import { createHotelAnimation, reachParams } from './animation.js';
 import { createCompanionGame } from './companion-game.js';
 import { cleanReachMotion, motionDelay, UNLOCK_CONTACT, unlockTwist, reachTime } from './interaction-motion.js';
-import { HOTEL_ENTRANCE } from '../../rooms/lobby/doorway.js';
+import { HOTEL_ENTRANCE } from '../../rooms/grand-lobby/doorway.js';
 import en_us from './lang/en_us.json' with { type: 'json' };
 import ja_jp from './lang/ja_jp.json' with { type: 'json' };
 

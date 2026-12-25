@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { createLobby } from '../../rooms/lobby/index.js';
-import { LOBBY_LAYOUT, isUnderUpperFloor } from '../../rooms/lobby/layout.js';
+import { createGrandLobby } from '../../rooms/grand-lobby/index.js';
+import { GRAND_LOBBY_LAYOUT as L, isUnderGrandMezzanine } from '../../rooms/grand-lobby/layout.js';
 
 export default function nightHotelLobby() {
   return {
@@ -9,35 +9,31 @@ export default function nightHotelLobby() {
     setup(context) {
       const { scene } = context.render;
       const roomGroup = new THREE.Group();
-      roomGroup.name = 'nighthotel-lobby';
+      roomGroup.name = 'night-hotel-grand-lobby';
       scene.add(roomGroup);
 
       const stairs = context.plugin('stairs');
-      const { colliders, seats, surfaceAt } = createLobby(roomGroup, stairs);
+      const { colliders, seats, surfaceAt } = createGrandLobby(roomGroup, stairs);
+
       context.register('room', 'room', {
         avatarCollision: 'soft',
-        bounds: {
-          minX: LOBBY_LAYOUT.minX,
-          maxX: LOBBY_LAYOUT.maxX,
-          minZ: LOBBY_LAYOUT.minZ,
-          maxZ: LOBBY_LAYOUT.maxZ
-        },
-        ceilingAt: (position) =>
-          isUnderUpperFloor(position) && position.y < LOBBY_LAYOUT.upperBottom
-            ? LOBBY_LAYOUT.upperBottom
-            : LOBBY_LAYOUT.ceiling,
-        group: roomGroup,
+        bounds: { minX: L.minX, maxX: L.maxX, minZ: L.minZ, maxZ: L.maxZ },
         camera: {
           bounds: {
-            minX: LOBBY_LAYOUT.minX,
-            maxX: LOBBY_LAYOUT.maxX,
-            minZ: LOBBY_LAYOUT.minZ - 0.75,
-            maxZ: LOBBY_LAYOUT.maxZ
+            minX: L.minX,
+            maxX: L.maxX,
+            minZ: L.minZ - 0.75,
+            maxZ: L.maxZ
           }
         },
+        ceilingAt: (position) =>
+          isUnderGrandMezzanine(position) && position.y < L.upperBottom
+            ? L.upperBottom
+            : L.ceiling,
+        group: roomGroup,
         colliders: () => colliders,
-        supports: () => colliders.filter((box) =>
-          box.topY !== undefined && !box.id?.startsWith('stairs-rail-')
+        supports: () => colliders.filter((collider) =>
+          collider.topY !== undefined && !collider.id?.startsWith('stairs-rail-')
         ),
         seats: () => seats
       });
@@ -49,7 +45,7 @@ export default function nightHotelLobby() {
       );
 
       context.onDispose(() => scene.remove(roomGroup));
-      return { roomGroup, seats, surfaceAt, ceiling: LOBBY_LAYOUT.ceiling };
+      return { roomGroup, seats, surfaceAt, ceiling: L.ceiling };
     }
   };
 }
