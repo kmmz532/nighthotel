@@ -27,6 +27,14 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   assert.match(html, /navigator\\.clipboard\\.writeText/);
   assert.match(html, /エラー内容をコピー/);
   assert.ok(html.includes('src/ui/side-dialog.css'));
+  assert.ok(html.includes('"metaroom/plugins/avatar-customize/"'));
+  assert.ok(html.includes('src/plugins/avatar-customize/style.css'));
+  const customizeIndex = await readFile(resolve(root, 'vendor/metaroom/avatar-customize/index.js'), 'utf8');
+  const customizeDialog = await readFile(resolve(root, 'vendor/metaroom/avatar-customize/dialog.js'), 'utf8');
+  assert.doesNotMatch(customizeIndex, /\\.css['"]/);
+  assert.ok(customizeIndex.includes("from 'metaroom/prefs.js'"));
+  assert.ok(customizeDialog.includes("from 'metaroom/ui/side-dialog.js'"));
+  assert.ok(customizeDialog.includes("from './color-wheel.js'"));
   const sideDialog = await readFile(resolve(root, 'vendor/metaroom/side-dialog.js'), 'utf8');
   assert.doesNotMatch(sideDialog, /\\.css/);
   assert.ok(sideDialog.includes("from 'metaroom/player/view-camera.js'"));
