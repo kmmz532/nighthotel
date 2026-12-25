@@ -6,6 +6,46 @@
     <meta name="theme-color" content="#171b24" />
     <meta name="description" content="Night Hotel と Which Shoji を遊べる Metaroom ワールド" />
     <title>Night Hotel</title>
+    <style>
+      #startup-status {
+        position: fixed;
+        z-index: 10000;
+        inset: auto 12px 12px;
+        padding: 12px 14px;
+        border: 1px solid #596273;
+        border-radius: 10px;
+        background: #202633;
+        color: #fff;
+        font: 14px/1.5 system-ui, sans-serif;
+        white-space: pre-wrap;
+      }
+      #startup-status[hidden] { display: none; }
+    </style>
+    <script>
+      (() => {
+        const show = (message) => {
+          const panel = document.getElementById('startup-status');
+          if (!panel) return;
+          panel.hidden = false;
+          panel.textContent = message;
+        };
+        window.addEventListener('error', (event) => {
+          const target = event.target;
+          const detail = target instanceof HTMLElement && (target.src || target.href)
+            ? target.src || target.href
+            : event.message || '不明な読み込みエラー';
+          show('Night Hotel の起動に失敗しました。\\n' + detail);
+        }, true);
+        window.addEventListener('unhandledrejection', (event) => {
+          const reason = event.reason;
+          show('Night Hotel の起動に失敗しました。\\n' + (reason?.stack || reason?.message || String(reason)));
+        });
+        window.addEventListener('nighthotel:ready', () => {
+          const panel = document.getElementById('startup-status');
+          if (panel) panel.hidden = true;
+        }, { once: true });
+      })();
+    </script>
     <link rel="stylesheet" href="https://kmmz.jp/metaroom/metaroom.min.css?v=44680781" />
     <link rel="stylesheet" href="./plugins/night-hotel/style.css" />
     <link rel="stylesheet" href="./plugins/night-hotel/fonts.css" />
@@ -29,6 +69,7 @@
   </head>
   <body>
     <div id="canvas-container"></div>
+    <div id="startup-status" role="status">Night Hotel を起動しています…</div>
     <script src="https://kmmz.jp/metaroom/metaroom.min.js?v=44680781"></script>
     <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=44680781"></script>
     <script type="module" src="./src/main.js"></script>
