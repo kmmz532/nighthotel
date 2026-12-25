@@ -12,6 +12,7 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
   upperY: LOBBY_FLOOR_Y,
   upperBottom: LOBBY_FLOOR_Y - 0.18,
   hotelEntry: Object.freeze({ x: 2.9, z: -5.99, width: 1.48, height: 2.42 }),
+  reception: Object.freeze({ x: -2.2, z: -2.5, bellX: -1.73, bellZ: -2.52, seatZ: -1.72 }),
   shojiEntry: Object.freeze({ x: -5.985, z: -2.4, width: 3.2, height: 2.62 }),
   upperFloors: Object.freeze([
     rect('mezzanine', MEZZANINE.minX, MEZZANINE.maxX, MEZZANINE.minZ, MEZZANINE.maxZ),
