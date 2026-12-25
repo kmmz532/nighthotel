@@ -13,12 +13,15 @@ export default function nightHotelLobby() {
       roomGroup.name = 'night-hotel-lobby';
       scene.add(roomGroup);
 
-      const { colliders, seats, surfaceAt, bell } = createGrandLobby(roomGroup);
+      const { colliders, seats, surfaceAt, bell, cameraCutaway } = createGrandLobby(roomGroup);
 
       context.register('room', 'room', {
         avatarCollision: 'soft',
         bounds: { minX: L.minX, maxX: L.maxX, minZ: L.minZ, maxZ: L.maxZ },
+        // Keep the orbit camera free to pass outside the wall; the room's
+        // cameraCutaway hides only the wall sections between camera and avatar.
         camera: {
+          margin: 2.5,
           bounds: {
             minX: L.minX,
             maxX: L.maxX,
@@ -26,6 +29,7 @@ export default function nightHotelLobby() {
             maxZ: L.maxZ
           }
         },
+        cameraCutaway,
         ceilingAt: (position) =>
           isUnderGrandMezzanine(position) && position.y < L.upperBottom
             ? L.upperBottom
