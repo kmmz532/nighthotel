@@ -1,5 +1,5 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
-import whichShoji from '../plugins/which-shoji/index.js';
+import whichShoji, { lang as whichShojiLang } from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
 import stairs from 'metaroom/plugins/stairs';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
@@ -11,7 +11,7 @@ if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。
 
 const app = Metaroom.createMetaroom({
   title: 'Night Hotel',
-  lang: [hotelLang, aiCompanionLang],
+  lang: [hotelLang, aiCompanionLang, whichShojiLang],
   background: 0x171b24,
   plugins: {
     options: {
