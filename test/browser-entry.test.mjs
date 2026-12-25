@@ -19,8 +19,8 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
 });
 
 test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要求しない', async () => {
-  assert.match(html, /<script type="module">[\\s\\S]*?await import\\(mainUrl\\.href\\);[\\s\\S]*?<\\/script>/);
-  assert.match(html, /fetch\\(mainUrl, \\{ cache: 'reload' \\}\\)/);
+  assert.match(html, /<script type="module">[\s\S]*?await import\(mainUrl\.href\);[\s\S]*?<\/script>/);
+  assert.match(html, /fetch\(mainUrl, \{ cache: 'reload' \}\)/);
   assert.match(html, /Content-Type/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
   assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('await import(mainUrl.href)'));
