@@ -123,7 +123,7 @@ export function createFurnishings({ box, shape, obstacle, registerFurnitureShelt
   }
   // Folded bedding: each fold is a soft slab.
   function folded(parent, x, y, z, colours, w = .62, d = .86) {
-    colours.forEach((colour, i) => pad(parent, colour, x + (i % 2 ? .012 : -.008), y + .05 + i * .092, z + (i % 2 ? -.014 : .010), w, .10, d, { radius: .045, crown: .008 }));
+    colours.forEach((colour, i) => { pad(parent, colour, x + (i % 2 ? .012 : -.008), y + .05 + i * .092, z + (i % 2 ? -.014 : .010), w, .10, d, { radius: .045, crown: .008 }); });
   }
   function pail(parent, x, y, z) {
     turned(parent, 'pail', m.hinoki, x, y, z);
