@@ -1,5 +1,7 @@
 # Night Hotel
 
+![Night Hotel のロビー](assets/screenshot.svg)
+
 Metaroom をエンジンとして利用する、Night Hotel と Which Shoji の独立プロジェクトです。
 
 ## 方針
