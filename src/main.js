@@ -1,6 +1,7 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
 import whichShoji from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
+import { HOTEL_ENTRANCE } from '../rooms/lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
 
 const Metaroom = globalThis.Metaroom;
@@ -39,8 +40,7 @@ app.host.use(portal({ room: 'room' }));
 
 app.host.use(nightHotel({
   roomGroup,
-  entrance: { x: 2.9, z: -7.49 },
-  returnPosition: { x: 2.9, z: -5.8 }
+  entrance: HOTEL_ENTRANCE
 }));
 app.host.use(whichShoji());
 
