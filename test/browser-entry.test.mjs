@@ -25,6 +25,8 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
   assert.match(main, /\['voxel', 'pixel'\]\.map/);
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
+  assert.match(main, /avatars: nightHotelAvatars/);
+  assert.match(main, /defaultModels: nightHotelAvatars/);
   assert.match(main, /host\.use\(aiCompanion\(/);
   assert.match(main, /prefPrefix: 'nighthotel:ai-companion:'/);
   assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(aiCompanion('));

@@ -24,6 +24,9 @@ const app = Metaroom.createMetaroom({
 });
 
 const { host } = app;
+const nightHotelAvatars = ['voxel', 'pixel'].map((id) =>
+  globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.find((model) => model.id === id)
+).filter(Boolean);
 
 // Script版の既定プラグインに含まれるChat・MultiplayerをAI本体が利用する。
 // Hotel と Which Shoji をつなぐ、独立した屋内ロビーを登録する。
@@ -34,9 +37,7 @@ Metaroom.createPlayer(app, {
   spawn: [0, 0, 1.8],
   touchControls: true,
   avatar: {
-    defaultModels: ['voxel', 'pixel'].map((id) =>
-      globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.find((model) => model.id === id)
-    ).filter(Boolean)
+    defaultModels: nightHotelAvatars
   }
 });
 
@@ -44,7 +45,7 @@ host.use(portal({ room: 'room' }));
 
 // Player生成後に登録する。AI本体はPlayer・Chat・Multiplayerの各APIを利用する。
 host.use(aiCompanion({
-  avatars: globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS,
+  avatars: nightHotelAvatars,
   prefPrefix: 'nighthotel:ai-companion:'
 }));
 
