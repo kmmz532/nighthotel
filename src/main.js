@@ -43,7 +43,7 @@ Metaroom.createPlayer(app, {
 
 // 既定の chat / multiplayer が揃った後に、プレイヤーへAI仲間を接続する。
 host.use(aiCompanion({
-  avatars: globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS,
+  avatars: nightHotelAvatars,
   prefPrefix: 'nighthotel:ai-companion:'
 }));
 
