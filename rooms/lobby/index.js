@@ -339,7 +339,7 @@ export function createLobby(room, half, ceiling) {
     }
     colliders.push({
       minX: x - 0.52, maxX: x + 0.52, minZ: z - 0.48, maxZ: z + 0.48,
-      minY: galleryY, height: galleryY + 0.92
+      minY: galleryY, height: galleryY + 1.20
     });
     seats.push({ x, wz: z - 0.08, seatY: galleryY + 0.56, floorY: galleryY, faceYaw: Math.PI });
   }
