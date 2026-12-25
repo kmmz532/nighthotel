@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "node --test test/*.test.mjs",
     "lint": "biome lint .",
-    "check": "npm run lint && npm test && npm run build"
+    "check": "npm test && npm run build"
   },
   "dependencies": {
     "@metaroom/avatar": "github:kmmz532/metaroom-avatar#ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0",

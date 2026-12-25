@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 依存関係をインストール
+        run: npm install --no-audit --no-fund
+      - name: 単体テスト
+        run: npm test
+      - name: 本番ビルド
+        run: npm run build
+      - name: 必須ファイルを確認
+        run: |
+          test -f index.html
+          test -f src/main.js
+          test -f rooms/night-hotel/index.js
+          test -f rooms/which-shoji/index.js
+          test -f plugins/night-hotel/index.js
+          test -f plugins/which-shoji/index.js
+          test -f plugins/night-hotel/assets/loop-ambient.mp3
+          test -f plugins/which-shoji/assets/loop-ryokan-reception.mp3

@@ -10,7 +10,10 @@
 //   clock:             seconds between publications of progress that only follows time (optional)
 //
 // Results are short notices such as "found an item". Every screen shows each of them once.
-import { EntityObject } from 'metaroom';
+import { EntityObject as CoreEntityObject } from 'metaroom/world/entity/entity-object.js';
+
+// ブラウザーでは script 版の実体を使い、Node の単体テストでは公開ソースを使う。
+const EntityObject = globalThis.Metaroom?.EntityObject ?? CoreEntityObject;
 
 const RESULTS = 12;
 const RESULT_SECONDS = 2;
