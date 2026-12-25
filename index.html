@@ -74,10 +74,12 @@
     <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=44680781"></script>
     <script type="module">
       const panel = document.getElementById('startup-status');
+      let detailedErrorShown = false;
       const show = (lines) => {
         if (!panel) return;
+        detailedErrorShown = true;
         panel.hidden = false;
-        panel.textContent = lines.join('\\n');
+        panel.textContent = lines.join('\n');
       };
       const mainUrl = new URL('./src/main.js', document.baseURI);
 
@@ -112,7 +114,7 @@
 
         await import(mainUrl.href);
       } catch (error) {
-        if (panel && panel.hidden) {
+        if (!detailedErrorShown) {
           show([
             'Night Hotel の起動に失敗しました。',
             'main.js のHTTP取得は成功しましたが、モジュールの読み込みに失敗しました。',
