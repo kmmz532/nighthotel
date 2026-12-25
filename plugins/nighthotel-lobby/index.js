@@ -17,7 +17,7 @@ export default function nightHotelLobby() {
       context.register('room', 'room', {
         avatarCollision: 'soft',
         bounds: { minX: -HALF, maxX: HALF, minZ: -HALF, maxZ: HALF },
-        ceilingAt: position => (Math.abs(position.x) > 4.36 || position.z > 4.88) && position.y < 2.74 ? 2.74 : CEILING,
+        ceilingAt: position => (position.x < -4.36 || position.x > 5.80 || position.z > 4.88) && position.y < 2.74 ? 2.74 : CEILING,
         group: roomGroup,
         camera: { bounds: { minX: -HALF, maxX: HALF, minZ: -HALF - 0.65, maxZ: HALF } },
         colliders: () => colliders,
