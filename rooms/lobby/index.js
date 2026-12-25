@@ -103,10 +103,7 @@ export function createLobby(room, half, ceiling) {
     add(new RoundedBoxGeometry(w, h, d, 3, radius), x, y, z, mat, y + h / 2);
   const rod = (x, y, z, radius, length, mat, segments = 16) =>
     add(new THREE.CylinderGeometry(radius, radius, length, segments), x, y, z, mat, y + length / 2);
-  const trim = (x, y, z, w, h, d, mat = palette.brass) => {
-    box(x, y, z, w, h, d, mat);
-  };
-  const wallPanel = (x, z, width, height, horizontal = true) => {
+  const wallPanel = (x, z, width, horizontal = true) => {
     if (horizontal) {
       box(x, 0.78, z, width, 0.92, 0.045, palette.walnutLight);
       box(x, 0.78, z - 0.03, width - 0.16, 0.72, 0.025, palette.walnut);
@@ -130,7 +127,7 @@ export function createLobby(room, half, ceiling) {
   box(0, 2.32, half - 0.095, 5.8, 0.08, 0.12, palette.walnut);
   box(0, 0.34, half - 0.095, 5.8, 0.12, 0.12, palette.walnut);
   for (const x of [-3.25, -2.35, -1.45, 1.45, 2.35, 3.25]) {
-    wallPanel(x, half - 0.12, 0.68, 1.55, false);
+    wallPanel(x, half - 0.12, 0.68, false);
     trim(x, 1.73, half - 0.16, 0.045, 1.62, 0.045);
   }
   // Central inset and backlit hotel crest, deliberately made from geometry rather than text.
@@ -154,24 +151,24 @@ export function createLobby(room, half, ceiling) {
         const center = (a + b) / 2, length = b - a;
         box(side * (half - 0.04), ceiling / 2, center, 0.08, ceiling, length, palette.plaster);
         box(side * (half - 0.10), 0.48, center, 0.08, 0.82, length, palette.walnut);
-        wallPanel(side * (half - 0.15), center, length - 0.18, 1.5, false);
+        wallPanel(side * (half - 0.15), center, length - 0.18, false);
       }
       box(side * (half - 0.04), (SHOJI_ENTRY.height + ceiling) / 2, SHOJI_ENTRY.z,
         0.08, ceiling - SHOJI_ENTRY.height, SHOJI_ENTRY.width, palette.plaster);
     } else {
       box(side * (half - 0.04), ceiling / 2, 0, 0.08, ceiling, half * 2, palette.plaster);
       box(side * (half - 0.10), 0.48, 0, 0.08, 0.82, half * 2, palette.walnut);
-      for (const z of [-2.8, -0.9, 1.0, 2.9]) wallPanel(side * (half - 0.15), z, 1.45, 1.5, false);
+      for (const z of [-2.8, -0.9, 1.0, 2.9]) wallPanel(side * (half - 0.15), z, 1.45, false);
     }
   }
   // Entry-side portal remains open; paired piers and a shallow canopy frame the arrival.
-  for (const x of [-3.55, -2.45, 2.45, 3.55]) {
+  for (const x of [-3.55, -2.45, -1.35, 1.95, 3.85]) {
     box(x, 1.38, -3.88, 0.18, 2.76, 0.22, palette.walnut);
     box(x, 2.77, -3.88, 0.30, 0.10, 0.34, palette.brass);
     box(x, 0.14, -3.88, 0.30, 0.28, 0.34, palette.dark);
   }
-  box(0, 2.76, -3.88, 4.9, 0.12, 0.28, palette.walnut);
-  box(0, 2.68, -3.88, 4.6, 0.025, 0.30, palette.brass);
+  box(2.90, 2.76, -3.88, 2.05, 0.12, 0.28, palette.walnut);
+  box(2.90, 2.68, -3.88, 1.86, 0.025, 0.30, palette.brass);
 
   // Reuse the actual Shoji door controller and its own visual assets.
   {
@@ -241,7 +238,7 @@ export function createLobby(room, half, ceiling) {
     { minX: -3.02, maxX: -2.08, minZ: -0.22, maxZ: 1.32, topY: 0.62 },
     { minX: 2.08, maxX: 3.02, minZ: -0.22, maxZ: 1.32, topY: 0.62 }
   );
-  box(0, 0.40, 0.70, 0.94, 0.08, 0.94, palette.walnut, true, true);
+  box(0, 0.40, 0.70, 0.94, 0.08, 0.94, palette.walnut);
   soft(0, 0.47, 0.70, 1.02, 0.07, 1.02, palette.brass, 0.035);
   box(0, 0.19, 0.70, 0.72, 0.06, 0.72, palette.dark);
   for (const x of [-0.34, 0.34]) for (const z of [0.36, 1.04]) {
