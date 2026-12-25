@@ -144,5 +144,5 @@ test('guest accessories vary deterministically without obstructing access',()=>{
 });
 
 test('the per-frame junction lookup agrees with the placed chain, also after the seed changes', () => {
-  for (const seed of [1, 42, 1]) roomPositions(seed).forEach((p, i) => assert.equal(isJunctionRoom(seed, i + 1), Boolean(p.junction), `${seed}/${i + 1}`));
+  for (const seed of [1, 42, 1]) roomPositions(seed).forEach((p, i) => { assert.equal(isJunctionRoom(seed, i + 1), Boolean(p.junction), `${seed}/${i + 1}`); });
 });
