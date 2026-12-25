@@ -39,7 +39,7 @@ test('全JavaScriptの相対importが実在し、CSSをJSとしてimportして�
       }
     }
   }
-  assert.deepEqual(failures, [], failures.join('\\n'));
+  assert.deepEqual(failures, [], failures.join('\n'));
 });
 
 test('HTMLから読み込むローカルCSSとモジュール入口が存在する', async () => {
@@ -81,7 +81,7 @@ test('src/main.jsの実行時依存グラフがImport Mapで最後まで解決�
           await access(target);
           if (/\.(?:js|mjs)$/.test(target)) pending.push(target);
         } catch {
-          failures.push(\`\${file}: missing \${specifier}\`);
+          failures.push(file + ': missing ' + specifier);
         }
         continue;
       }
@@ -92,7 +92,7 @@ test('src/main.jsの実行時依存グラフがImport Mapで最後まで解決�
         .sort((a, b) => b.length - a.length)[0];
       const mapped = exact ?? (prefix ? imports[prefix] + specifier.slice(prefix.length) : null);
       if (!mapped) {
-        failures.push(\`\${file}: Import Map に未登録 \${specifier}\`);
+        failures.push(file + ': Import Map に未登録 ' + specifier);
         continue;
       }
       const targetUrl = new URL(mapped, 'https://nighthotel.invalid/');
@@ -102,10 +102,10 @@ test('src/main.jsの実行時依存グラフがImport Mapで最後まで解決�
         await access(target);
         if (/\.(?:js|mjs)$/.test(target)) pending.push(target);
       } catch {
-        failures.push(\`\${file}: Import Map のローカル参照が存在しない \${specifier} -> \${target}\`);
+        failures.push(file + ': Import Map のローカル参照が存在しない ' + specifier + ' -> ' + target);
       }
     }
   }
-  assert.deepEqual(failures, [], failures.join('\\n'));
-  assert.ok(visited.size > 20, \`依存グラフを十分に辿れていない: \${visited.size}\`);
+  assert.deepEqual(failures, [], failures.join('\n'));
+  assert.ok(visited.size > 20, '依存グラフを十分に辿れていない: ' + visited.size);
 });
