@@ -49,34 +49,74 @@
     </style>
     <script>
       (() => {
-        const show = (message) => {
+        const entries = [];
+        const limit = 200;
+        let ready = false;
+        const format = (entry) => {
+          const time = new Date(entry.time).toLocaleTimeString('ja-JP', { hour12: false });
+          return [
+            '[' + time + '] [' + entry.type + '] ' + entry.message,
+            entry.file ? '発生元: ' + entry.file + (entry.line ? ':' + entry.line + (entry.column ? ':' + entry.column : '') : '') : '',
+            entry.detail || ''
+          ].filter(Boolean).join('\\n');
+        };
+        const render = () => {
           const panel = document.getElementById('startup-status');
-          if (!panel) return;
-          panel.hidden = false;
           const output = document.getElementById('startup-error');
-          if (output) {
-            output.value = message;
-            const title = document.getElementById('startup-message');
-            if (title) title.textContent = 'Night Hotel の起動に失敗しました。';
-            const copy = document.getElementById('startup-copy');
+          const message = document.getElementById('startup-message');
+          const copy = document.getElementById('startup-copy');
+          const count = entries.length;
+          if (!panel || !output) return;
+          if (count) {
+            panel.hidden = false;
+            if (message) message.textContent = 'Night Hotel 診断ログ（' + count + '件）';
+            output.value = entries.map(format).join('\\n\\n');
             if (copy) copy.hidden = false;
-          } else panel.textContent = message;
+          } else if (ready) {
+            panel.hidden = true;
+          }
+        };
+        const record = (type, message, details = {}) => {
+          entries.push({ time: Date.now(), type, message: String(message || '詳細不明'), ...details });
+          if (entries.length > limit) entries.splice(0, entries.length - limit);
+          render();
+        };
+        window.NightHotelDiagnostics = {
+          record,
+          get entries() { return entries.map((entry) => ({ ...entry })); },
+          markReady() { ready = true; render(); },
+          clear() { entries.length = 0; render(); }
         };
         window.addEventListener('error', (event) => {
           const target = event.target;
-          const detail = target instanceof HTMLElement && (target.src || target.href)
-            ? target.src || target.href
-            : event.message || '不明な読み込みエラー';
-          show('Night Hotel の起動に失敗しました。\n' + detail);
+          if (target && target !== window) {
+            const url = target.src || target.href || target.currentSrc || '(URL不明)';
+            record('RESOURCE', 'リソースの読み込みに失敗: ' + url, {
+              file: url,
+              detail: target.tagName ? '要素: ' + target.tagName : ''
+            });
+            return;
+          }
+          record('JS', event.message || 'JavaScript エラー', {
+            file: event.filename,
+            line: event.lineno,
+            column: event.colno,
+            detail: event.error?.stack || ''
+          });
         }, true);
         window.addEventListener('unhandledrejection', (event) => {
           const reason = event.reason;
-          show('Night Hotel の起動に失敗しました。\n' + (reason?.stack || reason?.message || String(reason)));
+          record('PROMISE', reason?.message || String(reason), {
+            file: '',
+            detail: reason?.stack || ''
+          });
         });
-        window.addEventListener('nighthotel:ready', () => {
-          const panel = document.getElementById('startup-status');
-          if (panel) panel.hidden = true;
-        }, { once: true });
+        window.addEventListener('securitypolicyviolation', (event) => {
+          record('CSP', event.violatedDirective || 'Content Security Policy違反', {
+            file: event.blockedURI,
+            detail: 'ポリシー: ' + event.effectiveDirective
+          });
+        });
       })();
     </script>
     <link rel="stylesheet" href="https://kmmz.jp/metaroom/metaroom.min.css?v=44680781" />
@@ -133,21 +173,10 @@
     <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=44680781"></script>
     <script type="module">
       const panel = document.getElementById('startup-status');
-      let detailedFailureShown = false;
       const show = (lines) => {
-        if (!panel) return;
-        detailedFailureShown = true;
-        panel.hidden = false;
-        const output = document.getElementById('startup-error');
-        const message = document.getElementById('startup-message');
-        if (output) {
-          if (message) message.textContent = lines[0] || 'Night Hotel の起動に失敗しました。';
-          output.value = lines.join('\n');
-          const copy = document.getElementById('startup-copy');
-          if (copy) copy.hidden = false;
-        } else {
-          panel.textContent = lines.join('\n');
-        }
+        window.NightHotelDiagnostics?.record('STARTUP', lines[1] || lines[0], {
+          detail: lines.slice(2).join('\\n')
+        });
       };
       const imports = JSON.parse(
         document.querySelector('script[type="importmap"]').textContent
