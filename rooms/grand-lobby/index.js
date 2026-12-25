@@ -269,6 +269,8 @@ export function createGrandLobby(roomGroup) {
   entrance.root.name = 'which-shoji-lobby-entrance';
   entrance.root.position.set(-half + 0.015, 0, shoji.z);
   entrance.root.rotation.y = Math.PI / 2;
+  // メザニン下の扉上部が床スラブに触れないよう、床からの高さを維持して僅かに縮小する。
+  entrance.root.scale.y = 0.98;
   // A real opening through every wall layer, including the wainscot and trims.
   const { x: entryX } = HOTEL_ENTRANCE;
   const { width, height } = DOOR_OPENING;
