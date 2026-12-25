@@ -1,7 +1,7 @@
 // 色環。外側の輪で色相、内側の四角で彩度（横）と明度（縦）を選ぶ。
 //   createColorWheel({ labels: { hue, tone, code }, onInput(color) }): color は '#rrggbb'
 //   戻り値: { element, set(color) }
-import { createElement as el } from '../../util.js';
+import { createElement as el } from 'metaroom/util.js';
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
 
