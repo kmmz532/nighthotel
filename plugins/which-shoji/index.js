@@ -28,6 +28,10 @@ import { createItemThumbnails } from '../../rooms/night-hotel/items.js';
 import { SHOJI_ITEMS, lanternModel } from '../../rooms/which-shoji/items.js';
 import { createWhichShoji } from '../../rooms/which-shoji/index.js';
 import { requiresCover } from '../../rooms/which-shoji/shelter-layout.js';
+import en_us from './lang/en_us.json' with { type: 'json' };
+import ja_jp from './lang/ja_jp.json' with { type: 'json' };
+
+export const lang = { ja_jp, en_us };
 import { chapterAt, CREST_LABELS, kanjiNumber, daijiNumber, ENTRY, ROOM_COUNT, ROOM_DEPTH, SHOJI_ROOM, SHOJI_ORIGIN, SPAWN, roomKanji, roomNumber } from '../../rooms/which-shoji/layout.js';
 
 // Rooms that still say where to go; later ones show a task only when there is one.
@@ -146,7 +150,7 @@ export default function whichShoji() {
         remoteMotion.clear(); lastUnease = -1; rattleClock = shakeClock = 0;
         world.reset(run.plan, start);
       }
-      // Both the garden doorway and location-menu travel initialise the same reception.
+      // Both the lobby doorway and location-menu travel initialise the same reception.
       function enterReception() {
         disconnectedGuest = false;
         if (authority()) startRun(seed());
