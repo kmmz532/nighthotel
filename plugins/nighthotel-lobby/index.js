@@ -15,7 +15,7 @@ export default function nightHotelLobby() {
       scene.add(roomGroup);
 
       const stairs = context.plugin('stairs');
-      const { colliders, seats, surfaceAt, stair } = createLobby(roomGroup, HALF, CEILING, stairs);
+      const { colliders, seats, surfaceAt } = createLobby(roomGroup, HALF, CEILING, stairs);
       context.register('room', 'room', {
         avatarCollision: 'soft',
         bounds: { minX: -HALF, maxX: HALF, minZ: -HALF, maxZ: HALF },
@@ -35,7 +35,7 @@ export default function nightHotelLobby() {
       context.onDispose(() => {
         scene.remove(roomGroup);
       });
-      return { roomGroup, seats, surfaceAt, ceiling: CEILING, stair };
+      return { roomGroup, seats, surfaceAt, ceiling: CEILING };
     }
   };
 }
