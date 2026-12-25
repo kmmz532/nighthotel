@@ -5,7 +5,7 @@ export const STAIR = {
   steps: 24,
   tread: 0.28,
   width: 0.96,
-  centerX: 3.42,
+  centerX: 4.65,
   southEdge: -3.36
 };
 export const stepHeight = LOBBY_FLOOR_Y / STAIR.steps;
@@ -21,9 +21,9 @@ export function stairSteps() {
   }));
 }
 
-// 2階は入口から見て奥側（北側）へ配置。階段レーン（x >= 2.94）は床を張らず、踊り場で接続する。
-export const MEZZANINE = { minX: -6, maxX: 2.94, minZ: 2.4, maxZ: 6, topY: LOBBY_FLOOR_Y };
-export const LANDING = { minX: 2.94, maxX: 3.9, minZ: 3.36, maxZ: 4, topY: LOBBY_FLOOR_Y };
+// 2階は入口から見て奥側（北側）へ配置。階段レーン（x >= 4.17）は床を張らず、踊り場で接続する。
+export const MEZZANINE = { minX: -6, maxX: 4.17, minZ: 2.4, maxZ: 6, topY: LOBBY_FLOOR_Y };
+export const LANDING = { minX: 4.17, maxX: 5.13, minZ: 3.36, maxZ: 4, topY: LOBBY_FLOOR_Y };
 
 // 階段本体のコライダーは stairs プラグイン（createStairs）が返す。ここは床と手すりだけ。
 export function secondFloorColliders() {
