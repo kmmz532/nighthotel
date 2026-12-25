@@ -2,6 +2,7 @@ import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js?v
 import whichShoji from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js?v=grand-lobby-2';
 import stairs from 'metaroom/plugins/stairs';
+import audio from 'metaroom/plugins/audio';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
 import { HOTEL_ENTRANCE } from '../rooms/grand-lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
@@ -31,6 +32,8 @@ const nightHotelAvatars = ['voxel', 'pixel'].map((id) =>
 
 // 共通の階段ビルダーを登録し、そのAPIでロビーの階段・踊り場・支持面を生成する。
 host.use(stairs());
+// Sample と同じ共通 Audio プラグインを登録する。ホテル固有音と足音の再生に必要。
+host.use(audio({ volumeKey: 'nighthotel:volume' }));
 host.use(nightHotelLobby());
 
 // Script版の既定プラグインに含まれるChat・MultiplayerをAI本体が利用する。
