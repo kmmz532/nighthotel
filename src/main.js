@@ -1,6 +1,7 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js?v=grand-lobby-2';
 import whichShoji from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js?v=grand-lobby-2';
+import stairs from 'metaroom/plugins/stairs';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
 import { HOTEL_ENTRANCE } from '../rooms/grand-lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
@@ -34,6 +35,8 @@ const app = Metaroom.createMetaroom({
 });
 
 const { host } = app;
+// 旧script版バンドルでは既定登録されないため明示登録。新script版では既定分の二重登録ガードが無視する。
+host.use(stairs());
 const nightHotelAvatars = ['voxel', 'pixel'].map((id) =>
   globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.find((model) => model.id === id)
 ).filter(Boolean);
