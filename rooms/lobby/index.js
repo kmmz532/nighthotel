@@ -29,13 +29,12 @@ function addRail(parent, start, end, radius, material) {
 }
 
 export function createLobby(room, half = LOBBY_LAYOUT.half, ceiling = LOBBY_LAYOUT.ceiling, stairsApi) {
-  if (!stairsApi?.create) throw new TypeError('階段プラグインの stairs API が必要です');
+  if (!stairsApi?.addStairs) throw new TypeError('Metaroom の stairs API が必要です');
   const group = new THREE.Group();
   group.name = 'hotel-reception-lobby';
   room.add(group);
 
-  // Static architecture is batched separately. Stair meshes remain independent so their own
-  // plugin can animate the treads without being flattened into a static mesh.
+  // Fixed architecture is batched; the native staircase stays a separate group.
   const staticGroup = new THREE.Group();
   staticGroup.name = 'hotel-lobby-static-architecture';
   group.add(staticGroup);
@@ -375,27 +374,36 @@ export function createLobby(room, half = LOBBY_LAYOUT.half, ceiling = LOBBY_LAYO
       new THREE.Vector3(x, upperY + 0.98, 5.45), 0.035, palette.brassDark);
   }
 
-  // The upper landing is built by the same staircase API as the flight, so it shares a support.
-  const stair = stairsApi.create({
-    parent: group,
-    origin: LOBBY_LAYOUT.staircase.origin,
-    width: LOBBY_LAYOUT.staircase.width,
+  // Metaroom's native stair builder computes a safe number of risers (<= 12 cm)
+  // and returns the same world-space polygons used by the movement/support system.
+  const stair = stairsApi.addStairs(group, {
     height: LOBBY_LAYOUT.staircase.height,
-    run: LOBBY_LAYOUT.staircase.run,
-    steps: LOBBY_LAYOUT.staircase.steps,
-    direction: LOBBY_LAYOUT.staircase.direction,
-    treadMaterial: palette.walnutLight,
-    riserMaterial: palette.walnut,
-    railMaterial: palette.brass,
-    handrails: true,
-    railHeight: 0.94,
-    railInset: 0.08,
-    topLanding: {
-      ...LOBBY_LAYOUT.staircase.topLanding,
-      material: palette.walnutLight
+    width: LOBBY_LAYOUT.staircase.width,
+    tread: LOBBY_LAYOUT.staircase.tread,
+    position: LOBBY_LAYOUT.staircase.position,
+    yaw: LOBBY_LAYOUT.staircase.yaw,
+    railing: 'both',
+    materials: {
+      body: palette.walnut,
+      tread: palette.walnutLight,
+      rail: palette.brass
     }
   });
   colliders.push(...stair.colliders);
+
+  // The landing starts exactly at the top edge of the final tread and overlaps
+  // the east gallery, making the upper-floor connection physically continuous.
+  const landing = LOBBY_LAYOUT.staircase.landing;
+  box(
+    LOBBY_LAYOUT.staircase.position[0],
+    upperY - 0.09,
+    landing.centerZ,
+    landing.width,
+    0.18,
+    landing.depth,
+    palette.walnutLight,
+    { minY: upperBottom, height: upperY, topY: upperY }
+  );
 
   // A small upper-floor reading area; it sits beyond the stair landing and keeps the route open.
   for (const x of [-2.8, 0.0, 2.8]) {
@@ -423,7 +431,7 @@ export function createLobby(room, half = LOBBY_LAYOUT.half, ceiling = LOBBY_LAYO
     light(-half + 0.45, 2.0, z, 0.8, 2.7);
   }
 
-  // Batch only the fixed architectural meshes. Stair animation remains available through the plugin.
+  // Batch only fixed architecture. Stair walking animation is handled by Metaroom's gait system.
   freezeStatic([staticGroup]);
   mergeStaticMeshes([staticGroup], new Set());
 
