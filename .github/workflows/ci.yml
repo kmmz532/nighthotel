@@ -20,6 +20,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: 単体テスト
         run: npm test
+      - name: Lint
+        run: npm run lint
       - name: 必須ファイルを確認
         run: |
           test -f index.html
