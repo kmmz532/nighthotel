@@ -1,109 +1,45 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import stairsPlugin, { createStaircase } from '../plugins/stairs/index.js';
+import stairsPlugin, { createStairs, planStairs } from 'metaroom/plugins/stairs';
 
-function buildOptions(parent, extra = {}) {
-  return {
-    parent,
-    origin: { x: 3, y: 0.4, z: -2 },
-    width: 1.8,
-    height: 1.2,
-    run: 4,
-    steps: 10,
-    topLanding: { width: 2.4, depth: 1.1 },
-    ...extra
-  };
-}
-
-test('stair builder creates a real support and collision box for every tread', () => {
-  const parent = new THREE.Group();
-  const stair = createStaircase(buildOptions(parent));
-  assert.equal(stair.group.parent, parent);
-  assert.equal(stair.supports.length, 11);
-  assert.equal(stair.colliders.filter(box => box.stairStep).length, 10);
-  for (let index = 0; index < 10; index++) {
-    const support = stair.supports[index];
-    assert.equal(support.stairStep, index + 1);
-    assert.ok(Math.abs(support.topY - (0.4 + (index + 1) * 0.12)) < 1e-9);
-    assert.ok(Math.abs(support.minY - (0.4 + index * 0.12)) < 1e-9);
-    assert.ok(support.maxX - support.minX >= 1.79);
-    assert.ok(support.maxZ - support.minZ >= 0.39);
-  }
-  assert.equal(stair.supports.at(-1).stairLanding, true);
-  assert.equal(stair.supports.at(-1).topY, 1.6);
-  stair.dispose();
-  assert.equal(parent.children.includes(stair.group), false);
+test('Metaroom automatically divides a staircase into climbable risers', () => {
+  const plan = planStairs({ height: 2.92, tread: 0.216 });
+  assert.equal(plan.steps, 25);
+  assert.ok(plan.stepHeight <= 0.12);
+  assert.equal(plan.run, 5.4);
+  assert.throws(() => planStairs({ height: 2.8, steps: 10 }), /24以上/);
+  assert.throws(() => planStairs({ height: 0 }), /height/);
+  assert.throws(() => planStairs({ height: 1, tread: 0.1 }), /tread/);
 });
 
-test('direction rotates the entire flight and its world-space support rectangles', () => {
-  const parent = new THREE.Group();
-  const stair = createStaircase(buildOptions(parent, {
-    origin: { x: 10, y: 0, z: 20 },
-    direction: 'x+',
-    handrails: false,
-    topLanding: null
-  }));
-  const first = stair.supports[0];
-  const last = stair.supports.at(-1);
-  assert.ok(first.maxX > first.minX);
-  assert.ok(first.maxZ - first.minZ > 1.79);
-  assert.ok(last.minX > first.minX);
-  assert.ok(Math.abs(last.maxX - (10 + 4)) < 1e-6);
-  assert.equal(stair.colliders.length, 10);
-  stair.dispose();
+test('Metaroom creates matching visible steps and world-space walkable colliders', () => {
+  const stair = createStairs({
+    height: 2.92,
+    width: 1.75,
+    tread: 0.216,
+    position: [5.15, 0, -5.35],
+    yaw: Math.PI,
+    railing: 'both'
+  });
+  assert.equal(stair.steps.length, 25);
+  assert.ok(Math.abs(stair.topY - 2.92) < 1e-9);
+  const stepColliders = stair.colliders.filter((c) => c.id.startsWith('stairs-step-'));
+  assert.equal(stepColliders.length, 25);
+  assert.ok(Math.abs(stepColliders.at(-1).topY - 2.92) < 1e-9);
+  assert.ok(stepColliders.every((c) => Array.isArray(c.polygon) && c.polygon.length === 4));
+  assert.ok(stepColliders[0].minZ >= -5.36);
+  assert.ok(stepColliders.at(-1).maxZ <= 0.06);
+  assert.ok(stair.colliders.some((c) => c.id.startsWith('stairs-rail-left')));
+  assert.ok(stair.colliders.some((c) => c.id.startsWith('stairs-rail-right')));
+  assert.ok(stair.group.children.length > 25);
 });
 
-test('stair reveal animation changes visible steps and their walkable supports together', () => {
+test('Metaroom stairs plugin exposes its reusable API and attaches generated stairs', () => {
+  const api = stairsPlugin().setup({});
   const parent = new THREE.Group();
-  const stair = createStaircase(buildOptions(parent, { initialProgress: 0 }));
-  assert.equal(stair.progress, 0);
-  assert.equal(stair.supports.length, 0);
-  stair.animateTo(1, { duration: 1 });
-  assert.equal(stair.update(0.5), true);
-  assert.ok(Math.abs(stair.progress - 0.5) < 1e-9);
-  assert.equal(stair.supports.length, 5);
-  assert.equal(stair.update(0.5), false);
-  assert.equal(stair.progress, 1);
-  assert.equal(stair.supports.length, 11);
-  stair.dispose();
-});
-
-test('plugin owns animation ticking and releases the render lease after completion', () => {
-  const scene = new THREE.Group();
-  let frame;
-  let onDispose;
-  let leases = 0;
-  let releases = 0;
-  const context = {
-    render: { scene },
-    hooks: { on(name, callback) { assert.equal(name, 'frame'); frame = callback; } },
-    keepRendering() { leases++; return () => { releases++; }; },
-    invalidate() {},
-    onDispose(callback) { onDispose = callback; }
-  };
-  const api = stairsPlugin().setup(context);
-  const stair = api.create(buildOptions(scene, {
-    animateOnCreate: true,
-    animation: { duration: 1 }
-  }));
-  assert.equal(stair.progress, 0);
-  assert.equal(leases, 1);
-  assert.equal(api.list().length, 1);
-  frame(0.5);
-  assert.ok(stair.progress > 0 && stair.progress < 1);
-  frame(0.5);
-  assert.equal(stair.progress, 1);
-  assert.equal(releases, 1);
-  stair.dispose();
-  assert.equal(api.list().length, 0);
-  onDispose();
-  assert.equal(scene.children.length, 0);
-});
-
-test('stair configuration rejects invalid dimensions and step counts', () => {
-  const parent = new THREE.Group();
-  assert.throws(() => createStaircase(buildOptions(parent, { steps: 0 })), /steps/);
-  assert.throws(() => createStaircase(buildOptions(parent, { width: 0 })), /width/);
-  assert.throws(() => createStaircase(buildOptions(parent, { direction: 'diagonal' })), /direction/);
+  const stair = api.addStairs(parent, { height: 1.2, railing: false });
+  assert.equal(parent.children[0], stair.group);
+  assert.equal(stair.plan.steps, 10);
+  assert.equal(api.createStairs({ height: 1 }).steps.length, 9);
 });
