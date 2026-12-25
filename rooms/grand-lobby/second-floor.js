@@ -15,7 +15,7 @@ export function stairSteps() {
     index: i,
     topY: (i + 1) * stepHeight,
     centerX: STAIR.centerX,
-    centerZ: STAIR.southEdge - STAIR.tread / 2 - i * STAIR.tread,
+    centerZ: STAIR.southEdge + STAIR.tread / 2 + i * STAIR.tread,
     width: STAIR.width,
     depth: STAIR.tread
   }));
