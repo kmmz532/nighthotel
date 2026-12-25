@@ -27,7 +27,12 @@ const { roomGroup } = app.host.plugins.get('nighthotel-lobby');
 
 Metaroom.createPlayer(app, {
   spawn: [0, 0, 1.8],
-  touchControls: true
+  touchControls: true,
+  avatar: {
+    defaultModels: globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.filter(
+      ({ id }) => id === 'voxel' || id === 'pixel'
+    )
+  }
 });
 
 app.host.use(portal({ room: 'room' }));
