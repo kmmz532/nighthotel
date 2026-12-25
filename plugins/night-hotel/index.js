@@ -37,8 +37,6 @@ import { createHotelAnimation, reachParams } from './animation.js';
 import { createCompanionGame } from './companion-game.js';
 import { cleanReachMotion, motionDelay, UNLOCK_CONTACT, unlockTwist, reachTime } from './interaction-motion.js';
 import { HOTEL_ENTRANCE } from '../../rooms/lobby/doorway.js';
-import './style.css';
-import './fonts.css';
 import en_us from './lang/en_us.json' with { type: 'json' };
 import ja_jp from './lang/ja_jp.json' with { type: 'json' };
 
