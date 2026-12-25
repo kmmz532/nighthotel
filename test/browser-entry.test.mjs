@@ -13,7 +13,7 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
   assert.ok(match, 'Import Map が必要');
   const imports = JSON.parse(match[1]).imports;
   for (const name of [
-    'three', 'three/addons/', 'metaroom/', '@metaroom/avatar/',
+    'three', 'three/addons/', 'metaroom', 'metaroom/', '@metaroom/avatar/',
     'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm'
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
 });
