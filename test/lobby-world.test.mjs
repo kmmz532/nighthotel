@@ -8,22 +8,22 @@ const overlaps = (a, b) =>
   a.minX < b.maxX && a.maxX > b.minX &&
   a.minZ < b.maxZ && a.maxZ > b.minZ;
 
-test('the hotel lobby is the standalone starting room and registers the stair API first', async () => {
-  const [main, lobby, stairPlugin] = await Promise.all([
+test('the hotel lobby is the standalone starting room and uses Metaroom stairs', async () => {
+  const [main, lobbyPlugin, lobby] = await Promise.all([
     read('../src/main.js'),
     read('../plugins/nighthotel-lobby/index.js'),
-    read('../plugins/stairs/index.js')
+    read('../rooms/lobby/index.js')
   ]);
-  assert.match(main, /import stairs from '..\/plugins\/stairs\/index\.js'/);
+  assert.match(main, /import stairs from 'metaroom\/plugins\/stairs'/);
   assert.ok(main.indexOf('host.use(stairs())') < main.indexOf('host.use(nightHotelLobby())'));
   assert.match(main, /nightHotelLobby\(\)/);
   assert.match(main, /roomGroup,/);
   assert.doesNotMatch(main, /roomGroup:\s*hub/);
-  assert.match(lobby, /requires: \['stairs'\]/);
-  assert.match(lobby, /context\.plugin\('stairs'\)/);
-  assert.match(lobby, /createLobby\(roomGroup, HALF, CEILING, stairs\)/);
-  assert.match(stairPlugin, /export function createStaircase/);
-  assert.match(stairPlugin, /animateTo/);
+  assert.match(lobbyPlugin, /requires: \['stairs'\]/);
+  assert.match(lobbyPlugin, /context\.plugin\('stairs'\)/);
+  assert.match(lobby, /stairsApi\.addStairs\(group/);
+  assert.doesNotMatch(lobby, /stairsApi\.create\(/);
+  assert.doesNotMatch(main, /plugins\/stairs\/index\.js/);
 });
 
 test('Which Shoji enters and returns through the lobby, not the Sample garden', async () => {
@@ -38,10 +38,10 @@ test('Which Shoji enters and returns through the lobby, not the Sample garden', 
 test('lobby keeps the hotel reception, chandelier and real Shoji entrance', async () => {
   const lobby = await read('../rooms/lobby/index.js');
   assert.match(lobby, /createHotelChandelier/);
-  assert.match(lobby, /createEntrance\(staticGroup/);
+  assert.match(lobby, /createEntrance\(group/);
   assert.match(lobby, /which-shoji-lobby-entrance/);
-  assert.match(lobby, /stairsApi\.create\(/);
-  assert.match(lobby, /topLanding:/);
+  assert.match(lobby, /stairsApi\.addStairs\(/);
+  assert.match(lobby, /staircase\.landing/);
   assert.match(lobby, /mergeStaticMeshes\(\[staticGroup\]/);
   assert.doesNotMatch(lobby, /stairCount\s*=\s*25/);
 });
@@ -55,11 +55,13 @@ test('the named guest routes do not pass through lobby furniture', () => {
 });
 
 test('the flight remains open above and its top landing joins the east gallery', () => {
+  const stair = LOBBY_LAYOUT.staircase;
+  const run = stair.expectedSteps * stair.tread;
   const flight = {
-    minX: LOBBY_LAYOUT.staircase.origin.x - LOBBY_LAYOUT.staircase.width / 2,
-    maxX: LOBBY_LAYOUT.staircase.origin.x + LOBBY_LAYOUT.staircase.width / 2,
-    minZ: LOBBY_LAYOUT.staircase.origin.z,
-    maxZ: LOBBY_LAYOUT.staircase.origin.z + LOBBY_LAYOUT.staircase.run
+    minX: stair.position[0] - stair.width / 2,
+    maxX: stair.position[0] + stair.width / 2,
+    minZ: stair.position[2],
+    maxZ: stair.position[2] + run
   };
   for (const floor of LOBBY_LAYOUT.upperFloors.filter(area => area.id !== 'stair-landing')) {
     assert.equal(overlaps(flight, floor), false, 'stairs must not pass below ' + floor.id);
@@ -67,6 +69,8 @@ test('the flight remains open above and its top landing joins the east gallery',
   const landing = LOBBY_LAYOUT.upperFloors.find(area => area.id === 'stair-landing');
   const east = LOBBY_LAYOUT.upperFloors.find(area => area.id === 'east-gallery');
   assert.ok(overlaps(landing, east), 'the upper landing must physically join the east gallery');
-  assert.ok(LOBBY_LAYOUT.staircase.height / LOBBY_LAYOUT.staircase.steps <= 0.12,
+  assert.ok(stair.height / stair.expectedSteps <= 0.12,
     'each step must remain within the movement step height');
+  assert.ok(Math.abs(flight.maxZ - landing.minZ) < 1e-9,
+    'the final riser must meet the landing without a gap');
 });
