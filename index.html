@@ -61,8 +61,7 @@
           ].filter(Boolean).join('\\n');
         };
         const render = () => {
-          const panel = document.getElementById('startup-status');
-          const output = document.getElementById('startup-error');
+              const output = document.getElementById('startup-error');
           const message = document.getElementById('startup-message');
           const copy = document.getElementById('startup-copy');
           const count = entries.length;
@@ -261,13 +260,11 @@
 
         await import(mainUrl.href);
       } catch (error) {
-        if (!detailedFailureShown) {
-          show([
-            'Night Hotel の起動に失敗しました。',
-            '依存関係の事前確認またはモジュール起動に失敗しました。',
-            error?.stack || error?.message || String(error)
-          ]);
-        }
+        show([
+          'Night Hotel の起動に失敗しました。',
+          '依存関係の事前確認またはモジュール起動に失敗しました。',
+          error?.stack || error?.message || String(error)
+        ]);
         console.error('Night Hotel startup failed:', error);
       }
     </script>
