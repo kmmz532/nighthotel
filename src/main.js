@@ -2,8 +2,6 @@ import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
 import whichShoji from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
-import chat, { lang as chatLang } from './metaroom-plugins/chat/index.js';
-import chatMarkdown from 'metaroom/plugins/chat-markdown/index.js';
 import { HOTEL_ENTRANCE } from '../rooms/lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
 
@@ -12,7 +10,7 @@ if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。
 
 const app = Metaroom.createMetaroom({
   title: 'Night Hotel',
-  lang: [hotelLang, chatLang, aiCompanionLang],
+  lang: [hotelLang, aiCompanionLang],
   background: 0x171b24,
   plugins: {
     options: {
@@ -25,12 +23,9 @@ const app = Metaroom.createMetaroom({
   }
 });
 
-const { host, t, frame } = app;
+const { host } = app;
 
-// AIプレイヤーが使うチャットUI。通信は既存のMultiplayerプラグインに任せる。
-host.use(chatMarkdown());
-host.use(chat({ t, toolbar: frame }));
-
+// Script版の既定プラグインに含まれるChat・MultiplayerをAI本体が利用する。
 // AI本体をゲームアダプターより先に登録する。Sample専用の設定領域は使わない。
 host.use(aiCompanion({
   avatars: globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS,

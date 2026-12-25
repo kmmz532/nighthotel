@@ -22,14 +22,15 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   assert.match(html, /<script type="module" src="\.\/src\/main\.js"><\/script>/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
   assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('./src/main.js'));
-  assert.match(html, /metaroom-plugins\/chat\/chat-bubbles\.css/);
   const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
   assert.match(main, /\['voxel', 'pixel'\]\.map/);
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
   assert.match(main, /host\.use\(aiCompanion\(/);
-  assert.match(main, /host\.use\(chat\(/);
   assert.match(main, /prefPrefix: 'nighthotel:ai-companion:'/);
   assert.ok(main.indexOf('host.use(aiCompanion(') < main.indexOf('host.use(nightHotel('));
+  assert.doesNotMatch(main, /host\.use\(chat\(/);
+  const worker = await readFile(resolve(root, 'plugins/ai-companion/brain-worker.js'), 'utf8');
+  assert.match(worker, /https:\/\/esm\.sh\/@huggingface\/transformers@4\.3\.2/);
   assert.equal(packageJson.devDependencies?.vite, undefined);
   assert.ok(Object.values(packageJson.scripts ?? {}).every((script) => !/\bvite\b|publish:pages/i.test(script)));
   await assert.rejects(access(resolve(root, 'vite.config.js')));
