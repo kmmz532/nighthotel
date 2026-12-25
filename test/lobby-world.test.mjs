@@ -37,8 +37,8 @@ test('the relocated north mezzanine and stair supports fit inside the 12 m lobby
   const secondFloorText = await read('../rooms/grand-lobby/second-floor.js');
   assert.equal(L.upperY, 2.8);
   assert.equal(L.staircase.steps, 24);
-  assert.equal(L.staircase.position[0], 4.65);
-  assert.deepEqual(L.upperFloors.map(({ minX, maxX }) => [minX, maxX]), [[-6, 4.17], [4.17, 5.13]]);
+  assert.equal(L.staircase.position[0], 4.25);
+  assert.deepEqual(L.upperFloors.map(({ minX, maxX }) => [minX, maxX]), [[-6, 3.77], [3.77, 4.73]]);
   assert.ok(L.staircase.height / L.staircase.steps <= 0.12);
   for (const area of L.upperFloors) {
     assert.ok(area.minX >= L.minX && area.maxX <= L.maxX);
