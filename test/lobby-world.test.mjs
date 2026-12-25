@@ -35,6 +35,8 @@ test('the new footprint and entrances agree with the hotel and Shoji plugins', a
   assert.equal(LOBBY_LAYOUT.minZ, -12);
   assert.equal(LOBBY_LAYOUT.maxZ, 12);
   assert.equal(LOBBY_LAYOUT.ceiling, 8.6);
+  assert.equal(LOBBY_LAYOUT.hotelEntry.width, 2.0);
+  assert.equal(LOBBY_LAYOUT.hotelEntry.height, 2.65);
   assert.deepEqual(HOTEL_ENTRANCE, {
     x: LOBBY_LAYOUT.hotelEntry.x, z: LOBBY_LAYOUT.hotelEntry.z
   });

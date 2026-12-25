@@ -42,7 +42,7 @@ export const LOBBY_LAYOUT = Object.freeze({
   ceiling: 8.6,
   upperY: UPPER_Y,
   upperBottom: UPPER_Y - 0.20,
-  hotelEntry: Object.freeze({ x: 0, z: -11.99, width: 6.4, height: 4.1 }),
+  hotelEntry: Object.freeze({ x: 0, z: -11.99, width: 2.0, height: 2.65 }),
   shojiEntry: Object.freeze({ z: 5.2, width: 3.2, height: 3.15 }),
   staircases: Object.freeze([westStair, eastStair]),
   upperFloors: Object.freeze([

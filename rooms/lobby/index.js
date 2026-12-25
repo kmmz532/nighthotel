@@ -197,6 +197,7 @@ export function createLobby(room, stairsApi) {
     new THREE.MeshBasicMaterial({ map: signMap, transparent: true, side: THREE.DoubleSide, toneMapped: false })
   );
   sign.position.set(0, 5.15, maxZ - 0.32);
+  sign.rotation.y = Math.PI;
   staticGroup.add(sign);
 
   // The west wall is split around the original, animated Which Shoji entrance.
