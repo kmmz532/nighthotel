@@ -26,8 +26,6 @@ import { slideUrl } from './sound.js';
 import { ENTRANCE_OPENING_X } from '../../rooms/which-shoji/entrance.js';
 import { createItemThumbnails } from '../../rooms/night-hotel/items.js';
 import { SHOJI_ITEMS, lanternModel } from '../../rooms/which-shoji/items.js';
-import '../night-hotel/style.css';
-import './style.css';
 import { createWhichShoji } from '../../rooms/which-shoji/index.js';
 import { requiresCover } from '../../rooms/which-shoji/shelter-layout.js';
 import { chapterAt, CREST_LABELS, kanjiNumber, daijiNumber, ENTRY, ROOM_COUNT, ROOM_DEPTH, SHOJI_ROOM, SHOJI_ORIGIN, SPAWN, roomKanji, roomNumber } from '../../rooms/which-shoji/layout.js';
