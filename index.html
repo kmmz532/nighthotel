@@ -74,51 +74,97 @@
     <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=44680781"></script>
     <script type="module">
       const panel = document.getElementById('startup-status');
-      let detailedErrorShown = false;
       const show = (lines) => {
         if (!panel) return;
-        detailedErrorShown = true;
         panel.hidden = false;
         panel.textContent = lines.join('\n');
       };
+      const imports = JSON.parse(
+        document.querySelector('script[type="importmap"]').textContent
+      ).imports;
+      const resolveSpecifier = (specifier, parentUrl) => {
+        if (/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(specifier)) return new URL(specifier, parentUrl).href;
+        if (specifier.startsWith('.')) return new URL(specifier, parentUrl).href;
+        if (Object.hasOwn(imports, specifier)) return new URL(imports[specifier], parentUrl).href;
+        const prefix = Object.keys(imports)
+          .filter((key) => key.endsWith('/') && specifier.startsWith(key))
+          .sort((a, b) => b.length - a.length)[0];
+        if (prefix) return new URL(imports[prefix] + specifier.slice(prefix.length), parentUrl).href;
+        throw new Error('Import Mapに登録されていない依存関係: ' + specifier);
+      };
+      const getSpecifiers = (source) => {
+        const found = new Set();
+        const patterns = [
+          /\bimport\s+(?:[^'";]*?\sfrom\s*)?['"]([^'"]+)['"]/g,
+          /\bexport\s+(?:[^'";]*?\sfrom\s*)['"]([^'"]+)['"]/g,
+          /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
+        ];
+        for (const pattern of patterns) {
+          for (const match of source.matchAll(pattern)) found.add(match[1]);
+        }
+        return [...found];
+      };
       const mainUrl = new URL('./src/main.js', document.baseURI);
+      const checked = new Set();
+      const pending = [{ url: mainUrl.href, chain: [mainUrl.href] }];
+      const maxModules = 300;
 
       try {
-        const response = await fetch(mainUrl, { cache: 'reload' });
-        const contentType = response.headers.get('content-type') || '(なし)';
-        const source = await response.text();
-
-        if (!response.ok) {
-          show([
-            'Night Hotel の起動に失敗しました。',
-            'main.js の取得に失敗しました。',
-            'HTTP: ' + response.status + ' ' + response.statusText,
-            'Content-Type: ' + contentType,
-            'URL: ' + response.url,
-            source.slice(0, 300)
-          ]);
-          throw new Error('main.js HTTP ' + response.status);
-        }
-
-        if (!/(javascript|ecmascript)/i.test(contentType)) {
-          show([
-            'Night Hotel の起動に失敗しました。',
-            'main.js が JavaScript として配信されていません。',
-            'HTTP: ' + response.status,
-            'Content-Type: ' + contentType,
-            'URL: ' + response.url,
-            source.slice(0, 300)
-          ]);
-          throw new Error('main.js の Content-Type が不正です: ' + contentType);
+        while (pending.length) {
+          const batch = pending.splice(0, 8).filter(({ url }) => !checked.has(url));
+          if (!batch.length) continue;
+          const results = await Promise.all(batch.map(async ({ url, chain }) => {
+            checked.add(url);
+            try {
+              const response = await fetch(url, { cache: 'reload' });
+              const source = await response.text();
+              const type = response.headers.get('content-type') || '(なし)';
+              if (!response.ok) {
+                throw new Error('HTTP ' + response.status + ' ' + response.statusText +
+                  '\nContent-Type: ' + type + '\n' + source.slice(0, 180));
+              }
+              const isJson = new URL(url).pathname.endsWith('.json');
+              if (isJson ? !/application\/json/i.test(type) :
+                  !/(?:java|ecma)script/i.test(type)) {
+                throw new Error('不正なContent-Type: ' + type);
+              }
+              return { url, chain, source, isJson };
+            } catch (error) {
+              return { url, chain, error };
+            }
+          }));
+          for (const result of results) {
+            if (result.error) {
+              show([
+                'Night Hotel の起動に失敗しました。',
+                '依存モジュールの取得に失敗しました。',
+                result.url,
+                result.error?.stack || result.error?.message || String(result.error),
+                '読み込み元: ' + result.chain.slice(-4).join(' → ')
+              ]);
+              throw new Error('依存モジュール取得失敗: ' + result.url);
+            }
+            if (!result.isJson) {
+              for (const specifier of getSpecifiers(result.source)) {
+                const resolved = resolveSpecifier(specifier, result.url);
+                if (!checked.has(resolved)) {
+                  if (checked.size + pending.length >= maxModules) {
+                    throw new Error('依存モジュール数が上限 ' + maxModules + ' を超えました。');
+                  }
+                  pending.push({ url: resolved, chain: [...result.chain, resolved] });
+                }
+              }
+            }
+          }
+          panel.textContent = 'Night Hotel の依存モジュールを確認中… ' + checked.size;
         }
 
         await import(mainUrl.href);
       } catch (error) {
-        if (!detailedErrorShown) {
+        if (!panel || panel.hidden) {
           show([
             'Night Hotel の起動に失敗しました。',
-            'main.js のHTTP取得は成功しましたが、モジュールの読み込みに失敗しました。',
-            'URL: ' + mainUrl.href,
+            '依存関係の事前確認またはモジュール起動に失敗しました。',
             error?.stack || error?.message || String(error)
           ]);
         }
