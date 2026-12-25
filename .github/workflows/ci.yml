@@ -18,10 +18,8 @@ jobs:
           node-version: 22
       - name: 依存関係をインストール
         run: npm install --no-audit --no-fund
-      - name: 単体テスト
-        run: npm test
-      - name: 本番ビルド
-        run: npm run build
+      - name: 単体テストと静的解析
+        run: npm run check
       - name: 必須ファイルを確認
         run: |
           test -f index.html
