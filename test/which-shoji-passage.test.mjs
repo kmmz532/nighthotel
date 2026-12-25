@@ -24,6 +24,11 @@ test('shoji passage keeps idle rendering alive through reach and door-open phase
   }
   assert.ok(calls.some(([name]) => name === 'slide'), 'door slide should start');
   allowThrough = true;
-  assert.equal(leave(1 / 60), true);
+  let completed = false;
+  for (let i = 0; i < 60 && !completed; i++) {
+    completed = leave(1 / 60);
+    if (!completed) assert.equal(passage.walking(), true, 'opening and passage phases must continue rendering');
+  }
+  assert.equal(completed, true, 'passage should finish after the door has fully opened');
   assert.equal(passage.walking(), false);
 });
