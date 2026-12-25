@@ -26,8 +26,8 @@ export function createGrandLobby(roomGroup) {
   const group = new THREE.Group();
   group.name = 'night-hotel-lobby-architecture';
   roomGroup.add(group);
-  // Cutaway walls stay outside the merged static architecture so their
-  // visibility can change without rebuilding or splitting merged geometry.
+  // Keep cutaway groups separate from the merged meshes, but inside the room
+  // group so they follow room visibility when portals change rooms.
   const wallRoot = new THREE.Group();
   wallRoot.name = 'grand-lobby-camera-cutaway-walls';
   const roofRoot = new THREE.Group();
