@@ -1,27 +1,47 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-const root = new URL('../', import.meta.url);
-const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const html = await readFile(resolve(root, 'index.html'), 'utf8');
+const packageJson = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 
-test('ブラウザー起動用の Import Map が必要な依存関係を解決する', () => {
+test('ブラウザー用 Import Map が必要な依存関係を解決する', () => {
   const match = html.match(/<script type="importmap">\s*([\s\S]*?)\s*<\/script>/);
   assert.ok(match, 'Import Map が必要');
-  const imports = JSON.parse(match[1]);
-
+  const imports = JSON.parse(match[1]).imports;
   for (const name of [
     'three', 'three/addons/', 'metaroom/', '@metaroom/avatar/',
     'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm'
-  ]) {
-    assert.ok(imports.imports[name], 'Import Map に ' + name + ' が必要');
-  }
+  ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
 });
 
-test('本番起動は静的な ES Modules で、Night Hotel に Vite を要求しない', async () => {
+test('起動時にMetaroom Scriptを先に読み込み、Night HotelはViteを要求しない', async () => {
   assert.match(html, /<script type="module" src="\.\/src\/main\.js"><\/script>/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('./src/main.js'));
   assert.equal(packageJson.devDependencies?.vite, undefined);
-  await assert.rejects(readFile(new URL('vite.config.js', root)));
+  assert.ok(Object.values(packageJson.scripts ?? {}).every((script) => !/\bvite\b/i.test(script)));
+  await assert.rejects(access(resolve(root, 'vite.config.js')));
+});
+
+test('起動エントリーから辿れる相対ES Modulesがすべて存在する', async () => {
+  const visited = new Set();
+  const pending = [resolve(root, 'src/main.js')];
+  const pattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]/g;
+  while (pending.length) {
+    const file = pending.pop();
+    if (visited.has(file)) continue;
+    visited.add(file);
+    const source = await readFile(file, 'utf8');
+    for (const match of source.matchAll(pattern)) {
+      const specifier = match[1];
+      if (!specifier.startsWith('.')) continue;
+      const target = resolve(dirname(file), specifier);
+      await access(target);
+      if (/\.(?:js|mjs)$/.test(target)) pending.push(target);
+    }
+  }
+  assert.ok(visited.size > 1, 'エントリーからモジュールを辿れること');
 });
