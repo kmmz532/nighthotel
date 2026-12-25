@@ -25,4 +25,19 @@ npm test
 npm run build
 ```
 
-ビルド成果物は `dist/` に出力されます。Metaroom の配布 JS / CSS は HTML から読み込みます。
+## GitHub Pages への公開（Actions 不使用）
+
+Pages のデプロイは GitHub Actions に依存させません。ローカルでビルドし、生成物だけを専用の `gh-pages` ブランチへ push します。
+
+初回のみ GitHub リポジトリの **Settings → Pages → Build and deployment → Source** を **Deploy from a branch** にし、Branch を `gh-pages`、Folder を `/ (root)` に設定してください。
+
+以降、リポジトリを clone した作業環境で次を実行します。
+
+```sh
+npm install
+npm run publish:pages
+```
+
+`publish:pages` は `npm run build` を実行し、`dist/` の内容と `.nojekyll` だけを `gh-pages` に反映します。`main` のソースコードは変更しません。公開ブランチは生成物専用として扱い、更新時はそのブランチを生成物で置き換えます。
+
+GitHub Actions の CI はテストとビルド検証専用です。Pages の公開処理は行いません。
