@@ -20,7 +20,7 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
 });
 
 test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Modulesで起動する', async () => {
-  assert.match(html, /<script type="module">\s*import\('\.\/src\/main\.js'\)\.catch\(/);
+  assert.match(html, /<script type="module">\s*import\('\.\/src\/main\.js(?:\?[^']*)?'\)\.catch\(/);
   assert.doesNotMatch(html, /startup-status|startup-error|NightHotelDiagnostics|fetch\(url, \{ cache: 'reload' \}\)/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
   assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('<script type="module">'));
