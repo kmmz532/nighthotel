@@ -97,18 +97,63 @@ export function createLobby(room, half, ceiling) {
   }
   box(0, -0.035, 0, half * 2, 0.07, half * 2, material(0xffffff, { map: stone }));
   box(0, ceiling + 0.05, 0, half * 2, 0.10, half * 2, cream);
+  const SHOJI_ENTRY = { z: -1.35, width: 2.15, height: 2.28 };
   for (const s of [-1, 1]) {
-    box(s * (half + 0.04), ceiling / 2, 0, 0.08, ceiling, half * 2, cream);
-    if (s === 1) box(0, ceiling / 2, s * (half + 0.04), half * 2, ceiling, 0.08, cream);
-    for (const y of [0.09, 0.92, ceiling - 0.05]) {
-      box(s * (half - 0.045), y, 0, 0.09, 0.10, half * 2, dark);
-      if (s === 1) box(0, y, s * (half - 0.045), half * 2, 0.10, 0.09, dark);
+    if (s === -1) {
+      // A real opening in the west wall for the smaller Which Shoji entrance.
+      const { z, width, height } = SHOJI_ENTRY;
+      const spans = wallSpans(-half, half, z, width);
+      for (const [a, b] of spans) {
+        const center = (a + b) / 2, length = b - a;
+        box(s * (half + 0.04), ceiling / 2, center, 0.08, ceiling, length, cream);
+        box(s * (half - 0.045), 0.48, center, 0.075, 0.82, length, walnut);
+        panels(s * (half - 0.09), center, length - 0.2, false);
+        for (const y of [0.09, 0.92, ceiling - 0.05]) box(s * (half - 0.045), y, center, 0.09, 0.10, length, dark);
+      }
+      box(s * (half + 0.04), (height + ceiling) / 2, z, 0.08, ceiling - height, width, cream);
+      box(s * (half - 0.045), ceiling - 0.05, z, 0.09, 0.10, width, dark);
+    } else {
+      box(s * (half + 0.04), ceiling / 2, 0, 0.08, ceiling, half * 2, cream);
+      box(s * (half - 0.045), 0.48, 0, 0.075, 0.82, half * 2, walnut);
+      panels(s * (half - 0.09), 0, half * 2 - 0.2, false);
+      for (const y of [0.09, 0.92, ceiling - 0.05]) box(s * (half - 0.045), y, 0, 0.09, 0.10, half * 2, dark);
     }
-    box(s * (half - 0.045), 0.48, 0, 0.075, 0.82, half * 2, walnut);
-    panels(s * (half - 0.09), 0, half * 2 - 0.2, false);
     if (s === 1) {
+      box(0, ceiling / 2, s * (half + 0.04), half * 2, ceiling, 0.08, cream);
       box(0, 0.48, s * (half - 0.045), half * 2, 0.82, 0.075, walnut);
       panels(0, s * (half - 0.09), half * 2 - 0.2, true);
+      for (const y of [0.09, 0.92, ceiling - 0.05]) box(0, y, s * (half - 0.045), half * 2, 0.10, 0.09, dark);
+    }
+  }
+  // Shoji-style sliding entrance: a restrained Japanese accent beside the hotel-first reception.
+  {
+    const { z, width, height } = SHOJI_ENTRY;
+    const x = -half + 0.015;
+    const frameMat = bronze;
+    for (const side of [-1, 1]) {
+      box(x + side * (width / 2 + 0.07), height / 2, z, 0.15, height + 0.16, 0.20, walnut);
+      box(x + side * (width / 2 + 0.015), height / 2, z + 0.11, 0.035, height, 0.035, bronze);
+    }
+    box(x, height + 0.06, z, width + 0.25, 0.16, 0.22, walnut);
+    box(x, 0.08, z, width + 0.18, 0.12, 0.32, dark);
+    for (const side of [-1, 1]) {
+      const leafX = x + side * width * 0.245;
+      box(leafX, height / 2, z + 0.10, width * 0.49, height - 0.08, 0.045, cream);
+      for (const edge of [-1, 1]) {
+        box(leafX + edge * (width * 0.245 - 0.035), height / 2, z + 0.14, 0.07, height - 0.08, 0.07, walnut);
+        box(leafX, 0.12 + edge * (height / 2 - 0.06), z + 0.14, width * 0.49, 0.07, 0.07, walnut);
+      }
+      for (let i = 1; i <= 4; i++) box(leafX + (i - 2.5) * (width * 0.49 / 5), height / 2, z + 0.145, 0.025, height - 0.13, 0.025, walnut);
+      for (const y of [0.62, 1.12, 1.62]) box(leafX, y, z + 0.145, width * 0.49 - 0.12, 0.025, 0.025, walnut);
+      box(leafX, height / 2, z + 0.18, width * 0.49 - 0.15, height - 0.28, 0.012, material(0xe9dfc9, { transparent: true, opacity: 0.42 }));
+    }
+    // Brass plaque and a warm lantern make this a destination, not a blank hole.
+    box(x, height + 0.31, z + 0.02, 1.25, 0.28, 0.07, dark);
+    box(x, height + 0.31, z + 0.065, 1.16, 0.19, 0.025, bronze);
+    box(x, height + 0.31, z + 0.082, 1.10, 0.15, 0.018, dark);
+    for (const side of [-1, 1]) {
+      box(x + side * 1.42, 1.65, z, 0.13, 0.34, 0.16, bronze);
+      box(x + side * 1.42, 1.65, z + 0.10, 0.08, 0.23, 0.08, lamp);
     }
   }
   // A real opening through every wall layer, including the wainscot and trims.
