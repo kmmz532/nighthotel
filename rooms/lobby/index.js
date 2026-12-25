@@ -140,7 +140,7 @@ export function createLobby(room, half, ceiling) {
       },
       wood: walnut, paper: cream, pale: bronze, cloth: curtain, beyond: dark
     });
-    entrance.root.name = 'ryokan-garden-entrance';
+    entrance.root.name = 'which-shoji-lobby-entrance';
     entrance.root.position.set(-half + 0.015, 0, z);
     entrance.root.rotation.y = Math.PI / 2;
     // Keep the entrance controller available to Which Shoji's transition animation.
