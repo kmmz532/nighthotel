@@ -6,7 +6,7 @@
   "description": "Metaroom 上で動く Night Hotel と Which Shoji",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "lint": "biome lint .",
+    "lint": "biome lint --max-diagnostics=300 .",
     "check": "npm test"
   },
   "devDependencies": {
