@@ -117,6 +117,8 @@ test('grand lobby uses the Shoji controller hook and complete official stair rai
   assert.match(lobby, /artTextures\.stone/);
   assert.match(lobby, /artTextures\.carpet/);
   assert.match(lobby, /M\.areaRug\.map = loadTexture\(artTextures\.carpet, 2, 2\)/);
+  assert.match(lobby, /const woodTexture = loadTexture\(artTextures\.wood, 1\.5, 1\)/);
+  assert.match(lobby, /material\.map = woodTexture/);
   assert.match(lobby, /underMezzanine \? L\.upperBottom - 0\.28 : 3\.62/);
   assert.match(lobby, /panelY = 0\.1 \+ panelHeight \/ 2/);
   assert.match(lobby, /cezanne-apples\.jpg/);
