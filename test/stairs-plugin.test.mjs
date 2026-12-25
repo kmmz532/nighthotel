@@ -32,7 +32,10 @@ test('Metaroom creates matching visible steps and world-space walkable colliders
   assert.ok(stepColliders.at(-1).maxZ <= 0.06);
   assert.ok(stair.colliders.some((c) => c.id.startsWith('stairs-rail-left')));
   assert.ok(stair.colliders.some((c) => c.id.startsWith('stairs-rail-right')));
-  assert.ok(stair.group.children.length > 25);
+  assert.ok(stair.group.getObjectByName('stairs-body') instanceof THREE.Mesh);
+  assert.ok(stair.group.getObjectByName('stairs-nosing') instanceof THREE.Mesh);
+  assert.ok(stair.group.getObjectByName('stairs-rails') instanceof THREE.Mesh);
+  assert.ok(stair.group.children.length < stair.steps.length);
 });
 
 test('Metaroom stairs plugin exposes its reusable API and attaches generated stairs', () => {
