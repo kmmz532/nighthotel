@@ -26,11 +26,11 @@ test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要
   assert.match(html, /id="startup-error"[^>]*readonly/);
   assert.match(html, /navigator\\.clipboard\\.writeText/);
   assert.match(html, /エラー内容をコピー/);
-  assert.match(html, /src\\/ui\\/side-dialog\\.css/);
+  assert.ok(html.includes('src/ui/side-dialog.css'));
   const sideDialog = await readFile(resolve(root, 'vendor/metaroom/side-dialog.js'), 'utf8');
   assert.doesNotMatch(sideDialog, /\\.css/);
-  assert.match(sideDialog, /from 'metaroom\\/player\\/view-camera\\.js'/);
-  assert.match(sideDialog, /from 'metaroom\\/util\\.js'/);
+  assert.ok(sideDialog.includes("from 'metaroom/player/view-camera.js'"));
+  assert.ok(sideDialog.includes("from 'metaroom/util.js'"));
 
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
   assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('await import(mainUrl.href)'));
