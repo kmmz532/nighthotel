@@ -31,7 +31,7 @@ test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Mod
   assert.match(main, /defaultModels: nightHotelAvatars/);
   assert.match(main, /import stairs from 'metaroom\/plugins\/stairs'/);
   assert.ok(main.indexOf('host.use(stairs())') < main.indexOf('host.use(nightHotelLobby())'));
-  assert.ok(packageJson.devDependencies.metaroom.endsWith('#b1d493241458ce9db53a63e155ee786a1ebb5940'));
+  assert.ok(packageJson.devDependencies.metaroom.endsWith('#a9e5a7053475ddae4dec628c59cc6fe04f7ce6e6'));
   assert.match(main, /host\.use\(aiCompanion\(/);
   const aiPlugin = await readFile(resolve(root, 'plugins/ai-companion/index.js'), 'utf8');
   assert.match(aiPlugin, /dbName: 'nighthotel-ai-companion'/);
@@ -41,7 +41,15 @@ test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Mod
   assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(aiCompanion('));
   assert.equal(main.match(/host\.use\(aiCompanion\(/g)?.length, 1);
   assert.ok(main.indexOf('host.use(aiCompanion(') < main.indexOf('host.use(nightHotel('));
-  assert.doesNotMatch(main, /host\.use\(chat\(/);
+  assert.doesNotMatch(main, /host\\.use\\(chat\\(/);
+  assert.match(main, /audio:\s*\{[\s\S]*?volumeKey: 'nighthotel:volume'/);
+  assert.match(main, /footstep-carpet-\$\{n\}\.mp3/);
+  assert.doesNotMatch(main, /host\.use\(audio\(/);
+  const hotelSound = await readFile(resolve(root, 'plugins/night-hotel/api/sound.js'), 'utf8');
+  assert.doesNotMatch(hotelSound, /import\.meta\.glob/);
+  assert.match(hotelSound, /new URL\('\.\.\/assets\/loop-reception-groove\.mp3', import\.meta\.url\)/);
+  const items = await readFile(resolve(root, 'rooms/night-hotel/items.js'), 'utf8');
+  assert.match(items, /fallbackItemThumbnail/);
   const worker = await readFile(resolve(root, 'plugins/ai-companion/brain-worker.js'), 'utf8');
   assert.match(worker, /https:\/\/esm\.sh\/@huggingface\/transformers@4\.3\.2/);
   assert.equal(packageJson.devDependencies?.vite, undefined);
