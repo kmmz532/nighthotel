@@ -19,39 +19,11 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
 });
 
-test('Metaroom Scriptを先に読み込み、Night HotelはVite・gh-pagesを要求しない', async () => {
-  assert.match(html, /<script type="module">[\s\S]*?await import\(mainUrl\.href\);[\s\S]*?<\/script>/);
-  assert.match(html, /fetch\(url, \{ cache: 'reload' \}\)/);
-  assert.match(html, /依存モジュールの取得に失敗しました/);
-  assert.match(html, /Content-Type/);
-  assert.match(html, /id="startup-error"[^>]*readonly/);
-  assert.ok(html.includes('navigator.clipboard.writeText'));
-  assert.match(html, /エラー内容をコピー/);
-  assert.match(html, /NightHotelDiagnostics/);
-  assert.match(html, /unhandledrejection/);
-  assert.match(html, /securitypolicyviolation/);
-  assert.match(html, /診断ログ/);
-  assert.match(html, /limit = 200/);
-  assert.match(html, /RESOURCE/);
-  assert.match(html, /PROMISE/);
-  assert.ok(html.includes('src/ui/side-dialog.css'));
-  assert.ok(html.includes('"metaroom/plugins/avatar-customize/"'));
-  assert.ok(html.includes('src/plugins/avatar-customize/style.css'));
-  const customizeIndex = await readFile(resolve(root, 'vendor/metaroom/avatar-customize/index.js'), 'utf8');
-  const customizeDialog = await readFile(resolve(root, 'vendor/metaroom/avatar-customize/dialog.js'), 'utf8');
-  assert.doesNotMatch(customizeIndex, /\\.css['"]/);
-  assert.ok(customizeIndex.includes("from 'metaroom/prefs.js'"));
-  assert.ok(customizeDialog.includes("from 'metaroom/ui/side-dialog.js'"));
-  assert.ok(customizeDialog.includes("from './color-wheel.js'"));
-  const staticBatch = await readFile(resolve(root, 'vendor/metaroom/static-batch.js'), 'utf8');
-  assert.match(staticBatch, /mesh\.material\?\.userData\?\.bakeColor/);
-  const sideDialog = await readFile(resolve(root, 'vendor/metaroom/side-dialog.js'), 'utf8');
-  assert.doesNotMatch(sideDialog, /\\.css/);
-  assert.ok(sideDialog.includes("from 'metaroom/player/view-camera.js'"));
-  assert.ok(sideDialog.includes("from 'metaroom/util.js'"));
-
+test('Metaroom Scriptを先に読み込み、Night HotelはネイティブES Modulesで起動する', async () => {
+  assert.match(html, /<script type="module">\s*import\('\.\/src\/main\.js'\)\.catch\(/);
+  assert.doesNotMatch(html, /startup-status|startup-error|NightHotelDiagnostics|fetch\(url, \{ cache: 'reload' \}\)/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
-  assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('await import(mainUrl.href)'));
+  assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf("import('./src/main.js')"));
   const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
   assert.match(main, /\['voxel', 'pixel'\]\.map/);
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
