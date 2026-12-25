@@ -12,17 +12,10 @@ test('ブラウザー起動用の Import Map が必要な依存関係を解決�
   const imports = JSON.parse(match[1]);
 
   for (const name of [
-    'three',
-    'three/addons/',
-    'metaroom/',
-    '@metaroom/avatar/',
-    'idb',
-    'qrcode-generator',
-    'peerjs',
-    'fflate',
-    '@pixiv/three-vrm'
+    'three', 'three/addons/', 'metaroom/', '@metaroom/avatar/',
+    'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm'
   ]) {
-    assert.ok(imports.imports[name], \`Import Map に \${name} が必要\`);
+    assert.ok(imports.imports[name], 'Import Map に ' + name + ' が必要');
   }
 });
 
