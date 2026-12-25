@@ -56,3 +56,4 @@ host.use(nightHotel({
 host.use(whichShoji());
 
 app.start();
+window.dispatchEvent(new Event('nighthotel:ready'));
