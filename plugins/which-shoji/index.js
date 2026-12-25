@@ -910,7 +910,7 @@ export default function whichShoji() {
         const items = run.inventoryFor(inventoryId()).map(code => ({ id: code, label: t('sample.shoji.' + code), image: images[code] }));
         if (lanternSeconds > 0) items.unshift({ id: 'active-lantern', label: t('sample.shoji.lantern'), image: images.lantern, charge: 100 * lanternSeconds / LANTERN_SECONDS });
         if (keyShown()) items.unshift({ id: 'key', label: t('sample.shoji.keyCarried'), image: images.key });
-        slots.nodes.forEach((_, i) => slots.set(i, items[i] ?? null, { active: items[i]?.id === 'active-lantern' && run.lanternHeld(inventoryId()), disabled: Boolean(localFailure() || run.complete) }));
+        slots.nodes.forEach((_, i) => { slots.set(i, items[i] ?? null, { active: items[i]?.id === 'active-lantern' && run.lanternHeld(inventoryId()), disabled: Boolean(localFailure() || run.complete) }); });
         staminaMeter.update(stamina, run.difficulty === 'hard' && !localFailure() && !run.complete);
         if (!localFailure() && room !== lastSaved && room <= run.next && shojiCheckpoints(run.difficulty).includes(room + 1)) {
           lastSaved = room;
@@ -927,7 +927,7 @@ export default function whichShoji() {
         inward(); back(); finish();
         sound.dispose(); ledger.dispose(); gameHud.remove(); world.dispose();
         const disposeLantern = model => {
-          model.traverse(node => { node.geometry?.dispose(); if (Array.isArray(node.material)) node.material.forEach(material => material.dispose()); else node.material?.dispose(); });
+          model.traverse(node => { node.geometry?.dispose(); if (Array.isArray(node.material)) node.material.forEach(material => { material.dispose(); }); else node.material?.dispose(); });
           model.removeFromParent();
         };
         glowLight.removeFromParent(); glowLight.dispose();
