@@ -32,3 +32,32 @@ jobs:
           test -f plugins/which-shoji/index.js
           test -f plugins/night-hotel/assets/loop-ambient.mp3
           test -f plugins/which-shoji/assets/loop-ryokan-reception.mp3
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: GitHub Pages を設定
+        uses: actions/configure-pages@v5
+      - name: デプロイ用ファイルを準備
+        run: |
+          mkdir _site
+          git ls-files -z | tar --null -T - -cf - | tar -xf - -C _site
+          sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/g" _site/index.html _site/sw.js
+          ! grep -R "__BUILD_SHA__" _site/index.html _site/sw.js
+      - name: Pages 成果物をアップロード
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: GitHub Pages にデプロイ
+        id: deployment
+        uses: actions/deploy-pages@v4
