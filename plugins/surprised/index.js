@@ -2,7 +2,7 @@ import { reducedMotion } from 'metaroom/reduced-motion.js';
 import {
   adjustableExpressions, availableExpressions, CUSTOM_EXPRESSION,
   getActiveExpression, getCustomExpression, setCustomExpression, setExpression
-} from '@metaroom/avatar/avatar-expression-state.js';
+} from '../../vendor/metaroom/avatar-expression-api.js';
 import { surpriseMode, surpriseWeights } from './face.js';
 
 export { surpriseMode, surpriseWeights } from './face.js';
