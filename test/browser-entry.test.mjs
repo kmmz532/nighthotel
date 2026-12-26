@@ -43,6 +43,9 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.ok(packageJson.devDependencies.metaroom.endsWith('#0aadd288ea5729f8cc8ee1caaa4e4b570ae13e6d'));
   assert.match(main, /host\.use\(aiCompanion\(/);
   const aiPlugin = await readFile(resolve(root, 'plugins/ai-companion/index.js'), 'utf8');
+  const aiBody = await readFile(resolve(root, 'plugins/ai-companion/body.js'), 'utf8');
+  assert.match(aiBody, /createAppearanceProvider\(\(\) => \{\}\)/);
+  assert.match(aiBody, /appearance: \(\) => appearance\?\.\(\) \?\? fallbackAppearance/);
   assert.match(aiPlugin, /dbName: 'nighthotel-ai-companion'/);
   assert.match(aiPlugin, /cookieName: 'nighthotel_ai_companion'/);
   assert.doesNotMatch(aiPlugin, /metaroom-sample-ai-companion|metaroom_sample_ai_companion/);
