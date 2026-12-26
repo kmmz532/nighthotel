@@ -1,9 +1,7 @@
 import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
 import whichShoji, { lang as whichShojiLang } from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
-import stairs from 'metaroom/plugins/stairs';
 import avatarCustomize, { lang as avatarCustomizeLang } from 'metaroom/plugins/avatar-customize/index.js';
-import emotes, { lang as emoteLang } from 'metaroom/plugins/emotes';
 import emoteCustomize, { lang as emoteCustomizeLang } from 'metaroom/plugins/emote-customize';
 import expressionCustomize, { lang as expressionCustomizeLang } from 'metaroom/plugins/expression-customize';
 import surprised from '../plugins/surprised/index.js';
@@ -16,7 +14,7 @@ if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。
 
 const app = Metaroom.createMetaroom({
   title: 'Night Hotel',
-  lang: [hotelLang, aiCompanionLang, whichShojiLang, avatarCustomizeLang, emoteLang, emoteCustomizeLang, expressionCustomizeLang],
+  lang: [hotelLang, aiCompanionLang, whichShojiLang, avatarCustomizeLang, emoteCustomizeLang, expressionCustomizeLang],
   background: 0x171b24,
   plugins: {
     options: {
@@ -40,8 +38,6 @@ const app = Metaroom.createMetaroom({
 });
 
 const { host } = app;
-// 旧script版では既定登録されない構成もあるため明示登録。既定登録済みなら二重登録ガードが処理する。
-host.use(stairs());
 const nightHotelAvatars = ['voxel', 'pixel'].map((id) =>
   globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.find((model) => model.id === id)
 ).filter(Boolean);
@@ -58,7 +54,6 @@ Metaroom.createPlayer(app, {
 const player = host.plugins.get('player-control');
 host.use(avatarCustomize({ player, storageKey: 'nighthotel:avatar-custom' }));
 // ホテル内で使う表情・エモートと、そのカスタマイズ機能。
-host.use(emotes());
 host.use(emoteCustomize({ player }));
 host.use(expressionCustomize({ player }));
 host.use(surprised({ player }));
