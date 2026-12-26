@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { freezeStatic, mergeStaticMeshes } from 'metaroom/static-batch.js';
 import { HOTEL_ENTRANCE } from './doorway.js';
-import { GRAND_LOBBY_LAYOUT as L } from './layout.js';
+import { GRAND_LOBBY_LAYOUT as L, grandLobbySurfaceAt } from './layout.js';
+import { surface, surfaceUV } from '../surfaces.js';
 import { DOOR_OPENING, wallSpans } from '../doorway.js';
 import { createHotelChandelier } from '../hotel-chandelier.js';
 import {
@@ -40,38 +41,6 @@ export function createGrandLobby(roomGroup) {
 
   // 描き込みテクスチャ（木目・絨毯・漆喰・本の背）。乱数は種固定で毎回同じ絵にする
   const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  function woodTexture(base, streak, light, seed = 7) {
-    return canvasTexture((ctx) => {
-      const rnd = seeded(seed);
-      ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
-      for (let plank = 0; plank < 4; plank++) {
-        const y0 = plank * 128;
-        ctx.fillStyle = plank % 2 ? '#00000014' : '#ffffff10';
-        ctx.fillRect(0, y0, 512, 128);
-        for (let n = 0; n < 46; n++) {
-          ctx.strokeStyle = n % 3 ? streak : light;
-          ctx.globalAlpha = 0.12 + rnd() * 0.3;
-          ctx.lineWidth = 0.6 + rnd() * 2.2;
-          const y = y0 + rnd() * 128, amp = 2 + rnd() * 7, ph = rnd() * 9;
-          ctx.beginPath(); ctx.moveTo(0, y);
-          for (let x = 0; x <= 512; x += 32) ctx.lineTo(x, y + Math.sin(x * 0.02 + ph) * amp);
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-        // 節
-        for (let k = 0; k < 2; k++) {
-          const kx = rnd() * 512, ky = y0 + 20 + rnd() * 88;
-          for (let r = 9; r > 1; r -= 2) {
-            ctx.strokeStyle = streak; ctx.globalAlpha = 0.35;
-            ctx.beginPath(); ctx.ellipse(kx, ky, r * 1.7, r, 0, 0, Math.PI * 2); ctx.stroke();
-          }
-        }
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = '#00000055'; ctx.fillRect(0, y0, 512, 3);
-        ctx.fillRect((plank * 197) % 512, y0, 3, 128);
-      }
-    });
-  }
   const carpetTexture = () => canvasTexture((ctx) => {
     const rnd = seeded(31);
     ctx.fillStyle = '#6e2733'; ctx.fillRect(0, 0, 512, 512);
@@ -91,6 +60,7 @@ export function createGrandLobby(roomGroup) {
     }
     ctx.restore();
   });
+  // 漆喰は斑の強い共通質感より、従来の淡い描き込みの方が壁に合う。
   const plasterTexture = () => canvasTexture((ctx) => {
     const rnd = seeded(53);
     ctx.fillStyle = '#e8e0ce'; ctx.fillRect(0, 0, 512, 512);
@@ -107,26 +77,7 @@ export function createGrandLobby(roomGroup) {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
-  }, 3);
-  const parquetTexture = () => canvasTexture((ctx) => {
-    const rnd = seeded(97);
-    const tones = ['#8a6242', '#7a5436', '#966e4a', '#6e4a30'];
-    for (let row = 0; row < 8; row++) for (let col = 0; col < 4; col++) {
-      const x = col * 128 + (row % 2) * 64 - 64, y = row * 64;
-      ctx.fillStyle = tones[(row * 4 + col) % 4];
-      ctx.fillRect(x, y, 128, 64);
-      for (let n = 0; n < 16; n++) {
-        ctx.strokeStyle = n % 3 ? '#5d3d24' : '#b08256';
-        ctx.globalAlpha = 0.15 + rnd() * 0.3; ctx.lineWidth = 0.7 + rnd() * 1.6;
-        const gy = y + rnd() * 64;
-        ctx.beginPath(); ctx.moveTo(x, gy);
-        ctx.bezierCurveTo(x + 40, gy + 3 - rnd() * 6, x + 90, gy - 3 + rnd() * 6, x + 128, gy);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1; ctx.strokeStyle = '#3d2817'; ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, 128, 64);
-    }
-  }, 2);
+  }, 6);
   const spineCache = new Map();
   function spineMaterial(color) {
     if (!spineCache.has(color)) {
@@ -142,31 +93,38 @@ export function createGrandLobby(roomGroup) {
     }
     return spineCache.get(color);
   }
-  const walnut = material(0xffffff, { map: woodTexture('#73503b', '#4e3421', '#9a7350', 7) });
-  const dark = material(0xffffff, { map: woodTexture('#312721', '#1c1410', '#57463a', 13) });
+  // 木目は他部屋と共通の質感（surfaces.js、法線マップ＋実寸UV）。
+  // 箱は box() が実寸UVを付ける。階段・手すりはプラグイン側のUVが
+  // メートル単位で渡るため、タイル寸法の逆数を repeat に入れた複製を使う
+  // （質感テクスチャ自体は他部屋と共有されるので複製してから変える）。
+  const woodSurface = (color, roughness = 0.62, metric = false) => {
+    const mat = surface(material(color, { roughness }), 'wood');
+    mat.normalScale.set(0.55, 0.55);
+    if (metric) {
+      const { tile } = mat.userData.surface;
+      for (const key of ['map', 'normalMap']) {
+        const source = mat[key];
+        const clone = source.clone();
+        clone.repeat.set(1 / tile[0], 1 / tile[1]);
+        clone.needsUpdate = true;
+        source.userData.ready?.then(() => { clone.needsUpdate = true; });
+        mat[key] = clone;
+      }
+    }
+    return mat;
+  };
+  const walnut = woodSurface(0x684a34);
+  const dark = woodSurface(0x2e241e);
+  const floorWood = woodSurface(0x8a6845, 0.55);
+  const stairBody = woodSurface(0x6b4a34, 0.62, true);
+  const stairTread = woodSurface(0x4a3423, 0.62, true);
+  const railTop = woodSurface(0x684a34, 0.62, true);
   const bronze = material(0xc6a36a, { metalness: 0.72, roughness: 0.34 });
-  const cream = material(0xffffff, { map: plasterTexture() });
-  const parquet = material(0xffffff, { map: parquetTexture(), roughness: 0.55 });
+  const cream = material(0xffffff, { map: plasterTexture(), roughness: 0.95 });
   const runnerMat = material(0xffffff, { map: carpetTexture(), roughness: 0.98 });
   const fabric = material(0x344c46);
   const curtain = material(0x6d2c32, { roughness: 0.95 });
   const lamp = material(0xfce1b2, { emissive: 0xffbc73, emissiveIntensity: 0.7 });
-  const stone = canvasTexture((ctx) => {
-    ctx.fillStyle = '#cfc9b9';
-    ctx.fillRect(0, 0, 512, 512);
-    for (let n = 0; n < 36; n++) {
-      ctx.strokeStyle = n % 3 ? '#a8a39728' : '#f8f3df70';
-      ctx.lineWidth = 1 + n % 4;
-      ctx.beginPath();
-      const y = (n * 101) % 512;
-      ctx.moveTo(0, y);
-      ctx.bezierCurveTo(130, y - 30, 340, y + 60, 512, y + 17);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = '#8b8172';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(0, 0, 512, 512);
-  }, 8);
   const colliders = [];
   const seats = [];
   // 影の光源は天井より上にあるため、頭より高い物（天井・壁・照明）が影を作ると、部屋全体が陰になる。
@@ -190,11 +148,21 @@ export function createGrandLobby(roomGroup) {
     return mesh;
   }
   function box(x, y, z, w, h, d, mat, solid = false, top = false, parent = group) {
-    const mesh = add(new THREE.BoxGeometry(w, h, d), x, y, z, mat, y + h / 2, parent);
+    const geometry = new THREE.BoxGeometry(w, h, d);
+    if (mat.userData?.surface) surfaceUV(geometry, mat);
+    const mesh = add(geometry, x, y, z, mat, y + h / 2, parent);
     if (solid) colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, ...(top ? { topY: y + h / 2 } : {}) });
     return mesh;
   }
-  const soft = (x, y, z, w, h, d, mat, radius = 0.04) => add(new RoundedBoxGeometry(w, h, d, 3, radius), x, y, z, mat, y + h / 2);
+  const soft = (x, y, z, w, h, d, mat, radius = 0.04) => {
+    const geometry = new RoundedBoxGeometry(w, h, d, 3, radius);
+    if (mat.userData?.surface) {
+      const { tile } = mat.userData.surface;
+      const uv = geometry.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tile[0], uv.getY(i) * d / tile[1]);
+    }
+    return add(geometry, x, y, z, mat, y + h / 2);
+  };
   const rod = (x, y, z, top, bottom, h, mat, segments = 16, parent = group) =>
     add(new THREE.CylinderGeometry(top, bottom, h, segments), x, y, z, mat, y + h / 2, parent);
   // A wooden frame around an opening or picture facing Z.
@@ -235,7 +203,7 @@ export function createGrandLobby(roomGroup) {
     box(x, y + 0.036, z, w, 0.008, d, cover);
     box(x + w / 2 - 0.004, y + 0.02, z, 0.008, 0.04, d, cover);
   }
-  box(0, -0.035, 0, half * 2, 0.07, half * 2, material(0xffffff, { map: stone }));
+  box(0, -0.035, 0, half * 2, 0.07, half * 2, floorWood);
   box(0, ceiling + 0.05, 0, half * 2, 0.10, half * 2, cream, false, false, roofRoot);
   // 西壁は一か所だけShoji入口として開ける。各壁面を個別に登録し、
   // 三人称カメラが通る面だけを切り抜けるようにする。
@@ -292,7 +260,9 @@ export function createGrandLobby(roomGroup) {
   // Which Shojiの既存建具を西壁の開口へ組み込む。
   const entrance = createEntrance(group, {
     box(parent, material, x, y, z, w, h, d) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      const geometry = new THREE.BoxGeometry(w, h, d);
+      if (material.userData?.surface) surfaceUV(geometry, material);
+      const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(x, y, z);
       parent.add(mesh);
       return mesh;
@@ -312,8 +282,8 @@ export function createGrandLobby(roomGroup) {
   entrance.root.name = 'which-shoji-lobby-entrance';
   entrance.root.position.set(-half + 0.015, 0, shoji.z);
   entrance.root.rotation.y = Math.PI / 2;
-  // メザニン下の扉上部が床スラブに触れないよう、床からの高さを維持して僅かに縮小する。
-  entrance.root.scale.y = 0.98;
+  // 西壁 z=-2.4 はメザニン（北側 z=2.4..6）の下ではなく、開口高 2.62 に対して
+  // 建具高は 2.52 で収まるため、縮小せずそのまま組み込む。
   // A real opening through every wall layer, including the wainscot and trims.
   const { x: entryX } = HOTEL_ENTRANCE;
   const { width, height } = DOOR_OPENING;
@@ -459,29 +429,33 @@ export function createGrandLobby(roomGroup) {
   frame(L.painting.x, L.painting.y, L.painting.z + 0.02, 1.94, 1.13, 0.09, 0.12, walnut);
   frame(L.painting.x, L.painting.y, L.painting.z + 0.04, 1.81, 1.00, 0.02, 0.03, bronze);
   box(L.painting.x, L.painting.y, L.painting.z + 0.04, 1.81, 1.00, 0.02, art);
-  // Sconces on the two middle pilasters.
+  // 燭台と窓は北壁の切り抜きグループに入れる（壁だけ消えて浮かないように）。
+  // 下階の窓はメザニンの下にあるが、北壁の奥壁として燭台と合わせて成立させる。
+  // カーテンロッドは梁底（y=2.44）より下に収め、梁と干渉させない。
   for (const x of [-1.25, 1.25]) {
-    box(x, 1.8, 5.745, 0.09, 0.34, 0.03, bronze);
-    rod(x, 1.72, 5.675, 0.05, 0.02, 0.05, bronze);
-    box(x, 1.71, 5.715, 0.02, 0.02, 0.08, bronze);
-    rod(x, 1.83, 5.675, 0.075, 0.05, 0.17, lamp, 20);
+    box(x, 1.8, 5.745, 0.09, 0.34, 0.03, bronze, false, false, northWall);
+    rod(x, 1.72, 5.675, 0.05, 0.02, 0.05, bronze, 16, northWall);
+    box(x, 1.71, 5.715, 0.02, 0.02, 0.08, bronze, false, false, northWall);
+    rod(x, 1.83, 5.675, 0.075, 0.05, 0.17, lamp, 20, northWall);
   }
-  // Night windows with sills and curtains.
-  for (const x of [-2.2, 2.2]) {
+  // 上下階で同じ意匠の夜窓（横桟・縦桟・窓台・カーテン付き）。
+  const windowUnit = (x, centerY) => {
     const glass = material(0x1e3945, { emissive: 0x315568, emissiveIntensity: 0.38, roughness: 0.2 });
-    box(x, 1.65, 5.95, 1.46, 1.25, 0.06, glass, false, false, northWall);
-    frame(x, 1.65, 5.93, 1.46, 1.25, 0.09, 0.14, walnut, northWall);
-    box(x, 1.65, 5.91, 0.035, 1.25, 0.04, walnut, false, false, northWall);
-    box(x, 1.65, 5.91, 1.46, 0.035, 0.04, walnut, false, false, northWall);
-    box(x, 0.97, 5.87, 1.74, 0.045, 0.24, walnut, false, false, northWall);
-    // Curtains on a rod, drawn to the sides.
-    rod(x, 2.43, 5.8, 0.014, 0.014, 1.86, bronze, 10, northWall).rotation.z = Math.PI / 2;
+    box(x, centerY, 5.95, 1.46, 1.25, 0.06, glass, false, false, northWall);
+    frame(x, centerY, 5.93, 1.46, 1.25, 0.09, 0.14, walnut, northWall);
+    box(x, centerY, 5.91, 0.035, 1.25, 0.04, walnut, false, false, northWall);
+    box(x, centerY, 5.91, 1.46, 0.035, 0.04, walnut, false, false, northWall);
+    box(x, centerY - 0.68, 5.87, 1.74, 0.045, 0.24, walnut, false, false, northWall);
+    // Curtains on a rod, drawn to the sides. Rod top stays below the beams.
+    const rodY = centerY + 0.66;
+    rod(x, rodY, 5.8, 0.014, 0.014, 1.86, bronze, 10, northWall).rotation.z = Math.PI / 2;
     for (const side of [-1, 1]) {
-      add(new THREE.SphereGeometry(0.028, 12, 8), x + side * 0.93, 2.43, 5.8, bronze, 2.5, northWall);
-      box(x + side * 0.88, 2.43, 5.87, 0.02, 0.02, 0.14, bronze, false, false, northWall);
-      for (let i = 0; i < 5; i++) rod(x + side * (0.87 - i * 0.052), 1.715, 5.8 + (i % 2) * 0.018, 0.032, 0.036, 1.43, curtain, 10, northWall);
+      add(new THREE.SphereGeometry(0.028, 12, 8), x + side * 0.93, rodY, 5.8, bronze, rodY + 0.07, northWall);
+      box(x + side * 0.88, rodY, 5.87, 0.02, 0.02, 0.14, bronze, false, false, northWall);
+      for (let i = 0; i < 5; i++) rod(x + side * (0.87 - i * 0.052), centerY + 0.005, 5.8 + (i % 2) * 0.018, 0.032, 0.036, 1.31, curtain, 10, northWall);
     }
-  }
+  };
+  for (const x of [-2.2, 2.2]) windowUnit(x, 1.65);
   // ---- 2階（入口から見て奥側のメザニン＋L字方向へ上がる階段） ----
   colliders.push(...secondFloorColliders());
   const FY = LOBBY_FLOOR_Y;
@@ -489,7 +463,7 @@ export function createGrandLobby(roomGroup) {
   const stairs = createStairs({
     height: FY, steps: STAIR.steps, tread: STAIR.tread, width: STAIR.width,
     position: [STAIR.centerX, 0, STAIR.southEdge], yaw: Math.PI, railing: 'both',
-    runner: true, materials: { body: walnut, tread: dark, rail: bronze, runner: runnerMat }
+    runner: true, materials: { body: stairBody, tread: stairTread, railTop, rail: bronze, runner: runnerMat }
   });
   group.add(stairs.group);
   colliders.push(...stairs.colliders);
@@ -500,7 +474,7 @@ export function createGrandLobby(roomGroup) {
     const w = f.maxX - f.minX, d = f.maxZ - f.minZ;
     const cx = (f.minX + f.maxX) / 2, cz = (f.minZ + f.maxZ) / 2;
     box(cx, FY - 0.09, cz, w, 0.18, d, walnut);
-    box(cx, FY - 0.005, cz, w, 0.03, d, parquet);
+    box(cx, FY - 0.005, cz, w, 0.03, d, floorWood);
     box(cx, FY - 0.22, cz, w, 0.08, d, dark);
     // 下面の梁
     for (let bx = f.minX + 0.4; bx < f.maxX - 0.2; bx += 0.8) {
@@ -512,7 +486,7 @@ export function createGrandLobby(roomGroup) {
   // 階段吹き抜け西縁を一続きに張る。踊り場からメザニンへ入る口だけ開ける。
   // 縦棒は床縁の笠木（curb）に座る。
   const secondFloorRail = createRailing(SECOND_FLOOR_RAIL_PATHS, {
-    materials: { railTop: walnut, rail: bronze },
+    materials: { railTop, rail: bronze },
     idPrefix: 'grand-lobby-rail',
     curb: true
   });
@@ -608,18 +582,12 @@ export function createGrandLobby(roomGroup) {
   book(nook.tableX - 0.04, FY + 0.47, nook.tableZ, 0.27, 0.2, material(0x344c46));
   seats.push(L.seats[5]);
   upperChair(L.seats[5].x, L.seats[5].wz, 1);
-  // 上階の窓（南壁）
-  for (const x of [-2.2, 2.2]) {
-    const glass = material(0x1e3945, { emissive: 0x315568, emissiveIntensity: 0.38, roughness: 0.2 });
-    box(x, FY + 1.55, 5.95, 1.46, 1.25, 0.06, glass);
-    frame(x, FY + 1.55, 5.93, 1.46, 1.25, 0.09, 0.14, walnut);
-    box(x, FY + 1.55, 5.91, 0.035, 1.25, 0.04, walnut);
-    box(x, FY + 0.87, 5.87, 1.74, 0.045, 0.24, walnut);
-  }
+  // 上階の窓（北壁）。下階と同じ意匠で、切り抜きグループも同じ。
+  for (const x of [-2.2, 2.2]) windowUnit(x, FY + 1.55);
   // 動かないため、素材ごとにまとめて描画の回数を減らす
   freezeStatic([group]);
   mergeStaticMeshes([group], new Set());
-  const surfaceAt = (x, z) => (Math.abs(x) < 1.23 && Math.abs(z) < 3.4 ? 'carpet' : 'stone');
+  const surfaceAt = grandLobbySurfaceAt;
   return {
     colliders, seats, surfaceAt, bell, entrance,
     cameraCutaway: { parts: cameraCutaways, roof: { object: roofRoot, cameraHeight: 2.7 } }

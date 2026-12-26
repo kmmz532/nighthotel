@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { createGrandLobby } from '../../rooms/grand-lobby/index.js';
-import { GRAND_LOBBY_LAYOUT as L, isUnderGrandMezzanine } from '../../rooms/grand-lobby/layout.js';
+import {
+  GRAND_LOBBY_LAYOUT as L, isUnderGrandMezzanine, isWalkableSupport
+} from '../../rooms/grand-lobby/layout.js';
 
 export default function nightHotelLobby() {
   return {
@@ -32,13 +34,11 @@ export default function nightHotelLobby() {
         cameraCutaway,
         ceilingAt: (position) =>
           isUnderGrandMezzanine(position) && position.y < L.upperBottom
-            ? L.upperBottom
+            ? L.beamBottomY
             : L.ceiling,
         group: roomGroup,
         colliders: () => colliders,
-        supports: () => colliders.filter((collider) =>
-          collider.topY !== undefined && !collider.id?.includes('rail')
-        )
+        supports: () => colliders.filter(isWalkableSupport)
       });
 
       // ロビー内の椅子を Metaroom の seat レジストリへ登録する。

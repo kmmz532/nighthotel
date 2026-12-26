@@ -7,6 +7,7 @@ import {
   LOBBY_FLOOR_Y as FY, MEZZANINE, LANDING, STAIR,
   SECOND_FLOOR_RAIL_PATHS, secondFloorColliders
 } from '../rooms/grand-lobby/second-floor.js';
+import { isWalkableSupport } from '../rooms/grand-lobby/layout.js';
 
 // グランドロビー2階の手すり。階段の勾配手すり（createStairs）と上階の縁の
 // 手すり（createRailing）が、踊り場からメザニンへ入る口だけ開けて
@@ -87,7 +88,7 @@ test('second floor railing paths join the stair rails and leave only the entry o
 function walk(colliders, start, waypoints, seconds = 15) {
   const player = new THREE.Group();
   player.position.set(...start);
-  const supports = colliders.filter((c) => c.topY !== undefined && !c.id?.includes('rail'));
+  const supports = colliders.filter(isWalkableSupport);
   const movement = createMovement({
     player, radius: 0.25,
     world: {

@@ -11,6 +11,8 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
   ceiling: 5.6,
   upperY: LOBBY_FLOOR_Y,
   upperBottom: LOBBY_FLOOR_Y - 0.18,
+  // メザニン下面の梁底。ceilingAt はスラブ底ではなくこちらに合わせる。
+  beamBottomY: LOBBY_FLOOR_Y - 0.36,
   hotelEntry: Object.freeze({ x: 2.9, z: -5.99, width: 1.48, height: 2.42 }),
   reception: Object.freeze({ x: -2.2, z: -2.5, bellX: -1.73, bellZ: -2.52, seatZ: -1.72 }),
   shojiEntry: Object.freeze({ x: -5.985, z: -2.4, width: 3.2, height: 2.62 }),
@@ -48,13 +50,13 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
   // 接近方向は席ごとに宣言する。受付席は北側、読書席は南側の通路から入る
   // （向きのまま接近するとカウンター／読書テーブルの中に入ってしまう）。
   seats: Object.freeze([
-    { x: -2.2, wz: -1.72, seatY: 0.45, faceYaw: Math.PI, approachYaw: 0 },
-    { x: -5.39, wz: 0.18, seatY: 0.625, faceYaw: Math.PI / 2, frontEdgeDistance: 0.41 },
-    { x: -5.39, wz: 1.36, seatY: 0.625, faceYaw: Math.PI / 2, frontEdgeDistance: 0.41 },
-    { x: -5.6, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.45, faceYaw: Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
-    { x: -4.04, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.45, faceYaw: -Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
+    { x: -2.2, wz: -1.72, seatY: 0.48, faceYaw: Math.PI, approachYaw: 0 },
+    { x: -5.39, wz: 0.18, seatY: 0.655, faceYaw: Math.PI / 2, frontEdgeDistance: 0.41 },
+    { x: -5.39, wz: 1.36, seatY: 0.655, faceYaw: Math.PI / 2, frontEdgeDistance: 0.41 },
+    { x: -5.6, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
+    { x: -4.04, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: -Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
     // 東端の席は西（部屋側）を向き、正面から接近する。
-    { x: 3.08, wz: 4.92, seatY: LOBBY_FLOOR_Y + 0.45, faceYaw: -Math.PI / 2, approachYaw: -Math.PI / 2 }
+    { x: 3.08, wz: 4.92, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: -Math.PI / 2, approachYaw: -Math.PI / 2 }
   ].map((seat) => Object.freeze(seat))),
   upperFloors: Object.freeze([
     rect('mezzanine', MEZZANINE.minX, MEZZANINE.maxX, MEZZANINE.minZ, MEZZANINE.maxZ),
@@ -76,3 +78,28 @@ export const isUnderGrandMezzanine = (position) =>
     position.x >= area.minX && position.x <= area.maxX &&
     position.z >= area.minZ && position.z <= area.maxZ
   );
+
+// 支持面は歩行面だけ（階段の段・踊り場・メザニン）。家具の天端
+// （本棚・ランプ・テーブル等）に乗れないよう、id で明示的に絞る。
+export const isWalkableSupport = (collider) =>
+  collider.topY !== undefined &&
+  (collider.id === 'lobby-mezzanine' || collider.id === 'lobby-landing' ||
+    collider.id === 'stairs-landing' ||
+    /^stairs-(?:[a-z]+-)?step-\d+$/.test(collider.id ?? ''));
+
+// 足音の床材。床は木目で、中央絨毯・階段ランナー・2階ラグの上は絨毯。
+export function grandLobbySurfaceAt(x, z, y = 0) {
+  const L = GRAND_LOBBY_LAYOUT;
+  if (y < 0.3 && Math.abs(x) < 1.225 && Math.abs(z) < 3.4) return 'carpet';
+  const runnerHalf = Math.min(STAIR.width * 0.58, STAIR.width - 0.24) / 2;
+  if (Math.abs(x - STAIR.centerX) <= runnerHalf &&
+      z >= STAIR.southEdge && z <= STAIR.southEdge + STAIR.steps * STAIR.tread)
+    return 'carpet';
+  if (y > LOBBY_FLOOR_Y - 0.3) {
+    for (const rug of [L.upper.reading, L.upper.eastNook]) {
+      if (Math.abs(x - rug.rugX) <= rug.rugWidth / 2 &&
+          Math.abs(z - rug.rugZ) <= rug.rugDepth / 2) return 'carpet';
+    }
+  }
+  return 'wood';
+}
