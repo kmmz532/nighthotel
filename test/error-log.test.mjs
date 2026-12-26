@@ -11,7 +11,9 @@ test('Night Hotel displays and copies startup, runtime, resource and promise err
   const source = await readFile(resolve(root, 'error-log.js'), 'utf8');
   const html = await readFile(resolve(root, 'index.html'), 'utf8');
   assert.ok(html.indexOf('error-log.js') < html.indexOf('metaroom.min.js'));
-  assert.ok(html.indexOf('error-log.js') < html.indexOf('<script type="module">'));
+  assert.ok(html.indexOf('error-log.js') < html.indexOf('<script type="module"'));
+  assert.match(html, /type="module" data-entry="\.\/src\/main\.js"/);
+  assert.match(source, /dataset\.entry \?\? 'unknown module entry'/);
 
   const events = new Map(), nodes = new Map(), logged = [], copied = [];
   const make = () => ({
