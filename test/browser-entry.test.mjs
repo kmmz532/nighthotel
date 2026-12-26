@@ -22,10 +22,10 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
 test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Modulesを起動する', async () => {
   assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'/);
   assert.match(html, /await navigator\.serviceWorker\.ready/);
-  assert.match(html, /await import\('\.\/src\/main\.js'\)/);
+  assert.match(html, /await import\('\.\/src\/main\.js\?v=9503d33'\)/);
   assert.doesNotMatch(html, /startup-status|startup-error|NightHotelDiagnostics/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
-  assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('<script type="module">'));
+  assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('<script type="module" data-entry='));
   const main = await readFile(resolve(root, 'src/main.js'), 'utf8');
   assert.match(main, /\['voxel', 'pixel'\]\.map/);
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
