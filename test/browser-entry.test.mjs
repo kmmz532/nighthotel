@@ -22,7 +22,7 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
 test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Modulesを起動する', async () => {
   assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'/);
   assert.match(html, /await navigator\.serviceWorker\.ready/);
-  assert.match(html, /await import\('\.\/src\/main\.js\?v=9892b0fb'\)/);
+  assert.match(html, /await import\('\.\/src\/main\.js\?v=59e6d339'\)/);
   assert.doesNotMatch(html, /startup-status|startup-error|NightHotelDiagnostics/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
   assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('<script type="module" data-entry='));
@@ -50,7 +50,7 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.doesNotMatch(main, /host\.use\((?:stairs|emotes)\(/, 'script版の既定プラグインを二重登録しない');
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(aiCompanion('));
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(portal('));
-  assert.ok(packageJson.devDependencies.metaroom.endsWith('#9892b0fbce536b8587921c4b97b6c90b5c92b8e5'));
+  assert.ok(packageJson.devDependencies.metaroom.endsWith('#59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588'));
   assert.match(main, /host\.use\(aiCompanion\(/);
   const surprise = await readFile(resolve(root, 'plugins/surprised/index.js'), 'utf8');
   assert.match(surprise, /export default function surprised/);
