@@ -49,7 +49,8 @@ export function createBody({ id, scene, camera, player, renderer, models, appear
       const next = safeGlideStep(position, fixed, dt, GLIDE, {
         boxes: steering.boxes(),
         bounds: steering.bounds,
-        radius: RADIUS
+        radius: RADIUS,
+        ignore: fixed.ignore ?? []
       });
       const moved = distance(position, next);
       position.x = next.x;
