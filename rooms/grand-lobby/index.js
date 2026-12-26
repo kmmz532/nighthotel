@@ -5,8 +5,10 @@ import { HOTEL_ENTRANCE } from './doorway.js';
 import { GRAND_LOBBY_LAYOUT as L } from './layout.js';
 import { DOOR_OPENING, wallSpans } from '../doorway.js';
 import { createHotelChandelier } from '../hotel-chandelier.js';
-import { LOBBY_FLOOR_Y, MEZZANINE, LANDING, STAIR, secondFloorColliders } from './second-floor.js';
-import { createStairs } from 'metaroom/plugins/stairs';
+import {
+  LOBBY_FLOOR_Y, MEZZANINE, LANDING, STAIR, SECOND_FLOOR_RAIL_PATHS, secondFloorColliders
+} from './second-floor.js';
+import { createRailing, createStairs } from 'metaroom/plugins/stairs';
 import { createEntrance } from '../which-shoji/entrance.js';
 
 function canvasTexture(paint, repeat = 1) {
@@ -502,14 +504,17 @@ export function createGrandLobby(roomGroup) {
       box(bx, FY - 0.31, cz, 0.14, 0.1, d, dark);
     }
   }
-  // メザニン南縁の手すり
-  box((MEZZANINE.minX + MEZZANINE.maxX) / 2, FY + 0.95, MEZZANINE.minZ,
-    MEZZANINE.maxX - MEZZANINE.minX, 0.06, 0.1, walnut);
-  box((MEZZANINE.minX + MEZZANINE.maxX) / 2, FY + 0.5, MEZZANINE.minZ,
-    MEZZANINE.maxX - MEZZANINE.minX, 0.03, 0.05, bronze);
-  for (let x = MEZZANINE.minX + 0.15; x < MEZZANINE.maxX; x += 0.42) {
-    rod(x, FY + 0.47, MEZZANINE.minZ, 0.016, 0.016, 0.94, bronze, 8);
-  }
+  // 2階の開いた縁すべての手すり。階段の勾配手すりと同じ経路ビルダー・同じ意匠
+  // （木の上桟＋真鍮の中桟・縦棒）で、踊り場東縁・北縁、メザニン東縁・南縁、
+  // 階段吹き抜け西縁を一続きに張る。踊り場からメザニンへ入る口だけ開ける。
+  // 縦棒は床縁の笠木（curb）に座る。
+  const secondFloorRail = createRailing(SECOND_FLOOR_RAIL_PATHS, {
+    materials: { railTop: walnut, rail: bronze },
+    idPrefix: 'grand-lobby-rail',
+    curb: true
+  });
+  group.add(secondFloorRail.group);
+  colliders.push(...secondFloorRail.colliders);
   // 2階のしつらえ: 本棚・読書テーブル・椅子・ラグ・ランプ
   box(-2.6, FY + 0.02, 3.2, 2.6, 0.02, 1.3, rug);
   colliders.push({ minX: -3.9, maxX: -1.7, minZ: 3.62, maxZ: 3.95, minY: FY, topY: FY + 1.9 });
