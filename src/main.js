@@ -53,7 +53,7 @@ const player = Metaroom.createPlayer(app, {
 });
 
 // createPlayer の戻り値 { avatar, view } を各カスタマイズプラグインへ渡す。
-// host.plugins.get('player-control') はプレイヤー本体ではない。
+// プラグイン登録情報ではなく、プレイヤー本体のAPIを渡す。
 // 標準アバターの初期衣装・着せ替えを有効にする。AI仲間も同じ外見プロバイダーを使う。
 host.use(avatarCustomize({ player, storageKey: 'nighthotel:avatar-custom' }));
 // ホテル内で使う表情・エモートと、そのカスタマイズ機能。
