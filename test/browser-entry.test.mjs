@@ -20,9 +20,9 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
 });
 
 test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Modulesを起動する', async () => {
-  assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'/);
+  assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=[a-f0-9]{40}'/);
   assert.match(html, /await navigator\.serviceWorker\.ready/);
-  assert.match(html, /await import\('\.\/src\/main\.js\?v=ccb32117'\)/);
+  assert.match(html, /await import\('\.\/src\/main\.js\?v=[a-f0-9]{40}'\)/);
   assert.doesNotMatch(html, /startup-status|startup-error|NightHotelDiagnostics/);
   assert.ok(html.indexOf('metaroom.min.js') < html.indexOf('metaroom-default-avatars.min.js'));
   assert.ok(html.indexOf('metaroom-default-avatars.min.js') < html.indexOf('<script type="module" data-entry='));
