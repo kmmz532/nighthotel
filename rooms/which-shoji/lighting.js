@@ -10,7 +10,8 @@ export function shojiLighting(run, room, reduced = false) {
   const last = encounter?.room;
   const threatened = encounter && room >= first && room <= last;
   const nearby = encounter && room >= first - 1 && room <= last + 1;
-  let scale = 1, ambient = room === 0 ? .32 : .22;
+  // Keep the horror cues intact, but make ordinary exploration readable.
+  let scale = 1.18, ambient = room === 0 ? .32 : .22;
   if (run?.isBlackout?.(room)) { scale = .08; ambient = .045; }
   else if (run?.isDimmed?.(room)) { scale = .28; ambient = .085; }
   if (nearby) {
