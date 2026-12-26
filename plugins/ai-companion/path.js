@@ -28,6 +28,28 @@ export function clearLine(from, to, boxes, radius) {
   return true;
 }
 
+// 決められた位置へ滑らかに移す場合も、壁・家具・部屋境界を越えない。
+// 衝突している場合は、線分上で進める最大位置までに制限する。
+export function safeGlideStep(from, to, dt, speed, { boxes = [], bounds, radius = START_CLEARANCE } = {}) {
+  const length = Math.hypot(to.x - from.x, to.z - from.z);
+  const travel = Math.min(length, Math.max(0, dt * speed));
+  if (travel <= 1e-8 || length <= 1e-8) return { x: from.x, z: from.z, blocked: false };
+  const dx = (to.x - from.x) / length;
+  const dz = (to.z - from.z) / length;
+  const pointAt = (fraction) => ({ x: from.x + dx * travel * fraction, z: from.z + dz * travel * fraction });
+  const valid = (point) => withinBoundsXZ(point, bounds) && clearLine(from, point, boxes, radius);
+  const full = pointAt(1);
+  if (valid(full)) return { ...full, blocked: false };
+  let low = 0, high = 1;
+  for (let i = 0; i < 14; i++) {
+    const middle = (low + high) / 2;
+    if (valid(pointAt(middle))) low = middle;
+    else high = middle;
+  }
+  const safe = pointAt(Math.max(0, low - 1e-4));
+  return { ...safe, blocked: true };
+}
+
 // 費用の小さい順に取り出すヒープ
 function createHeap() {
   const costs = [];
