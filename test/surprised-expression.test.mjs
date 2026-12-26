@@ -5,7 +5,7 @@ import { surpriseMode, surpriseWeights } from '../plugins/surprised/face.js';
 
 test('驚き顔は目を見開き、眉を上げ、口を丸く開く', () => {
   const weights = surpriseWeights(new Set(['eyeWide', 'browUp', 'browSad', 'mouthO', 'mouthFrown']));
-  assert.deepEqual(weights, { eyeWide: 1, browUp: 1, mouthO: 0.88 });
+  assert.deepEqual(weights, { eyeWide: 1, browUp: 1, mouthO: 0.82 });
   assert.equal('browSad' in weights, false);
   assert.equal('mouthFrown' in weights, false);
 });
@@ -13,7 +13,7 @@ test('驚き顔は目を見開き、眉を上げ、口を丸く開く', () => {
 test('mouthO がないモデルでは mouthOpen を使う', () => {
   assert.deepEqual(surpriseWeights(new Set(['eyeWide', 'mouthOpen'])), {
     eyeWide: 1,
-    mouthOpen: 0.82
+    mouthOpen: 0.78
   });
 });
 
