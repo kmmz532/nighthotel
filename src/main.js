@@ -42,7 +42,7 @@ const nightHotelAvatars = ['voxel', 'pixel'].map((id) =>
   globalThis.MetaroomDefaultAvatars.DEFAULT_AVATAR_MODELS.find((model) => model.id === id)
 ).filter(Boolean);
 
-Metaroom.createPlayer(app, {
+const player = Metaroom.createPlayer(app, {
   spawn: [0, 0, 2],
   touchControls: true,
   avatar: {
@@ -50,8 +50,9 @@ Metaroom.createPlayer(app, {
   }
 });
 
+// createPlayer の戻り値 { avatar, view } を各カスタマイズプラグインへ渡す。
+// host.plugins.get('player-control') はプレイヤー本体ではない。
 // 標準アバターの初期衣装・着せ替えを有効にする。AI仲間も同じ外見プロバイダーを使う。
-const player = host.plugins.get('player-control');
 host.use(avatarCustomize({ player, storageKey: 'nighthotel:avatar-custom' }));
 // ホテル内で使う表情・エモートと、そのカスタマイズ機能。
 host.use(emoteCustomize({ player }));
