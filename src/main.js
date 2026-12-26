@@ -4,7 +4,7 @@ import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
 import avatarCustomize, { lang as avatarCustomizeLang } from 'metaroom/plugins/avatar-customize/index.js';
 import emoteCustomize, { lang as emoteCustomizeLang } from 'metaroom/plugins/emote-customize';
 import expressionCustomize, { lang as expressionCustomizeLang } from 'metaroom/plugins/expression-customize';
-import surprised from '../plugins/surprised/index.js';
+import surprised, { lang as surprisedLang } from '../plugins/surprised/index.js';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
 import { HOTEL_ENTRANCE } from '../rooms/grand-lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
@@ -14,7 +14,7 @@ if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。
 
 const app = Metaroom.createMetaroom({
   title: 'Night Hotel',
-  lang: [hotelLang, aiCompanionLang, whichShojiLang, avatarCustomizeLang, emoteCustomizeLang, expressionCustomizeLang],
+  lang: [hotelLang, aiCompanionLang, whichShojiLang, avatarCustomizeLang, emoteCustomizeLang, expressionCustomizeLang, surprisedLang],
   background: 0x171b24,
   plugins: {
     options: {
