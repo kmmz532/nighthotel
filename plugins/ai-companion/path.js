@@ -30,7 +30,9 @@ export function clearLine(from, to, boxes, radius) {
 
 // 決められた位置へ滑らかに移す場合も、壁・家具・部屋境界を越えない。
 // 衝突している場合は、線分上で進める最大位置までに制限する。
-export function safeGlideStep(from, to, dt, speed, { boxes = [], bounds, radius = START_CLEARANCE } = {}) {
+export function safeGlideStep(from, to, dt, speed, { boxes = [], bounds, radius = START_CLEARANCE, ignore = [] } = {}) {
+  const ignored = new Set(ignore);
+  boxes = boxes.filter((box) => !ignored.has(box));
   const length = Math.hypot(to.x - from.x, to.z - from.z);
   const travel = Math.min(length, Math.max(0, dt * speed));
   if (travel <= 1e-8 || length <= 1e-8) return { x: from.x, z: from.z, blocked: false };
