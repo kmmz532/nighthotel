@@ -216,7 +216,8 @@ export function ambientAnchor(rooms,current,random=Math.random){
 }
 export function ambientLight(layout,tint){
  const base=({reception:7.5,ballroom:7.8,library:6.0,storage:5.9,bedroom:6.5,gallery:6.9,turn:6.6,maze:6.3,corridor:7.1,chase:6.8,finale:6.8})[layout]??6.8;
- return base*(1+(tint-1)*.025);
+ // Lift ordinary hotel-room lighting without changing the Grand Lobby, which has its own lighting.
+ return base*1.15*(1+(tint-1)*.025);
 }
 
 // Distinct readable warning patterns; reduced motion replaces modulation with a steady level.
