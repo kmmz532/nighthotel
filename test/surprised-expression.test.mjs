@@ -23,13 +23,15 @@ test('標準の驚き Expression を優先し、なければ利用可能な部�
   assert.equal(surpriseMode(new Set(['browSad', 'mouthFrown']), false), null);
 });
 
-test('驚きは標準・合成のどちらでも表情メニューに登録する', async () => {
+test('驚きは標準の表情一覧フックへ直接登録する', async () => {
   const plugin = await readFile(new URL('../plugins/surprised/index.js', import.meta.url), 'utf8');
-  assert.match(plugin, /context\.menu\.add\('expression'/);
-  assert.match(plugin, /context\.menu\.add\('expression', \(\) => mode\(\) \?/);
-  assert.match(plugin, /items\.filter\(\(item\) => item\.id !== 'surprised'\)/);
+  assert.match(plugin, /context\\.hooks\\.filter\\('player:expression-items'/);
+  assert.match(plugin, /id: 'surprised'/);
+  assert.match(plugin, /label: context\\.t\\('nighthotel\\.expression\\.surprised'\\)/);
+  assert.match(plugin, /run: toggle/);
+  assert.match(plugin, /hold: breath/);
+  assert.doesNotMatch(plugin, /context\\.menu\\.add\\('expression'/);
 });
-
 test('驚きの口は自然に動き、低モーションでは振幅を抑える', () => {
   const parts = new Set(['mouthO']);
   const still = surpriseWeights(parts, 0, false).mouthO;
