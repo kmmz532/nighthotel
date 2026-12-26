@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RECEPTION_BELL_URL } from './bell-sound.js';
 import { createGrandLobby } from '../../rooms/grand-lobby/index.js';
 import {
   GRAND_LOBBY_LAYOUT as L, isUnderGrandMezzanine, isWalkableSupport
@@ -7,15 +8,16 @@ import {
 export default function nightHotelLobby() {
   return {
     id: 'nighthotel-lobby',
-    requires: ['stairs'],
+    requires: ['stairs', 'audio'],
     setup(context) {
       const { scene } = context.render;
       const { player } = context;
+      const audio = context.plugin('audio');
       const roomGroup = new THREE.Group();
       roomGroup.name = 'night-hotel-lobby';
       scene.add(roomGroup);
 
-      const { colliders, seats, surfaceAt, bell, cameraCutaway } = createGrandLobby(roomGroup);
+      const { colliders, seats, surfaceAt, cameraCutaway } = createGrandLobby(roomGroup);
 
       context.register('room', 'room', {
         avatarCollision: 'soft',
@@ -53,7 +55,6 @@ export default function nightHotelLobby() {
         });
       }
 
-      let bellPulse = 0;
       context.register('interactable', 'grand-lobby-reception-bell', {
         action() {
           if (context.plugin('portal').room() !== 'room') return null;
@@ -69,25 +70,15 @@ export default function nightHotelLobby() {
               const current = player.group.position;
               if (context.plugin('portal').room() !== 'room' ||
                   Math.hypot(current.x - L.reception.bellX, current.z - L.reception.bellZ) > 1.3) return;
-              bellPulse = 0.42;
-              context.ui.showToast('チリン♪');
+              audio.playSfx(RECEPTION_BELL_URL, {
+                volume: 0.8,
+                at: { x: L.reception.bellX, y: 0.91, z: L.reception.bellZ },
+                shared: true
+              });
             }
           };
         }
       });
-
-      context.hooks.on('frame', (dt) => {
-        if (bellPulse <= 0) {
-          bell.rotation.z = 0;
-          return;
-        }
-        const elapsed = 0.42 - bellPulse;
-        bell.rotation.z = Math.sin(elapsed * 48) * 0.16 * Math.max(0, bellPulse / 0.42);
-        bellPulse = Math.max(0, bellPulse - dt);
-      });
-      context.hooks.filter('render:rate', (rate) =>
-        bellPulse > 0 ? Math.max(rate, 60) : rate
-      );
 
       context.hooks.filter('floor:surface', (surface, position) =>
         context.plugin('portal').room() === 'room'
