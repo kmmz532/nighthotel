@@ -2,6 +2,7 @@ import nightHotel, { lang as hotelLang } from '../plugins/night-hotel/index.js';
 import whichShoji, { lang as whichShojiLang } from '../plugins/which-shoji/index.js';
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
 import stairs from 'metaroom/plugins/stairs';
+import avatarCustomize, { lang as avatarCustomizeLang } from 'metaroom/plugins/avatar-customize/index.js';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
 import { HOTEL_ENTRANCE } from '../rooms/grand-lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
@@ -11,7 +12,7 @@ if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。
 
 const app = Metaroom.createMetaroom({
   title: 'Night Hotel',
-  lang: [hotelLang, aiCompanionLang, whichShojiLang],
+  lang: [hotelLang, aiCompanionLang, whichShojiLang, avatarCustomizeLang],
   background: 0x171b24,
   plugins: {
     options: {
@@ -48,6 +49,10 @@ Metaroom.createPlayer(app, {
     defaultModels: nightHotelAvatars
   }
 });
+
+// 標準アバターの初期衣装・着せ替えを有効にする。AI仲間も同じ外見プロバイダーを使う。
+const player = host.plugins.get('player-control');
+host.use(avatarCustomize({ player, storageKey: 'nighthotel:avatar-custom' }));
 
 // ロビーは context.player を使うため、プレイヤー生成後に登録する。
 host.use(nightHotelLobby());
