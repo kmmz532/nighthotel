@@ -21,6 +21,24 @@ export const EXPRESSION_PARTS = [
   ...['mouthSmile', 'mouthGrin', 'mouthFrown', 'mouthTriangle', 'cheekPuff'].map((id) => ({ id, vrm: id, group: 'mouth' }))
 ];
 
+// Keep this predicate in sync with @metaroom/avatar's preset morph patterns.
+// It is intentionally stateless: expression state remains owned by Metaroom's
+// script bundle through the bridge above.
+const EXPRESSION_MORPH_PATTERNS = [
+  /笑|にこ|ニコ|smile|joy|happy|fun|egao/i,
+  /怒|angry|ikari/i,
+  /悲|困|泣|sad|sorrow|cry|komari/i,
+  /口[開あ]|開口|mouth.?open|jaw.?open|viseme.?aa|(^|[_\\s.-])aa($|[_\\s.-])|^あ$/i,
+  /驚|びっくり|ビックリ|surprise|odoroki/i,
+  /ウィンク|ｳｨﾝｸ|wink/i,
+  /まばたき|瞬き|まぶた|瞼|目閉じ|閉じ目|blink|eyes?.*close|close.*eyes?/i,
+  /じと|ジト|jito|半目/i
+];
+
+export function isExpressionMorph(name) {
+  return EXPRESSION_MORPH_PATTERNS.some((pattern) => pattern.test(String(name ?? '')));
+}
+
 export const adjustableExpressions = expressions.adjustableExpressions;
 export const availableExpressions = expressions.availableExpressions;
 export const CUSTOM_EXPRESSION = expressions.CUSTOM_EXPRESSION;
