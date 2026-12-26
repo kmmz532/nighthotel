@@ -50,17 +50,46 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
   }),
   // 1階中央の滞留空間。中央絨毯（x=-1.225..1.225）の動線は塞がず、
   // その両脇、シャンデリア（原点）の左右に対のラウンジ席を置く。
-  // 各組は向かい合う肘掛け椅子2脚＋ローテーブル＋ラグ＋フロアランプ＋観葉植物。
+  // 中央に詰め込まないよう、椅子の間隔を広げ、行灯は空きスペースへ移し、
+  // 盆栽だけ外側北隅に残す（絨毯側は空けて抜けを作る）。
   lounge: Object.freeze({
     groups: Object.freeze([-2.55, 2.55]),
     // 受付席の接近点（z=-1.3）と重ならないよう中心を少し北へ寄せる。
     centerZ: 0.35,
-    rugWidth: 1.9, rugDepth: 3.1,
-    chairZ: 1.0, chairWidth: 0.78, chairDepth: 0.82, seatY: 0.48,
+    rugWidth: 1.9, rugDepth: 3.3,
+    chairZ: 1.12, chairWidth: 0.78, chairDepth: 0.82, seatY: 0.48,
     tableWidth: 0.95, tableDepth: 0.6, tableTopY: 0.46,
-    // ランプは外側（壁側）、観葉植物は内側（絨毯側）に置く。符号は組ごとに反転する。
-    lampOffsetX: 0.72, lampZ: 1.67,
-    plantOffsetX: 0.72, plantZ: -0.97
+    bonsaiOffsetX: 0.72, bonsaiZ: 1.95
+  }),
+  // 空きスペースへの分散配置。中央に集まっていた要素を移し、空いていた
+  // メザニン下の北帯・入口まわり・階段脇・2階の隙間に用途を与える。
+  spread: Object.freeze({
+    // メザニン下の北帯（z=2.4..6）は家具が何もなかった。西寄りに
+    // グランドピアノ、東寄りに書き物机を置き、北壁の窓と燭台を活かす。
+    piano: Object.freeze({ x: -2.1, z: 4.5, width: 1.5, depth: 1.7, benchZ: 3.28 }),
+    writingDesk: Object.freeze({ x: 2.35, z: 5.5, width: 1.3, depth: 0.55, chairZ: 4.82 }),
+    // 中央から移した行灯フロアランプ。書き物机の脇とベンチ北端（西壁際）。
+    lamps: Object.freeze([
+      Object.freeze({ x: 3.35, z: 5.45 }),
+      Object.freeze({ x: -5.45, z: 2.75 })
+    ]),
+    // 前に作った植木（放射状の葉の観葉植物）も捨てずに空きへ分散する。
+    // 南西隅、入口の西脇、メザニン下の東端。盆栽（和）と植木（洋）で
+    // 緑の種類が分かれるのは和洋折衷として自然。
+    ueki: Object.freeze([
+      Object.freeze({ x: -5.35, z: -5.35 }),
+      Object.freeze({ x: 1.5, z: -5.45 }),
+      Object.freeze({ x: 3.3, z: 3.05 })
+    ]),
+    // 入口まわり: 東壁際に荷物カート、入口の東脇に傘立て。
+    luggageCart: Object.freeze({ x: 5.3, z: -4.75, width: 0.62, depth: 1.05 }),
+    umbrellaStand: Object.freeze({ x: 4.15, z: -5.55 }),
+    // 階段脇の東側通路（x=4.73..6）の東壁際に酒棚。
+    wineShelf: Object.freeze({ x: 5.72, z: 0.35, width: 0.45, depth: 1.6, height: 1.6 }),
+    // 2階の隙間: 本棚と展示台の間の北壁際に植木、手すり寄りの
+    // 中央東に地球儀。
+    upperUeki: Object.freeze({ x: -2.3, z: 5.5 }),
+    globe: Object.freeze({ x: 1.75, z: 3.15 })
   }),
   // 壁面のホテルの手がかり。鍵掛けは受付（x=-2.2）の背後の南壁、
   // 時計と案内板は東壁、追加の絵画は南壁東側と東壁南側に掛ける。
@@ -79,9 +108,10 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
     nageshiY: 3.05,
     // ラウンジ席の外側を仕切る木格子スクリーン。絨毯の動線と座席の
     // 接近点（x=±2.55）にはかからず、両端は回り込める。
+    // 中央の圧迫感を減らすため短く低くした（長さ 2.5→1.7、高さ 2.1→1.8）。
     screens: Object.freeze([
-      Object.freeze({ x: -3.62, z: 0.35, length: 2.5, height: 2.1 }),
-      Object.freeze({ x: 3.62, z: 0.35, length: 2.5, height: 2.1 })
+      Object.freeze({ x: -3.62, z: 0.35, length: 1.7, height: 1.8 }),
+      Object.freeze({ x: 3.62, z: 0.35, length: 1.7, height: 1.8 })
     ])
   }),
   // 接近方向は席ごとに宣言する。受付席は北側、読書席は南側の通路から入る
@@ -95,10 +125,13 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
     // 東端の席は西（部屋側）を向き、正面から接近する。
     { x: 3.08, wz: 4.92, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: -Math.PI / 2, approachYaw: -Math.PI / 2 },
     // ラウンジ席4脚。向かい合って正面から接近し、接近点はテーブルに届かない。
-    { x: -2.55, wz: 1.35, seatY: 0.48, faceYaw: Math.PI },
-    { x: -2.55, wz: -0.65, seatY: 0.48, faceYaw: 0 },
-    { x: 2.55, wz: 1.35, seatY: 0.48, faceYaw: Math.PI },
-    { x: 2.55, wz: -0.65, seatY: 0.48, faceYaw: 0 }
+    { x: -2.55, wz: 1.47, seatY: 0.48, faceYaw: Math.PI },
+    { x: -2.55, wz: -0.77, seatY: 0.48, faceYaw: 0 },
+    { x: 2.55, wz: 1.47, seatY: 0.48, faceYaw: Math.PI },
+    { x: 2.55, wz: -0.77, seatY: 0.48, faceYaw: 0 },
+    // メザニン下のピアノ椅子（北を向き、南から接近）と書き物机の椅子。
+    { x: -2.1, wz: 3.28, seatY: 0.48, faceYaw: 0, approachYaw: Math.PI },
+    { x: 2.35, wz: 4.82, seatY: 0.48, faceYaw: 0, approachYaw: Math.PI }
   ].map((seat) => Object.freeze(seat))),
   upperFloors: Object.freeze([
     rect('mezzanine', MEZZANINE.minX, MEZZANINE.maxX, MEZZANINE.minZ, MEZZANINE.maxZ),

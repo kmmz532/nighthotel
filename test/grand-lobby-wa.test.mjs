@@ -24,8 +24,7 @@ function groundColliders() {
       rect(gx, L.lounge.centerZ, L.lounge.tableWidth, L.lounge.tableDepth),
       rect(gx, L.lounge.centerZ + L.lounge.chairZ, L.lounge.chairWidth, L.lounge.chairDepth),
       rect(gx, L.lounge.centerZ - L.lounge.chairZ, L.lounge.chairWidth, L.lounge.chairDepth),
-      rect(gx + sign * L.lounge.lampOffsetX, L.lounge.lampZ, 0.32, 0.32),
-      rect(gx - sign * L.lounge.plantOffsetX, L.lounge.plantZ, 0.56, 0.48)
+      rect(gx + sign * L.lounge.bonsaiOffsetX, L.lounge.bonsaiZ, 0.56, 0.48)
     );
   }
   for (const screen of L.wa.screens) {
@@ -41,7 +40,7 @@ test('lattice screens flank the lounge without blocking routes or seat approache
     assert.ok(Math.abs(screen.x) - 0.045 > 1.225, 'screen clears the carpet axis');
     assert.ok(Math.abs(screen.x) + 0.045 < STAIR.centerX - STAIR.width / 2, 'screen clears the stair lane');
     // ラウンジ席の接近点（正面 0.42 m）が格子の中に入らない。
-    for (const seat of L.seats.slice(6)) {
+    for (const seat of L.seats.slice(6, 10)) {
       const yaw = seat.approachYaw ?? seat.faceYaw;
       const ax = seat.x + Math.sin(yaw) * 0.42;
       const az = seat.wz + Math.cos(yaw) * 0.42;
@@ -86,7 +85,7 @@ test('lattice screens flank the lounge without blocking routes or seat approache
   // 格子の外側（壁側）へも両端から回り込める。
   assert.ok(reachable(entrance, [-4.4, -0.7]), 'around the west screen to the bench table side');
   assert.ok(reachable(entrance, [4.4, -4.2]), 'around the east screen toward the stair');
-  for (const seat of L.seats.slice(6)) {
+  for (const seat of L.seats.slice(6, 10)) {
     const yaw = seat.approachYaw ?? seat.faceYaw;
     const front = [seat.x + Math.sin(yaw) * 0.42, seat.wz + Math.cos(yaw) * 0.42];
     const near = [[0.75, 0], [-0.75, 0]]

@@ -25,8 +25,7 @@ function groundColliders() {
       rect(gx, L.lounge.centerZ, L.lounge.tableWidth, L.lounge.tableDepth),
       rect(gx, L.lounge.centerZ + L.lounge.chairZ, L.lounge.chairWidth, L.lounge.chairDepth),
       rect(gx, L.lounge.centerZ - L.lounge.chairZ, L.lounge.chairWidth, L.lounge.chairDepth),
-      rect(gx + sign * L.lounge.lampOffsetX, L.lounge.lampZ, 0.32, 0.32),
-      rect(gx - sign * L.lounge.plantOffsetX, L.lounge.plantZ, 0.52, 0.52)
+      rect(gx + sign * L.lounge.bonsaiOffsetX, L.lounge.bonsaiZ, 0.56, 0.48)
     );
   }
   return rects;
@@ -48,7 +47,7 @@ test('lounge islands flank the carpet without blocking its axis', () => {
       `collider ${JSON.stringify(r)} must not block the carpet axis`);
   }
   // ラウンジ席は向かい合い、座面高さはクッション天端（0.41+0.07）と一致する。
-  const loungeSeats = L.seats.slice(6);
+  const loungeSeats = L.seats.slice(6, 10);
   assert.equal(loungeSeats.length, 4);
   for (const seat of loungeSeats) assert.equal(seat.seatY, L.lounge.seatY);
   assert.equal(L.lounge.seatY, 0.41 + 0.07);
@@ -93,7 +92,7 @@ test('ground routes stay walkable around the lounge islands', () => {
   assert.ok(reachable([0, 2], entrance), 'spawn to entrance');
   // ラウンジ席の接近点のすぐそばまで歩いて行ける（接近点自体は椅子に
   // 密着するので、半径ぶん膨らませた格子では到達判定を近傍で見る）。
-  for (const seat of L.seats.slice(6)) {
+  for (const seat of L.seats.slice(6, 10)) {
     const yaw = seat.approachYaw ?? seat.faceYaw;
     const front = [seat.x + Math.sin(yaw) * 0.42, seat.wz + Math.cos(yaw) * 0.42];
     const near = [[0.75, 0], [-0.75, 0]]
