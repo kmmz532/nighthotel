@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as coreExpressionState from '@metaroom/avatar/avatar-expression-state.js';
 
 const createSharedApi = () => ({
   adjustableExpressions() { return ['eyeWide', 'browUp', 'mouthTriangle']; },
@@ -49,4 +50,31 @@ test('表情APIブリッジはNight Hotelの全プラグイン向け公開名を
     if (previous === undefined) delete globalThis.Metaroom;
     else globalThis.Metaroom = previous;
   }
+});
+
+test('Metaroom Coreが必要とする表情APIは元のAvatarパッケージから完全に取得できる', () => {
+  const requiredFunctions = [
+    'adjustableExpressions',
+    'availableExpressions',
+    'collectExpressions',
+    'collectMorphTargets',
+    'getAutoBlinkEnabled',
+    'getActiveExpression',
+    'getCustomExpression',
+    'getFaceTrackingState',
+    'getLocalExpressionBindings',
+    'getLocalExpressionInput',
+    'isExpressionMorph',
+    'limitExpressionWeights',
+    'setAutoBlinkEnabled',
+    'setCustomExpression',
+    'setExpression',
+    'setFaceTrackingWeights',
+    'toggleAutoBlink'
+  ];
+  for (const name of requiredFunctions) {
+    assert.equal(typeof coreExpressionState[name], 'function', name + ' が元のAvatarモジュールからexportされる');
+  }
+  assert.ok(Array.isArray(coreExpressionState.EXPRESSION_PARTS));
+  assert.equal(coreExpressionState.CUSTOM_EXPRESSION, 'custom');
 });
