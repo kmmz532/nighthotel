@@ -39,3 +39,23 @@ test('驚きの口は自然に動き、低モーションでは振幅を抑え�
   assert.ok(reduced > still);
   assert.ok(reduced < breathing);
 });
+
+test('標準のpixel・voxelが持つmouthTriangleを驚きの口に使う', () => {
+  const parts = new Set(['eyeWide', 'browUp', 'mouthTriangle', 'mouthFrown']);
+  assert.deepEqual(surpriseWeights(parts), {
+    eyeWide: 1,
+    browUp: 1,
+    mouthTriangle: 0.82
+  });
+  assert.equal(surpriseMode(parts, false), 'custom');
+});
+
+test('mouthTriangle も低モーション設定で穏やかに呼吸する', () => {
+  const parts = new Set(['mouthTriangle']);
+  const still = surpriseWeights(parts, 0, false).mouthTriangle;
+  const normal = surpriseWeights(parts, 0.35, false).mouthTriangle;
+  const reduced = surpriseWeights(parts, 0.35, true).mouthTriangle;
+  assert.ok(normal > still);
+  assert.ok(reduced > still);
+  assert.ok(reduced < normal);
+});
