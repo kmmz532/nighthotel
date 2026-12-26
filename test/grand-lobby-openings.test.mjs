@@ -6,7 +6,7 @@ import {
   ENTRANCE_BEAM_BOTTOM_Y, ENTRANCE_HEIGHT, ENTRANCE_LEAF_CENTER_Y,
   ENTRANCE_LEAF_HEIGHT, ENTRANCE_LEAF_WIDTH, ENTRANCE_OPENING_X,
   ENTRANCE_POST_OUTER_X, ENTRANCE_THRESHOLD_BOTTOM_Y, ENTRANCE_WIDTH
-} from '../src/rooms/which-shoji/entrance.js';
+} from '../extrapack/src/rooms/which-shoji/entrance.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const near = (actual, expected, label) =>

@@ -4,9 +4,6 @@
   "private": true,
   "type": "module",
   "description": "Metaroom 上で動く Night Hotel と Which Shoji",
-  "exports": {
-    "./*": "./src/*"
-  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",

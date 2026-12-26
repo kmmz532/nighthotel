@@ -12,10 +12,10 @@
 | --- | --- |
 | `index.html` | `metaroom.min.js` と `dist/nighthotel.js` を `<script>` で読み込む |
 | `src/main.js` | 入口。部屋とプラグインを組み立てる |
-| `src/rooms/` | 部屋の形状と配置（`grand-lobby`、`night-hotel`、`which-shoji`、共通の `shared`） |
-| `src/plugins/` | ゲームの規則、画面、音、AIの仲間 |
+| `src/rooms/grand-lobby/`、`src/plugins/nighthotel-lobby/` | ロビーの形状と仕掛け |
+| `extrapack/` | ホテル、旅館、AIの仲間、驚きの表情（サブモジュール） |
 | `src/error-log.js` | 起動の失敗を画面に表示する。ほかのスクリプトより先に読み込む |
-| `dist/` | `src/` をまとめた配信ファイル。`npm run build` が作成する |
+| `dist/` | `src/` と `extrapack/` をまとめた配信ファイル。`npm run build` が作成する |
 | `docs/issues.md` | 確認済みの課題 |
 
 - `three` と `metaroom/…` は `dist/` に取り込まず、`metaroom.min.js` が持つ実体（`Metaroom.modules`）を参照する。
@@ -45,9 +45,9 @@ npm run verify   # index.html を直接開き、すべての場所の起動をCh
 
 公開前のMetaroomは、`npm run verify -- --metaroom=../metaroom/dist-bundle` で確認できる。
 
-## Metaroomのsampleとの関係
+## Extrapack
 
-`src/` のホテル、旅館、AIの仲間、驚きの表情は、Metaroomのsampleからも `nighthotel/…` として読み込まれる。変更はこのリポジトリで行う。入口の位置など、ワールドごとに異なる値は引数で渡す。sampleへ反映するには、push後にMetaroomの `package.json` の `nighthotel` を新しいコミットに変更し、`npm install` を実行する。
+ホテル、旅館、AIの仲間、驚きの表情は、公式のPluginGroupである [Metaroom Extrapack](https://github.com/kmmz532/metaroom-extrapack) に含まれ、Gitのサブモジュール `extrapack/` として読み込む。取得には `git clone --recurse-submodules`、取得済みの場合は `git submodule update --init` を使用する。変更は `extrapack/` 内でコミットしてpushした後、このリポジトリで `npm run build` を実行し、`extrapack` の参照先と `dist/` をコミットする。
 
 ## 公開
 

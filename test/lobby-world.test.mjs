@@ -1,17 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GRAND_LOBBY_LAYOUT as L, isUnderGrandMezzanine } from '../src/rooms/grand-lobby/layout.js';
-import { HOTEL_ENTRANCE } from '../src/rooms/grand-lobby/doorway.js';
+import { HOTEL_ENTRANCE, SHOJI_ENTRANCE } from '../src/rooms/grand-lobby/doorway.js';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
 test('Night Hotel keeps the 12 m lobby footprint and registers its own room interactions', async () => {
-  const [main, plugin, lobby, shoji] = await Promise.all([
+  const [main, plugin, lobby] = await Promise.all([
     read('../src/main.js'),
     read('../src/plugins/nighthotel-lobby/index.js'),
-    read('../src/rooms/grand-lobby/index.js'),
-    read('../src/plugins/which-shoji/index.js')
+    read('../src/rooms/grand-lobby/index.js')
   ]);
   assert.deepEqual([L.minX, L.maxX, L.minZ, L.maxZ, L.ceiling], [-6, 6, -6, 6, 5.6]);
   assert.deepEqual(HOTEL_ENTRANCE, { x: 2.9, z: -5.99 });
@@ -31,7 +30,7 @@ test('Night Hotel keeps the 12 m lobby footprint and registers its own room inte
   assert.match(lobby, /mergeStaticMeshes\(\[group\], cameraCutawayRefs\)/);
   assert.match(lobby, /createEntrance\(group/);
   assert.match(lobby, /which-shoji-lobby-entrance/);
-  assert.match(shoji, /const LOBBY_DOOR = \{ x: -5\.985, z: -2\.4 \}/);
+  assert.deepEqual(SHOJI_ENTRANCE.door, { x: -5.985, z: -2.4 });
   assert.match(plugin, /context\.register\('seat'/);
   assert.match(plugin, /context\.register\('interactable', 'grand-lobby-reception-bell'/);
 });

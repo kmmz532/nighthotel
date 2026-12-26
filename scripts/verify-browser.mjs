@@ -40,6 +40,7 @@ try {
 
   const calls = new Map();
   const errors = [];
+  const urls = new Map();
   let requests = 0;
   let id = 0;
   const send = (method, params = {}) => new Promise((done, fail) => {
@@ -63,6 +64,8 @@ try {
     if (method === 'Fetch.requestPaused') void respond(params);
     if (method === 'Network.requestWillBeSent' && !/^(data|blob):/.test(params.request.url)) requests++;
     if (method === 'Network.responseReceived' && params.response.status >= 400) errors.push(`${params.response.status} ${params.response.url}`);
+    if (method === 'Network.requestWillBeSent') urls.set(params.requestId, params.request.url);
+    if (method === 'Network.loadingFailed' && !params.canceled) errors.push(`${params.errorText} ${urls.get(params.requestId)}`);
     if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
     if (method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(params.type))
       errors.push(params.args.map((arg) => arg.description ?? arg.value).join(' '));

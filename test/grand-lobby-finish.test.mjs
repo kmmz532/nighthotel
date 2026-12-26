@@ -34,7 +34,7 @@ test('grand lobby textures use the shared real-scale surfaces and a wood floor',
     read('../src/rooms/grand-lobby/index.js'),
     read('../src/rooms/grand-lobby/README.md')
   ]);
-  assert.match(lobby, /import \{ surface, surfaceUV \} from '\.\.\/shared\/surfaces\.js';/);
+  assert.match(lobby, /import \{ surface, surfaceUV \} from '\.\.\/\.\.\/\.\.\/extrapack\/src\/rooms\/shared\/surfaces\.js';/);
   assert.match(lobby, /if \(mat\.userData\?\.surface\) surfaceUV\(geometry, mat\);/);
   // 階段・手すりのメートルUVにはタイル寸法の逆数を repeat に入れる。
   assert.match(lobby, /clone\.repeat\.set\(1 \/ tile\[0\], 1 \/ tile\[1\]\);/);

@@ -6,9 +6,9 @@
 
 | 課題 | 影響 | 対応案 |
 | --- | --- | --- |
-| `src/plugins/night-hotel/index.js` など、1ファイルに多くの処理が集中している | 変更の影響範囲を把握しにくい | 進行・画面・部屋の生成ごとに分割する |
+| `extrapack/src/plugins/night-hotel/index.js` など、1ファイルに多くの処理が集中している | 変更の影響範囲を把握しにくい | 進行・画面・部屋の生成ごとに分割する |
 | ソースの文字列を正規表現で検査するテストが多い | 挙動が正しくても失敗し、挙動が誤っていても成功する | 分割に合わせて、挙動を確認するテストに置き換える |
-| Which Shojiが、Night Hotelの `api/` とCSSに依存している | Night Hotelの変更がWhich Shojiに影響する | 共通のゲーム部品を `src/plugins/` 内の独立した場所へ移す |
+| Which Shojiが、Night Hotelの `api/` とCSSに依存している | Night Hotelの変更がWhich Shojiに影響する | 共通のゲーム部品を `extrapack/src/plugins/` 内の独立した場所へ移す |
 | ロビーの部屋IDが `room` である | 名称から場所を判断できない | 保存データと入口の参照を確認して変更する |
 | 追加した素材は、公開するまで `index.html` を直接開いた画面に表示されない | 公開前の確認に `npm run verify` またはHTTPサーバーが必要になる | 仕様として維持する（`file://` では画像と音声の読み取りが制限されるため） |
 

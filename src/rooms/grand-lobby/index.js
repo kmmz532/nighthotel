@@ -3,14 +3,14 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { freezeStatic, mergeStaticMeshes } from 'metaroom/static-batch.js';
 import { HOTEL_ENTRANCE } from './doorway.js';
 import { GRAND_LOBBY_LAYOUT as L, grandLobbySurfaceAt } from './layout.js';
-import { surface, surfaceUV } from '../shared/surfaces.js';
-import { DOOR_OPENING, wallSpans } from '../shared/doorway.js';
-import { createHotelChandelier } from '../shared/chandelier.js';
+import { surface, surfaceUV } from '../../../extrapack/src/rooms/shared/surfaces.js';
+import { DOOR_OPENING, wallSpans } from '../../../extrapack/src/rooms/shared/doorway.js';
+import { createHotelChandelier } from '../../../extrapack/src/rooms/shared/chandelier.js';
 import {
   LOBBY_FLOOR_Y, MEZZANINE, LANDING, STAIR, SECOND_FLOOR_RAIL_PATHS, secondFloorColliders
 } from './second-floor.js';
 import { createRailing, createStairs } from 'metaroom/plugins/stairs';
-import { createEntrance } from '../which-shoji/entrance.js';
+import { createEntrance } from '../../../extrapack/src/rooms/which-shoji/entrance.js';
 import {
   clockAngles, createGlobeSpin, createLivePianoKeys, hasBlackKeyAfter,
   pianoBlackKeyDips, pianoKeyDips, pianoWhiteKeyX,

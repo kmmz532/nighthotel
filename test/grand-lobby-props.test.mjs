@@ -10,8 +10,8 @@ import {
   createReceptionBellUrl
 } from '../src/plugins/nighthotel-lobby/bell-sound.js';
 import { createPianoUrl, midiToHz, PIANO_DURATION_SECONDS } from '../src/plugins/nighthotel-lobby/piano-sound.js';
-import { createEntrance } from '../src/rooms/which-shoji/entrance.js';
-import { createPassage } from '../src/plugins/which-shoji/passage.js';
+import { createEntrance } from '../extrapack/src/rooms/which-shoji/entrance.js';
+import { createPassage } from '../extrapack/src/plugins/which-shoji/passage.js';
 
 const decodeWav = (url) => {
   const bytes = Buffer.from(url.split(',')[1], 'base64');

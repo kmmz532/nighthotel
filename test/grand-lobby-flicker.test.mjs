@@ -63,8 +63,8 @@ test('piano can be played while seated on the bench', async () => {
 // 宿帳端末: 部屋の灯りが面とほぼ平行で当たらず真っ暗だったので発光させる。
 test('ledger terminal sign is emissive enough to read', async () => {
   const [materials, room] = await Promise.all([
-    read('../src/rooms/which-shoji/materials.js'),
-    read('../src/rooms/which-shoji/index.js')
+    read('../extrapack/src/rooms/which-shoji/materials.js'),
+    read('../extrapack/src/rooms/which-shoji/index.js')
   ]);
   assert.match(materials, /emissiveMap: map, emissiveIntensity: emissive/);
   assert.match(room, /makeSign\('宿帳', \{ emissive: \.55 \}\)/);
