@@ -19,12 +19,17 @@ export default function surprised({ player }) {
     setup(context) {
       let previous = null;
       let current = {};
+      let time = 0;
       const parts = () => new Set(adjustableExpressions().map(({ id }) => id));
       const native = () => availableExpressions().some(({ id }) => id === 'surprised');
       const mode = () => surpriseMode(parts(), native());
       const ownsCustom = () => previous !== null &&
-        Object.entries(current).length > 0 &&
+        Object.keys(current).length > 0 &&
         Object.entries(current).every(([id, weight]) => getCustomExpression()[id] === weight);
+      const apply = () => {
+        current = surpriseWeights(parts(), time, reducedMotion.matches);
+        setCustomExpression(current);
+      };
       const isActive = () =>
         getActiveExpression() === 'surprised' ||
         (getActiveExpression() === CUSTOM_EXPRESSION && ownsCustom());
@@ -44,18 +49,23 @@ export default function surprised({ player }) {
         }
         if (mode() !== 'custom') return;
         previous = getCustomExpression();
-        current = surpriseWeights(parts());
-        setCustomExpression(current);
+        time = 0;
+        apply();
         if (getActiveExpression() !== CUSTOM_EXPRESSION) setExpression(CUSTOM_EXPRESSION);
       }
 
       const breath = () => context.input.controls.run('surpriseBreath');
       const gaze = () => isActive() ? 0.8 : 0;
-      context.hooks.on('player:update', () => {
+      context.hooks.on('player:update', (dt) => {
         if (previous !== null && !isActive()) {
           if (ownsCustom()) setCustomExpression(previous);
           previous = null;
           current = {};
+          return;
+        }
+        if (previous !== null && getActiveExpression() === CUSTOM_EXPRESSION && ownsCustom()) {
+          time += Math.max(0, Number.isFinite(dt) ? dt : 0);
+          apply();
         }
       }, { active: () => previous !== null });
       context.hooks.filter('render:rate', (rate) => isActive() ? Math.max(rate, 30) : rate);
