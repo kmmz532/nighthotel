@@ -47,11 +47,35 @@ test('grand lobby furnishings sit against the 12 m walls and every seat approach
     { minX: L.bench.tableX - 0.34, maxX: L.bench.tableX + 0.34, minZ: L.bench.tableZ - 0.34, maxZ: L.bench.tableZ + 0.34 }
   ];
   const upperFurniture = [
-    // 読書テーブルと本棚
-    { minX: -3.05, maxX: -2.15, minZ: 2.75, maxZ: 3.45 },
-    { minX: -3.9, maxX: -1.7, minZ: 3.62, maxZ: 3.95 }
+    // 読書テーブル・本棚・ランプ・展示台・東端サイドテーブル
+    {
+      minX: L.upper.reading.tableX - 0.45, maxX: L.upper.reading.tableX + 0.45,
+      minZ: L.upper.reading.tableZ - 0.35, maxZ: L.upper.reading.tableZ + 0.35
+    },
+    {
+      minX: L.upper.bookshelf.x - L.upper.bookshelf.width / 2,
+      maxX: L.upper.bookshelf.x + L.upper.bookshelf.width / 2,
+      minZ: L.upper.bookshelf.z - L.upper.bookshelf.depth / 2 - 0.03,
+      maxZ: L.upper.bookshelf.z + L.upper.bookshelf.depth / 2 + 0.03
+    },
+    {
+      minX: L.upper.reading.lampX - 0.15, maxX: L.upper.reading.lampX + 0.15,
+      minZ: L.upper.reading.lampZ - 0.15, maxZ: L.upper.reading.lampZ + 0.15
+    },
+    {
+      minX: L.upper.console.x - L.upper.console.width / 2,
+      maxX: L.upper.console.x + L.upper.console.width / 2,
+      minZ: L.upper.console.z - L.upper.console.depth / 2,
+      maxZ: L.upper.console.z + L.upper.console.depth / 2
+    },
+    {
+      minX: L.upper.eastNook.tableX - L.upper.eastNook.tableWidth / 2,
+      maxX: L.upper.eastNook.tableX + L.upper.eastNook.tableWidth / 2,
+      minZ: L.upper.eastNook.tableZ - L.upper.eastNook.tableDepth / 2,
+      maxZ: L.upper.eastNook.tableZ + L.upper.eastNook.tableDepth / 2
+    }
   ];
-  assert.equal(L.seats.length, 5);
+  assert.equal(L.seats.length, 6);
   for (const seat of L.seats) {
     const yaw = seat.approachYaw ?? seat.faceYaw;
     const distance = seat.approachDistance ?? 0.42;
@@ -78,7 +102,11 @@ test('grand lobby furnishings sit against the 12 m walls and every seat approach
     for (const windowX of [-2.2, 2.2]) {
       assert.ok(span[1] < windowX - 0.73 || span[0] > windowX + 0.73, `column ${x} must clear the window`);
     }
-    assert.ok(L.columns.z - L.columns.depth / 2 > 3.95, 'column must clear the bookshelf');
+    // 本棚は北壁際へ移ったので、柱とは x 方向で重ならないこと。
+    assert.ok(
+      span[1] < L.upper.bookshelf.x - L.upper.bookshelf.width / 2 ||
+      span[0] > L.upper.bookshelf.x + L.upper.bookshelf.width / 2,
+      `column ${x} must clear the bookshelf`);
   }
 
   // ベンチは西壁際、テーブルは2席の中央。
@@ -102,4 +130,68 @@ test('the relocated north mezzanine and stair supports fit inside the 12 m lobby
   assert.equal(isUnderGrandMezzanine({ x: 0, z: 3 }), true);
   assert.equal(isUnderGrandMezzanine({ x: 0, z: 0 }), false);
   assert.equal(isUnderGrandMezzanine({ x: 3.5, z: 3.5 }), true);
+});
+
+test('mezzanine furnishings use both ends and the chandelier fits the 12 m room', () => {
+  const { bookshelf, reading, console: display, eastNook } = L.upper;
+  const overlaps = (a, b) =>
+    a.minX < b.maxX && a.maxX > b.minX && a.minZ < b.maxZ && a.maxZ > b.minZ;
+  const rect = (x, z, w, d) => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+
+  // 本棚は北壁際で、背後の隙間は通れない幅しかない。西壁にも寄っている。
+  assert.ok(bookshelf.z + bookshelf.depth / 2 >= L.maxZ - 0.1);
+  assert.ok(L.maxZ - (bookshelf.z + bookshelf.depth / 2 + 0.03) < 0.1, 'no passage behind the bookshelf');
+  assert.ok(bookshelf.x - bookshelf.width / 2 <= L.minX + 0.1, 'bookshelf fills the west end');
+
+  // 読書コーナーは本棚の前（南）にまとまり、南側通路（手すり z=2.4）を塞がない。
+  assert.equal(reading.tableX, bookshelf.x);
+  assert.ok(reading.rugZ - reading.rugDepth / 2 > 3.4, 'south walkway stays open');
+  for (const seat of L.seats.slice(3, 5)) {
+    assert.ok(Math.abs(seat.wz - reading.tableZ) < 0.01);
+    assert.ok(seat.wz - seat.approachDistance > 3.4, 'reading approach stays in the walkway');
+  }
+
+  // 家具は柱・窓・手すり縁と重ならない。
+  const furniture = [
+    rect(bookshelf.x, bookshelf.z, bookshelf.width, bookshelf.depth),
+    rect(reading.tableX, reading.tableZ, 0.9, 0.7),
+    rect(reading.lampX, reading.lampZ, 0.3, 0.3),
+    rect(display.x, display.z, display.width, display.depth),
+    rect(eastNook.tableX, eastNook.tableZ, eastNook.tableWidth, eastNook.tableDepth),
+    rect(L.seats[5].x, L.seats[5].wz, 0.46, 0.46)
+  ];
+  for (const x of L.columns.xs) {
+    const column = rect(x, L.columns.z, L.columns.width, L.columns.depth);
+    for (const item of furniture)
+      assert.ok(!overlaps(item, column), `furniture must clear column ${x}`);
+  }
+  for (const windowX of [-2.2, 2.2]) {
+    const windowRect = rect(windowX, 5.95, 1.46, 0.1);
+    // 展示台と東端テーブルは窓の下（天板が窓下端より低い）にあるものだけ許す。
+    for (const item of [furniture[0], furniture[2]])
+      assert.ok(!overlaps(item, windowRect), 'tall furniture must clear the windows');
+  }
+  for (const item of furniture) {
+    assert.ok(item.minX >= L.minX && item.maxX <= 3.77, 'furniture stays west of the east rail');
+    assert.ok(item.minZ >= 2.4 && item.maxZ <= L.maxZ, 'furniture stays on the mezzanine');
+  }
+
+  // 東端の席は踊り場入口の動線（z=3.36..4.0、x=3.77 から西へ）より北にある。
+  assert.ok(L.seats[5].wz - 0.23 > 4.0, 'east seat clears the landing entry route');
+  assert.ok(eastNook.rugZ - eastNook.rugDepth / 2 > 4.0, 'east rug clears the entry route');
+
+  // シャンデリアは絨毯中心の軸上で、1階の頭上とメザニン南縁を避ける。
+  const chandelier = L.chandelier;
+  assert.deepEqual([chandelier.x, chandelier.z], [0, 0]);
+  assert.ok(chandelier.scale >= 1.6 && chandelier.scale <= 2);
+  assert.ok(Math.abs(chandelier.ringDiameter - 1.04 * chandelier.scale) < 1e-9);
+  assert.ok(chandelier.y >= 3.0 && chandelier.y <= 3.4);
+  assert.ok(chandelier.lowestY > 2.6, 'clear of heads and camera on the ground floor');
+  assert.ok(chandelier.z + chandelier.ringDiameter / 2 < 2.4,
+    'ring stays south of the mezzanine edge');
+  assert.ok(chandelier.lightY > chandelier.lowestY - 0.4 && chandelier.lightY < chandelier.y);
+  // 明るさは旧配置（強さ13・高さ2.18）と大きく変わらない。
+  const before = 13 / 2.18 ** 2;
+  const after = chandelier.lightIntensity / chandelier.lightY ** 2;
+  assert.ok(Math.abs(after / before - 1) < 0.15, 'light level stays close to before');
 });

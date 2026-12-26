@@ -368,8 +368,11 @@ export function createGrandLobby(roomGroup) {
   }) });
   box(0, 0.012, 0, 2.45, 0.018, 6.8, rug);
   // Shared fixture used by both the hotel lobby and Golden Hall.
-  createHotelChandelier(group, { x: 0, y: 2.42, z: 0, ceiling, scale: 1,
-    metalMaterial: bronze, shadeMaterial: lamp });
+  createHotelChandelier(group, {
+    x: L.chandelier.x, y: L.chandelier.y, z: L.chandelier.z, ceiling,
+    scale: L.chandelier.scale, lightIntensity: L.chandelier.lightIntensity,
+    metalMaterial: bronze, shadeMaterial: lamp
+  });
   // Reception is offset from the central carpet, leaving a clear arrival axis from the entrance.
   const reception = L.reception;
   box(reception.x, 0.40, reception.z, 1.65, 0.80, 0.78, walnut, true, false);
@@ -515,39 +518,96 @@ export function createGrandLobby(roomGroup) {
   });
   group.add(secondFloorRail.group);
   colliders.push(...secondFloorRail.colliders);
-  // 2階のしつらえ: 本棚・読書テーブル・椅子・ラグ・ランプ
-  box(-2.6, FY + 0.02, 3.2, 2.6, 0.02, 1.3, rug);
-  colliders.push({ minX: -3.9, maxX: -1.7, minZ: 3.62, maxZ: 3.95, minY: FY, topY: FY + 1.9 });
-  box(-2.8, FY + 0.95, 3.8, 2.2, 1.9, 0.3, walnut);
+  // 2階のしつらえ: 西端は北壁際の本棚を背にした読書コーナー、中央北壁は
+  // 低い展示台、東端は踊り場入口の動線より北に席とサイドテーブルを置く。
+  // 家具はすべて北壁側に寄せ、南側（手すり沿い）の通路を空ける。
+  const upper = L.upper;
   const bookColors = [0x6d2c32, 0x2f4a5a, 0x8a6a3c, 0x344c46, 0x73503b, 0x4a3a5a];
-  for (let shelf = 0; shelf < 4; shelf++) {
-    const y = FY + 0.28 + shelf * 0.44;
-    box(-2.8, y - 0.14, 3.63, 2.05, 0.035, 0.24, dark);
-    for (let i = 0; i < 16; i++) {
-      if ((i * 7 + shelf * 3) % 11 === 5) continue;
-      box(-3.75 + i * 0.125, y, 3.66, 0.085, 0.26 + ((i + shelf) % 3) * 0.03, 0.17,
-        spineMaterial(bookColors[(i + shelf * 2) % bookColors.length]));
-    }
-  }
-  colliders.push({ minX: -3.05, maxX: -2.15, minZ: 2.75, maxZ: 3.45, minY: FY, topY: FY + 0.46 });
-  soft(-2.6, FY + 0.44, 3.1, 0.9, 0.05, 0.7, dark, 0.02);
-  for (const dx of [-0.38, 0.38]) for (const dz of [-0.28, 0.28]) {
-    box(-2.6 + dx, FY + 0.21, 3.1 - dz, 0.05, 0.42, 0.05, dark);
-  }
-  book(-2.65, FY + 0.47, 3.1, 0.27, 0.2, material(0x6d2c32));
-  for (const side of [-1, 1]) {
-    const cx = -2.6 + side * 0.78;
-    seats.push(L.seats[side < 0 ? 3 : 4]);
-    box(cx, FY + 0.4, 3.1, 0.44, 0.05, 0.44, walnut);
-    soft(cx, FY + 0.45, 3.1, 0.45, 0.07, 0.43, fabric, 0.03);
+  // 東西を向く椅子。side は背もたれのある側（-1 西、+1 東）。
+  const upperChair = (cx, cz, side) => {
+    box(cx, FY + 0.4, cz, 0.44, 0.05, 0.44, walnut);
+    soft(cx, FY + 0.45, cz, 0.45, 0.07, 0.43, fabric, 0.03);
     for (const dx of [-0.18, 0.18]) for (const dz of [-0.18, 0.18]) {
-      box(cx + dx, FY + 0.19, 3.1 - dz, 0.04, 0.38, 0.04, dark);
+      box(cx + dx, FY + 0.19, cz - dz, 0.04, 0.38, 0.04, dark);
     }
-    box(cx + side * 0.21, FY + 0.72, 3.1, 0.04, 0.6, 0.44, walnut);
+    box(cx + side * 0.21, FY + 0.72, cz, 0.04, 0.6, 0.44, walnut);
+  };
+  // 西端の読書コーナー: 本棚は北壁際で背後に通れない。
+  const shelf = upper.bookshelf;
+  box(upper.reading.rugX, FY + 0.02, upper.reading.rugZ,
+    upper.reading.rugWidth, 0.02, upper.reading.rugDepth, rug);
+  colliders.push({
+    minX: shelf.x - shelf.width / 2, maxX: shelf.x + shelf.width / 2,
+    minZ: shelf.z - shelf.depth / 2 - 0.03, maxZ: shelf.z + shelf.depth / 2 + 0.03,
+    minY: FY, topY: FY + shelf.height
+  });
+  box(shelf.x, FY + shelf.height / 2, shelf.z, shelf.width, shelf.height, shelf.depth, walnut);
+  for (let row = 0; row < 4; row++) {
+    const y = FY + 0.28 + row * 0.44;
+    box(shelf.x, y - 0.14, shelf.z - 0.17, 2.05, 0.035, 0.24, dark);
+    for (let i = 0; i < 16; i++) {
+      if ((i * 7 + row * 3) % 11 === 5) continue;
+      box(shelf.x - 0.95 + i * 0.125, y, shelf.z - 0.14, 0.085,
+        0.26 + ((i + row) % 3) * 0.03, 0.17,
+        spineMaterial(bookColors[(i + row * 2) % bookColors.length]));
+    }
   }
-  rod(0.6, FY + 0.75, 3.7, 0.03, 0.05, 1.5, bronze, 10);
-  rod(0.6, FY + 1.58, 3.7, 0.13, 0.2, 0.24, lamp, 20);
-  colliders.push({ minX: 0.45, maxX: 0.75, minZ: 3.55, maxZ: 3.85, minY: FY, topY: FY + 1.7 });
+  colliders.push({
+    minX: upper.reading.tableX - 0.45, maxX: upper.reading.tableX + 0.45,
+    minZ: upper.reading.tableZ - 0.35, maxZ: upper.reading.tableZ + 0.35,
+    minY: FY, topY: FY + 0.46
+  });
+  soft(upper.reading.tableX, FY + 0.44, upper.reading.tableZ, 0.9, 0.05, 0.7, dark, 0.02);
+  for (const dx of [-0.38, 0.38]) for (const dz of [-0.28, 0.28]) {
+    box(upper.reading.tableX + dx, FY + 0.21, upper.reading.tableZ - dz, 0.05, 0.42, 0.05, dark);
+  }
+  book(upper.reading.tableX - 0.05, FY + 0.47, upper.reading.tableZ, 0.27, 0.2, material(0x6d2c32));
+  for (const side of [-1, 1]) {
+    const seat = L.seats[side < 0 ? 3 : 4];
+    seats.push(seat);
+    upperChair(seat.x, seat.wz, side);
+  }
+  rod(upper.reading.lampX, FY + 0.75, upper.reading.lampZ, 0.03, 0.05, 1.5, bronze, 10);
+  rod(upper.reading.lampX, FY + 1.58, upper.reading.lampZ, 0.13, 0.2, 0.24, lamp, 20);
+  colliders.push({
+    minX: upper.reading.lampX - 0.15, maxX: upper.reading.lampX + 0.15,
+    minZ: upper.reading.lampZ - 0.15, maxZ: upper.reading.lampZ + 0.15,
+    minY: FY, topY: FY + 1.7
+  });
+  // 中央北壁の展示台: 柱と柱の間に収め、天板に本を置く。
+  const display = upper.console;
+  colliders.push({
+    minX: display.x - display.width / 2, maxX: display.x + display.width / 2,
+    minZ: display.z - display.depth / 2, maxZ: display.z + display.depth / 2,
+    minY: FY, topY: FY + display.height
+  });
+  box(display.x, FY + display.height / 2, display.z,
+    display.width, display.height, display.depth, walnut);
+  soft(display.x, FY + display.height + 0.025, display.z,
+    display.width + 0.08, 0.05, display.depth + 0.08, dark, 0.02);
+  box(display.x, FY + 0.05, display.z, display.width + 0.04, 0.1, display.depth + 0.04, dark);
+  for (const x of [display.x - 0.45, display.x + 0.45]) {
+    box(x, FY + 0.47, display.z - display.depth / 2 - 0.01, 0.66, 0.58, 0.02, walnut);
+    frame(x, FY + 0.47, display.z - display.depth / 2 - 0.01, 0.66, 0.58, 0.015, 0.03, bronze);
+  }
+  book(display.x - 0.45, FY + display.height + 0.05, display.z, 0.34, 0.24, material(0x2f4a5a));
+  book(display.x - 0.43, FY + display.height + 0.09, display.z - 0.01, 0.27, 0.19, material(0x8a6a3c));
+  book(display.x + 0.42, FY + display.height + 0.05, display.z, 0.3, 0.22, material(0x6d2c32));
+  // 東端の席: 入口の動線（z=3.36..4.0）より北で、部屋側（西）を向く。
+  const nook = upper.eastNook;
+  box(nook.rugX, FY + 0.02, nook.rugZ, nook.rugWidth, 0.02, nook.rugDepth, rug);
+  colliders.push({
+    minX: nook.tableX - nook.tableWidth / 2, maxX: nook.tableX + nook.tableWidth / 2,
+    minZ: nook.tableZ - nook.tableDepth / 2, maxZ: nook.tableZ + nook.tableDepth / 2,
+    minY: FY, topY: FY + 0.46
+  });
+  soft(nook.tableX, FY + 0.44, nook.tableZ, nook.tableWidth, 0.05, nook.tableDepth, dark, 0.02);
+  for (const dx of [-0.24, 0.24]) for (const dz of [-0.18, 0.18]) {
+    box(nook.tableX + dx, FY + 0.21, nook.tableZ - dz, 0.05, 0.42, 0.05, dark);
+  }
+  book(nook.tableX - 0.04, FY + 0.47, nook.tableZ, 0.27, 0.2, material(0x344c46));
+  seats.push(L.seats[5]);
+  upperChair(L.seats[5].x, L.seats[5].wz, 1);
   // 上階の窓（南壁）
   for (const x of [-2.2, 2.2]) {
     const glass = material(0x1e3945, { emissive: 0x315568, emissiveIntensity: 0.38, roughness: 0.2 });

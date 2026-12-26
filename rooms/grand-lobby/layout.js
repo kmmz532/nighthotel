@@ -25,14 +25,36 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
     seatZs: Object.freeze([0.18, 1.36]),
     tableX: -4.35, tableZ: 0.77
   }),
+  // 2階は西端の読書コーナー、中央北壁の展示台、東端の席で両端まで使う。
+  // 本棚は北壁際（背後に通れない）、東端の席は踊り場入口の動線より北に置く。
+  upper: Object.freeze({
+    bookshelf: Object.freeze({ x: -4.82, z: 5.78, width: 2.2, depth: 0.3, height: 1.9 }),
+    reading: Object.freeze({
+      rugX: -4.82, rugZ: 4.62, rugWidth: 2.3, rugDepth: 1.55,
+      tableX: -4.82, tableZ: 4.62, lampX: -3.38, lampZ: 5.52
+    }),
+    console: Object.freeze({ x: 0, z: 5.68, width: 1.8, depth: 0.5, height: 0.9 }),
+    eastNook: Object.freeze({
+      rugX: 3.0, rugZ: 4.95, rugWidth: 1.5, rugDepth: 1.5,
+      tableX: 3.08, tableZ: 5.58, tableWidth: 0.62, tableDepth: 0.5
+    })
+  }),
+  // 12 m 空間に合わせた大きさと高さ。リング径 1.87 m、最下部 y=3.07 m で
+  // 1階の頭上にもメザニン南縁（z=2.4）にもかからない。光源は床から 2.77 m。
+  chandelier: Object.freeze({
+    x: 0, y: 3.2, z: 0, scale: 1.8,
+    ringDiameter: 1.872, lowestY: 3.065, lightY: 2.768, lightIntensity: 20
+  }),
   // 接近方向は席ごとに宣言する。受付席は北側、読書席は南側の通路から入る
   // （向きのまま接近するとカウンター／読書テーブルの中に入ってしまう）。
   seats: Object.freeze([
     { x: -2.2, wz: -1.72, seatY: 0.45, faceYaw: Math.PI, approachYaw: 0 },
     { x: -5.39, wz: 0.18, seatY: 0.625, faceYaw: Math.PI / 2, frontEdgeDistance: 0.41 },
     { x: -5.39, wz: 1.36, seatY: 0.625, faceYaw: Math.PI / 2, frontEdgeDistance: 0.41 },
-    { x: -3.38, wz: 3.1, seatY: LOBBY_FLOOR_Y + 0.45, faceYaw: Math.PI / 2, approachYaw: Math.PI },
-    { x: -1.82, wz: 3.1, seatY: LOBBY_FLOOR_Y + 0.45, faceYaw: -Math.PI / 2, approachYaw: Math.PI }
+    { x: -5.6, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.45, faceYaw: Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
+    { x: -4.04, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.45, faceYaw: -Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
+    // 東端の席は西（部屋側）を向き、正面から接近する。
+    { x: 3.08, wz: 4.92, seatY: LOBBY_FLOOR_Y + 0.45, faceYaw: -Math.PI / 2, approachYaw: -Math.PI / 2 }
   ].map((seat) => Object.freeze(seat))),
   upperFloors: Object.freeze([
     rect('mezzanine', MEZZANINE.minX, MEZZANINE.maxX, MEZZANINE.minZ, MEZZANINE.maxZ),

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 // Shared hotel-lobby chandelier: brass radial arms, warm glass shades and a point light.
 export function createHotelChandelier(parent, {
   x = 0, y = 2.42, z = 0, ceiling = 2.8, scale = 1,
-  metalMaterial = null, shadeMaterial = null
+  metalMaterial = null, shadeMaterial = null, lightIntensity = null
 } = {}) {
   const metal = metalMaterial ?? new THREE.MeshStandardMaterial({ color: 0xc6a36a, metalness: 0.72, roughness: 0.34 });
   const shade = shadeMaterial ?? new THREE.MeshStandardMaterial({
@@ -52,7 +52,8 @@ export function createHotelChandelier(parent, {
     add(new THREE.CylinderGeometry(0.05 * scale, 0.085 * scale, 0.14 * scale, 20), fixtureShade,
       dx * 0.52 * scale, 0.13 * scale, dz * 0.52 * scale);
   }
-  const centreLight = new THREE.PointLight(0xffddaf, 13 * scale, 12 * scale, 2);
+  const centreLight = new THREE.PointLight(
+    0xffddaf, lightIntensity ?? 13 * scale, 12 * scale, 2);
   centreLight.position.set(0, -0.24 * scale, 0);
   root.add(centreLight);
   return { group: root, light: centreLight };
