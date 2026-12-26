@@ -15,7 +15,7 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
   for (const name of [
     'three', 'three/addons/', 'metaroom', 'metaroom/', '@metaroom/avatar/',
     'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm', 'metaroom/ui/side-dialog.js',
-    'metaroom/plugins/player-control', 'metaroom/plugins/stairs', 'metaroom/static-batch.js'
+    'metaroom/plugins/player-control', 'metaroom/plugins/stairs', 'metaroom/plugins/avatar-customize/', 'metaroom/static-batch.js'
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
 });
 
@@ -32,6 +32,10 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.match(main, /avatars: globalThis\.MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS/);
   assert.match(main, /defaultModels: nightHotelAvatars/);
   assert.match(main, /import stairs from 'metaroom\/plugins\/stairs'/);
+  assert.match(main, /import avatarCustomize, \{ lang as avatarCustomizeLang \} from 'metaroom\/plugins\/avatar-customize\/index\.js'/);
+  assert.match(main, /avatarCustomizeLang/);
+  assert.match(main, /host\.use\(avatarCustomize\(\{ player, storageKey: 'nighthotel:avatar-custom' \}\)\)/);
+  assert.ok(main.indexOf('host.use(avatarCustomize(') < main.indexOf('host.use(aiCompanion('), 'AI仲間のモデル生成より前に外見プロバイダーを登録する');
   assert.ok(main.indexOf('host.use(stairs())') < main.indexOf('host.use(nightHotelLobby())'));
   assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(nightHotelLobby())'), 'context.player を使うロビーは createPlayer の後に登録する');
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(aiCompanion('));
