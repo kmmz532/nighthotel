@@ -34,7 +34,8 @@ export function createEntrance(parent, { box, mesh, wood, paper, pale, cloth, be
   root.name = 'ryokan-entrance';
   parent.add(root);
   // What shows through the open door.
-  box(root, beyond, 0, 1.28, .004, 2.9, 2.2, .008);
+  // Extend the backing all the way to the floor: the shorter panel left a visible strip beneath the closed doors.
+  box(root, beyond, 0, 1.28, .004, 2.9, 2.56, .008);
   box(root, wood, 0, .20, ENTRANCE_THRESHOLD_DEPTH / 2, 2.84, .06, ENTRANCE_THRESHOLD_DEPTH);
   for (const side of [-1, 1]) box(root, wood, side * 1.5, 1.4, .15, .17, 2.5, .30);
   box(root, wood, 0, 2.44, .17, 3.2, .16, .34);
