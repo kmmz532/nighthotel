@@ -11,14 +11,21 @@ const packageJson = JSON.parse(await readFile(resolve(root, 'package.json'), 'ut
 test('ブラウザー用 Import Map が必要な依存関係を解決する', () => {
   const match = html.match(/<script type="importmap">\s*([\s\S]*?)\s*<\/script>/);
   assert.ok(match, 'Import Map が必要');
-  const imports = JSON.parse(match[1]).imports;
+  const importMap = JSON.parse(match[1]);
+  const imports = importMap.imports;
   for (const name of [
     'three', 'three/addons/', 'metaroom', 'metaroom/', '@metaroom/avatar/',
     'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm', 'metaroom/ui/side-dialog.js',
     'metaroom/plugins/player-control', 'metaroom/plugins/stairs', 'metaroom/plugins/avatar-customize/', 'metaroom/static-batch.js'
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
-  assert.equal(imports['@metaroom/avatar/avatar-expression-state.js'], undefined, 'Metaroom Coreの内部表情モジュールを簡易ブリッジで上書きしない');
-  assert.equal(imports['@metaroom/avatar/'], 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom-avatar@ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0/src/', 'Metaroom Coreは完全なAvatarパッケージを読む');
+  const expressionState = '@metaroom/avatar/avatar-expression-state.js';
+  const bridge = './vendor/metaroom/avatar-expression-api.js?v=2a0652bc7440f8a6e01ac505c6e556ff957a90af';
+  const avatarSource = 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom-avatar@ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0/src/avatar-expression-state.js';
+  assert.equal(imports[expressionState], bridge, '外部プラグインはScript版Coreの共有表情APIを使う');
+  assert.equal(importMap.scopes['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/'][expressionState], avatarSource,
+    'Metaroom Core内部は完全なAvatarパッケージの表情実装を使う');
+  assert.equal(importMap.scopes['https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/plugins/expression-customize/'][expressionState], bridge,
+    '標準の表情カスタマイズも共有表情APIを使う');
 });
 
 test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Modulesを起動する', async () => {
