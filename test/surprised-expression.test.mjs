@@ -29,3 +29,13 @@ test('驚きは標準・合成のどちらでも表情メニューに登録す�
   assert.match(plugin, /context\.menu\.add\('expression', \(\) => mode\(\) \?/);
   assert.match(plugin, /items\.filter\(\(item\) => item\.id !== 'surprised'\)/);
 });
+
+test('驚きの口は自然に動き、低モーションでは振幅を抑える', () => {
+  const parts = new Set(['mouthO']);
+  const still = surpriseWeights(parts, 0, false).mouthO;
+  const breathing = surpriseWeights(parts, 0.35, false).mouthO;
+  const reduced = surpriseWeights(parts, 0.35, true).mouthO;
+  assert.ok(breathing > still);
+  assert.ok(reduced > still);
+  assert.ok(reduced < breathing);
+});
