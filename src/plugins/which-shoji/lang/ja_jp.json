@@ -1,6 +1,7 @@
 {
+  "shoji.lobby": "ホテルロビー",
   "shoji.enter": "旅館に入る",
-  "shoji.leave": "ロビーに戻る",
+  "shoji.leave": "旅館を出る",
   "shoji.open": "障子を開ける",
   "shoji.wrong": "何かがいる。別の障子を探そう。",
   "shoji.clear": "旅館から脱出した。間違えた障子：{mistakes}回",

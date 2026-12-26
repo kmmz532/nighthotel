@@ -2,9 +2,12 @@
 import { DEFAULT_MODEL, MODEL_PROFILES } from './model.js';
 const STALLED_MS = 90000;
 const GPU_ERROR = /device.{0,12}lost|gpu.{0,24}(?:lost|crash|error|memory)|GPUDevice|GPUBuffer|GPUQueue|out of memory|DXGI_ERROR/i;
-// index.html を直接開いた場合は別の配信元のWorkerになるため、読み込むだけの小さなWorkerを間に置く
 const createWorker = () => {
-  const script = `import ${JSON.stringify(new URL('./brain-worker.js', import.meta.url).href)};`;
+  const source = import.meta.url;
+  // 同じ配信元のWorkerは直接起動する（この書き方を、Viteなどのビルドツールが認識する）
+  if (new URL(source).origin === location.origin) return new Worker(new URL('./brain-worker.js', import.meta.url), { type: 'module' });
+  // index.html を直接開いた場合は別の配信元のWorkerになるため、読み込むだけの小さなWorkerを間に置く
+  const script = `import ${JSON.stringify(new URL('./brain-worker.js', source).href)};`;
   const url = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }));
   const worker = new Worker(url, { type: 'module' });
   worker.addEventListener('message', () => URL.revokeObjectURL(url), { once: true });

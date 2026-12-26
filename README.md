@@ -35,6 +35,20 @@ npm run verify   # index.html を直接開き、すべての場所の起動をCh
 
 `src/` を変更したときは、`npm run build` の結果（`dist/` と `index.html`）も同じコミットに含める。CIが一致を検査する。
 
+## Metaroomの版
+
+`index.html` は、[GitHub Release](https://github.com/kmmz532/metaroom/releases)で公開された版を、番号を指定して読み込む（`https://kmmz.jp/metaroom/0.0.1/…`）。Metaroomが更新されても、番号を変更するまで動作は変わらない。更新する手順は次のとおりである。
+
+1. `index.html` の版番号（3か所）を変更する。
+2. `package.json` の `metaroom` を、その版のコミットに変更し、`npm install` を実行する。
+3. `npm test` と `npm run verify` で確認する。
+
+公開前のMetaroomは、`npm run verify -- --metaroom=../metaroom/dist-bundle` で確認できる。
+
+## Metaroomのsampleとの関係
+
+`src/` のホテル、旅館、AIの仲間、驚きの表情は、Metaroomのsampleからも `nighthotel/…` として読み込まれる。変更はこのリポジトリで行う。入口の位置など、ワールドごとに異なる値は引数で渡す。sampleへ反映するには、push後にMetaroomの `package.json` の `nighthotel` を新しいコミットに変更し、`npm install` を実行する。
+
 ## 公開
 
 GitHub Pagesが `main` のルートを公開する。`main` へのpushがそのまま公開内容になるため、push前に `npm run verify` を実行する。

@@ -1,5 +1,6 @@
 // 会話モデルの行動ツール選択を、cases.json の問題で採点する。
 // node src/plugins/ai-companion/eval/run.mjs [--cache DIR] [--threads N]
+// 事前に npm install --no-save @huggingface/transformers を実行する
 // 本番と同じ指示文の組み立て（tool-specs.js）と読み取り（agent-tools.js）を使う
 import { readFileSync } from 'node:fs';
 import { env, pipeline } from '@huggingface/transformers';

@@ -1,6 +1,7 @@
 {
+  "shoji.lobby": "Hotel lobby",
   "shoji.enter": "Enter the inn",
-  "shoji.leave": "Return to lobby",
+  "shoji.leave": "Leave the inn",
   "shoji.open": "Slide shoji open",
   "shoji.wrong": "Something is there. Choose another shoji.",
   "shoji.clear": "You escaped the inn. Wrong shoji: {mistakes}.",

@@ -48,7 +48,8 @@ try {
   });
   async function respond({ requestId, request }) {
     const [base, folder] = served.find(([url]) => request.url.startsWith(url));
-    const path = decodeURIComponent(new URL(request.url).pathname).slice(new URL(base).pathname.length);
+    // 版番号のフォルダーは、手元のビルドにはない
+    const path = decodeURIComponent(new URL(request.url).pathname).slice(new URL(base).pathname.length).replace(/^\d+\.\d+\.\d+\//, '');
     const body = await readFile(join(folder, path)).catch(() => null);
     // 手元のビルドにないアバターは、公開先から取得する
     if (!body && base.endsWith('/metaroom/')) return send('Fetch.continueRequest', { requestId });

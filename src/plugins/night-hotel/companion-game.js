@@ -337,7 +337,7 @@ export function createCompanionGame({ room, session, paused, join, leave, act, m
     }
     if (closet) {
       if (shuttersOpening()) return finish({ fixed: { ...closet.position, yaw: closet.yaw, ignore: [closet.collider] } });
-      if (distance(at, closet.target) > 0.06) return finish({ fixed: { ...closet.target, yaw: closet.yaw } });
+      if (distance(at, closet.target) > 0.06) return finish({ fixed: { ...closet.target, yaw: closet.yaw, ignore: [closet.collider] } });
       closet = null;
       if (order === 'hide' && !danger) nextOrder = 'follow';
     }

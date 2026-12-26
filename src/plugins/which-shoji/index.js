@@ -39,21 +39,29 @@ import { chapterAt, CREST_LABELS, kanjiNumber, daijiNumber, ENTRY, ROOM_COUNT, R
 const INTRO_ROOMS = 3;
 // On either side of the entrance: where the visitor takes hold of the door, and where the walk through it ends.
 const WALL = SHOJI_ORIGIN.z + ROOM_DEPTH / 2 - .11;
-// The shared lobby is the only exterior destination; no garden room or Sample coordinates are used.
+// Where the inn is entered from. A world with another entrance passes its own:
+//   room: the room the façade stands in / name: what that room is called (the hotel lobby when omitted)
+//   object: name of the object whose userData.entrance is the façade's createEntrance()
+//   door: the façade itself / outside, outsideDoor: where the visitor takes hold of the door and where the walk through it ends
+//   gate: anchor of the prompt / returnPosition: where a visitor who leaves the inn is put
 const LOBBY_DOOR = { x: -5.985, z: -2.4 };
-const OUTSIDE = { x: -5.15, z: LOBBY_DOOR.z }, OUTSIDE_DOOR = { x: -5.52, z: LOBBY_DOOR.z };
+export const LOBBY_ENTRANCE = {
+  room: 'room', object: 'which-shoji-lobby-entrance', door: LOBBY_DOOR,
+  outside: { x: -5.15, z: LOBBY_DOOR.z }, outsideDoor: { x: -5.52, z: LOBBY_DOOR.z },
+  gate: { x: -5.45, z: LOBBY_DOOR.z }, returnPosition: { x: -4.45, z: LOBBY_DOOR.z }
+};
 const INSIDE = { x: SHOJI_ORIGIN.x - ENTRANCE_OPENING_X, z: WALL - 1 }, INSIDE_DOOR = { x: INSIDE.x, z: WALL - .42 };
-const GATE = { x: -5.45, z: LOBBY_DOOR.z };
-const RETURN = { x: -4.45, z: LOBBY_DOOR.z };
 const checkpointsFor = difficulty => createCheckpointStore('metaroom.which-shoji.checkpoints.v1' + (difficulty === 'hard' ? '.hard' : ''), shojiCheckpoints(difficulty));
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
-export default function whichShoji() {
+export default function whichShoji({ entrance = LOBBY_ENTRANCE } = {}) {
+  const { room: OUTER_ROOM, door: DOOR, outside: OUTSIDE, outsideDoor: OUTSIDE_DOOR, gate: GATE, returnPosition: RETURN } = entrance;
   return {
     id: SHOJI_ROOM, requires: ['portal', 'audio', 'multiplayer'], optional: ['ai-companion'],
     setup(context) {
       const { render: { scene, camera }, player, hooks, t, ui: { showToast } } = context;
       const portal = context.plugin('portal');
+      const outerName = () => entrance.name ?? t('shoji.lobby');
       const mp = context.plugin('multiplayer');
       const authority = () => !disconnectedGuest && (!mp.selfId() || mp.isHost());
       const inventoryId = () => authority() ? 'local' : mp.selfId() ?? lastGuestId;
@@ -151,7 +159,7 @@ export default function whichShoji() {
         remoteMotion.clear(); lastUnease = -1; rattleClock = shakeClock = 0;
         world.reset(run.plan, start);
       }
-      // Both the lobby doorway and location-menu travel initialise the same reception.
+      // Both the doorway and location-menu travel initialise the same reception.
       function enterReception() {
         disconnectedGuest = false;
         if (authority()) startRun(seed());
@@ -180,7 +188,7 @@ export default function whichShoji() {
         ledger.close({ instant: true }); run = null; curtain.hidden = true;
         coveredShelter = hiding = pending = null;
         sound.stop(); atmosphere.leave();
-        portal.setRoom('room'); stage.place(RETURN, 0);
+        portal.setRoom(OUTER_ROOM); stage.place(RETURN, 0);
       }
       function openResult() {
         if (!run || (!localFailure() && !run.complete)) return false;
@@ -235,9 +243,9 @@ export default function whichShoji() {
         group, build: world.build, bounds: world.bounds,
         colliders: () => world.colliders(!player.movement.jump.active && (player.movement.state.deepCrouchBlend > .75 || player.movement.state.proneBlend > .90)), supports: world.supports
       });
-      // The lobby façade and the back of the reception share the same sliding-door controller.
+      // The façade and the back of the reception share the same sliding-door controller.
       let facade = null;
-      const outer = () => (facade ??= scene.getObjectByName('which-shoji-lobby-entrance')?.userData.entrance ?? null);
+      const outer = () => (facade ??= (context.registry('room').get(OUTER_ROOM)?.group ?? scene).getObjectByName(entrance.object)?.userData.entrance ?? null);
       const passage = createPassage({ walkTo: stage.walkTo, reach: handle => playReach(player, handle),
         face: stage.face,
         sound: at => sound.play('shoji-slide', .6, undefined, at) });
@@ -379,14 +387,14 @@ export default function whichShoji() {
       hooks.guard('action:find', () => !doorApproach.active() && (!active() || !pending && !hiding));
       hooks.filter('render:rate', rate => outer()?.moving() || passage.walking() || doorApproach.active() || active() && (pending || hiding || world.entrance()?.moving() || world.doorsMoving()) ? Math.max(rate, 60) : rate);
       const inward = portal.add({
-        id: 'which-shoji-entrance', rooms: ['room', SHOJI_ROOM], anchor: GATE,
+        id: 'which-shoji-entrance', rooms: [OUTER_ROOM, SHOJI_ROOM], anchor: GATE,
         reach: 1.3, teleport: true, name: 'Which Shoji', verb: () => t('shoji.enter'),
-        canUse: () => portal.room() === 'room', destination: () => INSIDE_DOOR, facing: () => Math.PI,
+        canUse: () => portal.room() === OUTER_ROOM, destination: () => INSIDE_DOOR, facing: () => Math.PI,
         prepare: passage.leave(outer, OUTSIDE, OUTSIDE_DOOR), finish: passage.arrive(world.entrance, SPAWN)
       });
       const leave = (id, anchor, canUse = () => true, way = {}) => portal.add({
-        id, rooms: [SHOJI_ROOM, 'room'], anchor, reach: 1.3, teleport: true,
-        name: 'ホテルロビー', verb: () => t('shoji.leave'),
+        id, rooms: [SHOJI_ROOM, OUTER_ROOM], anchor, reach: 1.3, teleport: true,
+        name: outerName, verb: () => t('shoji.leave'),
         canUse: () => active() && canUse(), destination: () => RETURN, facing: () => 0, ...way
       });
       const back = leave('which-shoji-back', ENTRY, undefined, { destination: () => OUTSIDE_DOOR,
@@ -399,16 +407,16 @@ export default function whichShoji() {
       context.register('interactable', 'which-shoji-door-approach', {
         action() {
           if (doorApproach.active() || portal.isUsing()) return null;
-          if (portal.room() === 'room') return {
+          if (portal.room() === OUTER_ROOM) return {
             target: GATE, reach: 9, approach: false,
             verb: t('shoji.enter'), name: 'Which Shoji',
             available: () => portal.canApproach('which-shoji-entrance'),
             run: () => startDoorApproach('which-shoji-entrance', OUTSIDE,
-              Math.atan2(LOBBY_DOOR.x - OUTSIDE.x, LOBBY_DOOR.z - OUTSIDE.z))
+              Math.atan2(DOOR.x - OUTSIDE.x, DOOR.z - OUTSIDE.z))
           };
           if (active() && currentRoom() === 0) return {
             target: ENTRY, reach: 9, approach: false,
-            verb: t('shoji.leave'), name: 'ホテルロビー',
+            verb: t('shoji.leave'), name: outerName(),
             available: () => portal.canApproach('which-shoji-back'),
             run: () => startDoorApproach('which-shoji-back', INSIDE,
               Math.atan2(INSIDE_DOOR.x - INSIDE.x, INSIDE_DOOR.z - INSIDE.z))

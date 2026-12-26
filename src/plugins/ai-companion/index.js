@@ -53,7 +53,7 @@ const moodOfReply = (text) =>
 const BOX = 'legacy';
 const CUSTOM = 'custom';
 
-export default function aiCompanion({ avatars = [], seats=()=>[], balls=()=>[], prefPrefix = 'sample:ai-companion:' } = {}) {
+export default function aiCompanion({ avatars = [], seats=()=>[], balls=()=>[], prefPrefix = 'ai-companion:', session: sessionOptions = {} } = {}) {
   return {
     id: ID,
     requires: ['chat', 'multiplayer'],
@@ -84,7 +84,7 @@ export default function aiCompanion({ avatars = [], seats=()=>[], balls=()=>[], 
       // 一覧にない値（外した標準アバターなど）は、最初のアバターにする
       const choices = { ...Object.fromEntries(avatars.map((a) => [a.id, a.name ?? a.id])), [BOX]: t('aiCompanion.avatar.box') };
       let choice = loadPref(pref('avatar'), avatars[0]?.id ?? BOX, (id) => id === CUSTOM || id in choices);
-      const session = createAvatarSession({ dbName: 'nighthotel-ai-companion', cookieName: 'nighthotel_ai_companion' });
+      const session = createAvatarSession({ dbName: 'nighthotel-ai-companion', cookieName: 'nighthotel_ai_companion', ...sessionOptions });
 
       let body = null;
       let game = null;

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createShojiRun } from '../src/plugins/which-shoji/game.js';
 import { createPassage } from '../src/plugins/which-shoji/passage.js';
 
 test('shoji passage keeps idle rendering alive through reach and door-open phases', () => {
@@ -32,6 +33,9 @@ test('shoji passage keeps idle rendering alive through reach and door-open phase
   allowThrough = true;
   assert.equal(leave(1 / 60), true);
   assert.equal(passage.walking(), false);
+  // Without a built entrance the portal still works.
+  const at = { x: 0, z: 0 };
+  assert.equal(createPassage({ walkTo: () => true, reach() {}, sound() {} }).leave(() => null, at, at)(1 / 60), true);
 });
 
 // 入室操作から遷移までの順序: 扉が滑り切る前にテレポートせず、開く間は
@@ -111,4 +115,16 @@ test('entry animation plays in view before the portal transition', async () => {
   // 到着側の扉も滑って開き、通り抜けた後に閉まる。
   for (let i = 0; i < 90; i++) inside.update(1 / 60);
   assert.ok(Math.abs(inside.leaf.position.x - 0.72) < 0.05, 'inside door closes behind the visitor');
+});
+
+test('every door of room 001 leads on without a mistake, and only the chosen one is remembered', () => {
+  for (let seed = 0; seed < 30; seed++) for (const door of [0, 1, 2]) {
+    const run = createShojiRun(seed, 0, 'hard');
+    assert.equal(run.plan[0].crests.indexOf(run.plan[0].clue), 1);
+    assert.equal(run.select(0, door), 'correct');
+    assert.deepEqual([run.next, run.mistakes, run.encounter, run.firstDoor], [1, 0, null, door]);
+    const guest = createShojiRun(seed, 0, 'hard');
+    assert.ok(guest.applySnapshot(run.snapshot()));
+    assert.equal(guest.firstDoor, door);
+  }
 });
