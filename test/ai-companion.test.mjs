@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clearLine, findPath, freeSpotNear, isFree } from '../plugins/ai-companion/path.js';
+import { clearLine, findPath, freeSpotNear, isFree, safeGlideStep } from '../plugins/ai-companion/path.js';
 import { createBrain } from '../plugins/ai-companion/brain.js';
 import { deleteModel, MODEL, MODEL_PROFILES } from '../plugins/ai-companion/model.js';
 import { cleanReply, readOrder } from '../plugins/ai-companion/orders.js';
@@ -16,6 +16,18 @@ test('paths go around obstacles and keep clearance on every segment', () => {
   for (let i = 1; i < path.length; i++) assert.ok(clearLine(path[i - 1], path[i], boxes, 0.2));
   assert.ok(path.some((p) => p.z > 3));
 });
+
+test('fixed AI movement stops at walls but can pass its explicitly permitted shelter collider', () => {
+  const wall = { minX: -0.1, maxX: 0.1, minZ: -1, maxZ: 1 };
+  const from = { x: -1, z: 0 }, to = { x: 1, z: 0 };
+  const blocked = safeGlideStep(from, to, 1, 3, { boxes: [wall], bounds, radius: 0.1 });
+  assert.equal(blocked.blocked, true);
+  assert.ok(blocked.x < -0.19, JSON.stringify(blocked));
+  const permitted = safeGlideStep(from, to, 1, 3, { boxes: [wall], bounds, radius: 0.1, ignore: [wall] });
+  assert.equal(permitted.blocked, false);
+  assert.equal(permitted.x, 1);
+});
+
 test('an enclosed goal has no path', () => {
   const boxes = [{ minX: -0.2, maxX: 0.2, minZ: -6, maxZ: 6 }];
   assert.equal(findPath({ x: -3, z: 0 }, { x: 3, z: 0 }, { boxes, bounds, done: (p) => p.x > 2.8 }), null);
