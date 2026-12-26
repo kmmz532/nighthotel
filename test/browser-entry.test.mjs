@@ -31,6 +31,7 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.match(main, /MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS\.find/);
   assert.match(main, /avatars: globalThis\.MetaroomDefaultAvatars\.DEFAULT_AVATAR_MODELS/);
   assert.match(main, /defaultModels: nightHotelAvatars/);
+  assert.match(main, /choiceKey: 'nighthotel:default-avatar'/, 'Night Hotel のアバター選択は他ワールドと分離する');
   assert.match(main, /import avatarCustomize, \{ lang as avatarCustomizeLang \} from 'metaroom\/plugins\/avatar-customize\/index\.js'/);
   assert.match(main, /avatarCustomizeLang/);
   assert.match(main, /import emoteCustomize, \{ lang as emoteCustomizeLang \} from 'metaroom\/plugins\/emote-customize\/index\.js'/);
@@ -59,8 +60,8 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.match(surprise, /export default function surprised/);
   assert.match(surprise, /surpriseWeights/);
   assert.match(surprise, /nighthotel\.expression\.surprised/);
-  assert.match(surprise, /ja_jp: \{ 'nighthotel\.expression\.surprised': '驚き' \}/);
-  assert.match(surprise, /en_us: \{ 'nighthotel\.expression\.surprised': 'Surprised' \}/);
+  assert.match(surprise, /ja_jp:\s*\{\s*'nighthotel\.expression\.surprised': '驚き'/);
+  assert.match(surprise, /en_us:\s*\{\s*'nighthotel\.expression\.surprised': 'Surprised'/);
   assert.doesNotMatch(surprise, /sample\.expression\.surprised/);
   const aiPlugin = await readFile(resolve(root, 'plugins/ai-companion/index.js'), 'utf8');
   const aiBody = await readFile(resolve(root, 'plugins/ai-companion/body.js'), 'utf8');
