@@ -37,7 +37,7 @@ npm run verify   # index.html を直接開き、すべての場所の起動をCh
 
 ## Metaroomの版
 
-`index.html` は、[GitHub Release](https://github.com/kmmz532/metaroom/releases)で公開された版を、番号を指定して読み込む（`https://kmmz.jp/metaroom/0.0.3/…`）。Metaroomが更新されても、番号を変更するまで動作は変わらない。更新する手順は次のとおりである。
+`index.html` は、[GitHub Release](https://github.com/kmmz532/metaroom/releases)で公開された版を、番号を指定して読み込む（`https://kmmz.jp/metaroom/0.0.4/…`）。Metaroomが更新されても、番号を変更するまで動作は変わらない。更新する手順は次のとおりである。
 
 1. `index.html` の版番号（3か所）を変更する。
 2. `package.json` の `metaroom` を、その版のコミットに変更し、`npm install` を実行する。
