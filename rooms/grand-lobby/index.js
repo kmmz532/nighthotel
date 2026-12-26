@@ -1314,9 +1314,15 @@ export function createGrandLobby(roomGroup) {
   }
   // 上階の窓（北壁）。下階と同じ意匠で、切り抜きグループも同じ。
   for (const x of [-2.2, 2.2]) windowUnit(x, FY + 1.55);
-  // 動かないため、素材ごとにまとめて描画の回数を減らす
+  // 壁カット対象と屋根は後から表示を切り替えるため、統合時にも参照境界として残す。
+  const cameraCutawayRefs = new Set([
+    roofRoot,
+    ...cameraCutaways.flatMap(({ object, lower }) => [object, lower].filter(Boolean))
+  ]);
+  // 動かないため、素材ごとにまとめて描画の回数を減らす。
+  // 参照される壁グループの内側だけを統合し、壁カット対象そのものは破棄しない。
   freezeStatic([group]);
-  mergeStaticMeshes([group], new Set());
+  mergeStaticMeshes([group], cameraCutawayRefs);
   const surfaceAt = grandLobbySurfaceAt;
   return {
     colliders, seats, surfaceAt, entrance,
