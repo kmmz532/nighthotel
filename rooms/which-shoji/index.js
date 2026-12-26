@@ -488,7 +488,7 @@ export function createWhichShoji(group) {
           const footprint = solid.slice(solidStart).find(b =>
             Math.abs((b.minX + b.maxX) / 2 - SHOJI_ORIGIN.x - x) < .001 &&
             Math.abs((b.minZ + b.maxZ) / 2 - SHOJI_ORIGIN.z - z) < .001);
-          shelters.push({ room: index, kind: spot.kind, target, quilt, flap, sight: shelterSight(footprint),
+          shelters.push({ room: index, kind: spot.kind, target, quilt, flap, collider: footprint, sight: shelterSight(footprint),
             position: { x: SHOJI_ORIGIN.x + x, z: SHOJI_ORIGIN.z + z },
             bounds: collider(x, z, spot.maxX - spot.minX, spot.maxZ - spot.minZ) });
         }
