@@ -3,6 +3,10 @@ import whichShoji, { lang as whichShojiLang } from '../plugins/which-shoji/index
 import nightHotelLobby from '../plugins/nighthotel-lobby/index.js';
 import stairs from 'metaroom/plugins/stairs';
 import avatarCustomize, { lang as avatarCustomizeLang } from 'metaroom/plugins/avatar-customize/index.js';
+import emotes, { lang as emoteLang } from 'metaroom/plugins/emotes';
+import emoteCustomize, { lang as emoteCustomizeLang } from 'metaroom/plugins/emote-customize';
+import expressionCustomize, { lang as expressionCustomizeLang } from 'metaroom/plugins/expression-customize';
+import surprised from '../plugins/surprised/index.js';
 import aiCompanion, { lang as aiCompanionLang } from '../plugins/ai-companion/index.js';
 import { HOTEL_ENTRANCE } from '../rooms/grand-lobby/doorway.js';
 import { portalPlugin as portal } from './metaroom-global.js';
@@ -12,7 +16,7 @@ if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。
 
 const app = Metaroom.createMetaroom({
   title: 'Night Hotel',
-  lang: [hotelLang, aiCompanionLang, whichShojiLang, avatarCustomizeLang],
+  lang: [hotelLang, aiCompanionLang, whichShojiLang, avatarCustomizeLang, emoteLang, emoteCustomizeLang, expressionCustomizeLang],
   background: 0x171b24,
   plugins: {
     options: {
@@ -53,6 +57,11 @@ Metaroom.createPlayer(app, {
 // 標準アバターの初期衣装・着せ替えを有効にする。AI仲間も同じ外見プロバイダーを使う。
 const player = host.plugins.get('player-control');
 host.use(avatarCustomize({ player, storageKey: 'nighthotel:avatar-custom' }));
+// ホテル内で使う表情・エモートと、そのカスタマイズ機能。
+host.use(emotes());
+host.use(emoteCustomize({ player }));
+host.use(expressionCustomize({ player }));
+host.use(surprised({ player }));
 
 // ロビーは context.player を使うため、プレイヤー生成後に登録する。
 host.use(nightHotelLobby());
