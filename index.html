@@ -6,13 +6,13 @@
     <meta name="theme-color" content="#171b24" />
     <meta name="description" content="Night Hotel と Which Shoji を遊べる Metaroom ワールド" />
     <title>Night Hotel</title>
-    <script src="./error-log.js?v=f4a1648308cbc6ca3c9116bfb3a41f1c02066484"></script>
-    <link rel="stylesheet" href="https://kmmz.jp/metaroom/metaroom.min.css?v=f4a1648308cbc6ca3c9116bfb3a41f1c02066484" />
+    <script src="./error-log.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd"></script>
+    <link rel="stylesheet" href="https://kmmz.jp/metaroom/metaroom.min.css?v=31861392ad0518c291c380b26f7b2ecb33870ffd" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/ui/side-dialog.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/plugins/avatar-customize/style.css" />
-    <link rel="stylesheet" href="./plugins/night-hotel/style.css?v=f4a1648308cbc6ca3c9116bfb3a41f1c02066484" />
-    <link rel="stylesheet" href="./plugins/night-hotel/fonts.css?v=f4a1648308cbc6ca3c9116bfb3a41f1c02066484" />
-    <link rel="stylesheet" href="./plugins/which-shoji/style.css?v=f4a1648308cbc6ca3c9116bfb3a41f1c02066484" />
+    <link rel="stylesheet" href="./plugins/night-hotel/style.css?v=31861392ad0518c291c380b26f7b2ecb33870ffd" />
+    <link rel="stylesheet" href="./plugins/night-hotel/fonts.css?v=31861392ad0518c291c380b26f7b2ecb33870ffd" />
+    <link rel="stylesheet" href="./plugins/which-shoji/style.css?v=31861392ad0518c291c380b26f7b2ecb33870ffd" />
     <script type="importmap">
       {
         "imports": {
@@ -25,7 +25,7 @@
           "metaroom/plugins/stairs": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/plugins/stairs/index.js",
           "metaroom/plugins/avatar-customize/": "./vendor/metaroom/avatar-customize/",
           "metaroom/": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/",
-          "@metaroom/avatar/avatar-expression-state.js": "./vendor/metaroom/avatar-expression-api.js?v=2a0652bc7440f8a6e01ac505c6e556ff957a90af",
+          "@metaroom/avatar/avatar-expression-state.js": "./vendor/metaroom/avatar-expression-api.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd",
           "@metaroom/avatar/": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom-avatar@ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0/src/",
           "idb": "https://esm.sh/idb@8.0.2",
           "qrcode-generator": "https://esm.sh/qrcode-generator@1.5.2",
@@ -35,7 +35,7 @@
         },
         "scopes": {
           "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/plugins/expression-customize/": {
-            "@metaroom/avatar/avatar-expression-state.js": "./vendor/metaroom/avatar-expression-api.js?v=2a0652bc7440f8a6e01ac505c6e556ff957a90af"
+            "@metaroom/avatar/avatar-expression-state.js": "./vendor/metaroom/avatar-expression-api.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd"
           },
           "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/": {
             "@metaroom/avatar/avatar-expression-state.js": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom-avatar@ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0/src/avatar-expression-state.js"
@@ -46,13 +46,13 @@
   </head>
   <body>
     <div id="canvas-container"></div>
-    <script src="https://kmmz.jp/metaroom/metaroom.min.js?v=f4a1648308cbc6ca3c9116bfb3a41f1c02066484"></script>
-    <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=f4a1648308cbc6ca3c9116bfb3a41f1c02066484"></script>
+    <script src="https://kmmz.jp/metaroom/metaroom.min.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd"></script>
+    <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd"></script>
     <script type="module" data-entry="./src/main.js">
       const start = async () => {
         if ('serviceWorker' in navigator) {
           try {
-            await navigator.serviceWorker.register('./sw.js?v=f4a1648308cbc6ca3c9116bfb3a41f1c02066484', {
+            await navigator.serviceWorker.register('./sw.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd', {
               scope: './',
               updateViaCache: 'none'
             });
@@ -62,7 +62,7 @@
           }
         }
 
-        await import('./src/main.js?v=f4a1648308cbc6ca3c9116bfb3a41f1c02066484');
+        await import('./src/main.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd');
       };
 
       start().catch((error) => {
