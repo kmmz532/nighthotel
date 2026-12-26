@@ -17,7 +17,8 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
     'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm', 'metaroom/ui/side-dialog.js',
     'metaroom/plugins/player-control', 'metaroom/plugins/stairs', 'metaroom/plugins/avatar-customize/', 'metaroom/static-batch.js'
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
-  assert.equal(imports['@metaroom/avatar/avatar-expression-state.js'], './vendor/metaroom/avatar-expression-state.js', 'Core Script版と外部プラグインで表情状態を共有する');
+  assert.equal(imports['@metaroom/avatar/avatar-expression-state.js'], undefined, 'Metaroom Coreの内部表情モジュールを簡易ブリッジで上書きしない');
+  assert.equal(imports['@metaroom/avatar/'], 'https://cdn.jsdelivr.net/gh/kmmz532/metaroom-avatar@ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0/src/', 'Metaroom Coreは完全なAvatarパッケージを読む');
 });
 
 test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Modulesを起動する', async () => {
@@ -98,7 +99,7 @@ test('起動エントリーから辿れる相対ES Modulesがすべて存在す�
     resolve(root, 'src/main.js'),
     resolve(root, 'vendor/metaroom/avatar-customize/index.js'),
     resolve(root, 'vendor/metaroom/side-dialog.js'),
-    resolve(root, 'vendor/metaroom/avatar-expression-state.js')
+    resolve(root, 'vendor/metaroom/avatar-expression-api.js')
   ];
   const pattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]/g;
   while (pending.length) {
