@@ -12,7 +12,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@metaroom/avatar": "github:kmmz532/metaroom-avatar#ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0",
-    "metaroom": "github:kmmz532/metaroom#9892b0fbce536b8587921c4b97b6c90b5c92b8e5",
+    "metaroom": "github:kmmz532/metaroom#59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588",
     "three": "^0.168.0",
     "@metaroom/p2p": "github:kmmz532/metaroom-p2p#5d13031a0646732924e4599dea3bb7bbf0a24c99"
   }
