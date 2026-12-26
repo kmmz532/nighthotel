@@ -7,6 +7,11 @@ import {
 import { scaredMouth } from 'metaroom/avatar/scared-mouth.js';
 import { scaredBrows } from 'metaroom/avatar/scared-brows.js';
 
+export const lang = {
+  ja_jp: { 'nighthotel.expression.surprised': '驚き' },
+  en_us: { 'nighthotel.expression.surprised': 'Surprised' }
+};
+
 export function surpriseWeights(parts, time=0, reduced=false) {
   const weights={};
   if(parts.has('eyeWide'))weights.eyeWide=1;
@@ -22,6 +27,7 @@ export function surpriseMode(parts, native) {
 export default function surprised({ player }) {
   return {
     id:'surprised',
+    lang,
     setup(context) {
       
       let previous=null,current={},time=0;
@@ -63,7 +69,7 @@ export default function surprised({ player }) {
       context.hooks.filter('player:expression-items',items=>mode()&&native()
         ? items.map(item=>item.id==='surprised'?{...item,active:isActive(),run:toggle,hold:breath}:item):items);
       context.menu.add('expression',()=>!native()&&mode()?[{
-        label:context.t('sample.expression.surprised'),icon:'face-surprise',order:50,active:isActive(),run:toggle,hold:breath
+        label:context.t('nighthotel.expression.surprised'),icon:'face-surprise',order:50,active:isActive(),run:toggle,hold:breath
       }]:[]);
     }
   };
