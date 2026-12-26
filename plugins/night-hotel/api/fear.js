@@ -2,7 +2,7 @@
 // Phases are shared by the stages: waiting, warning, passing, rebound, chase-intro, chase and failed.
 import { reducedMotion } from 'metaroom/reduced-motion.js';
 import { createFearFace } from '../../surprised/scared-face.js';
-import { getActiveExpression, setExpression, getCustomExpression, setCustomExpression, adjustableExpressions, availableExpressions, CUSTOM_EXPRESSION } from '@metaroom/avatar/avatar-expression-state.js';
+import { getActiveExpression, setExpression, getCustomExpression, setCustomExpression, adjustableExpressions, availableExpressions, CUSTOM_EXPRESSION } from '../../../vendor/metaroom/avatar-expression-api.js';
 
 import { anxiousGaze } from './fear-state.js';
 export { fearLevel, anxiousGaze, fearAction } from './fear-state.js';
