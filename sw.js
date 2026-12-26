@@ -1,6 +1,6 @@
 // Night Hotel の同一オリジン資産は毎回サーバーで再検証し、更新の取りこぼしを防ぐ。
 // no-cache はキャッシュを無条件に捨てず、ETag / Last-Modified による 304 を利用する。
-const BUILD_VERSION = 'bfdb5f6692f01672b49f1590618906f7c9621cb8';
+const BUILD_VERSION = '2a0652bc7440f8a6e01ac505c6e556ff957a90af';
 self.addEventListener('install', (event) => {
   console.info('Night Hotel Service Worker:', BUILD_VERSION);
   event.waitUntil(self.skipWaiting());
