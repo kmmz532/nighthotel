@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import en_us from './lang/en_us.json' with { type: 'json' };
 import ja_jp from './lang/ja_jp.json' with { type: 'json' };
 import { RECEPTION_BELL_URL } from './bell-sound.js';
-import { PIANO_URL, pianoNoteUrl, pianoVelocityVolume } from './piano-sound.js';
+import { pianoMelodyUrl, pianoNoteUrl, pianoVelocityVolume } from './piano-sound.js';
 import {
   connectMidiInput, createPianoVoices, pianoKeyboardNote
 } from './piano-midi.js';
@@ -160,7 +160,7 @@ export default function nightHotelLobby() {
       // イベント（音高とベロシティだけ）を送って相手側で合成する。
       // 音そのもの（data URL）を共有音で送ると長すぎて届かないため。
       const pianoVoices = createPianoVoices({
-        play: (note, velocity) => audio.playSfx(pianoNoteUrl(note), {
+        play: (note, velocity) => audio.playSfx(pianoNoteUrl(note, velocity), {
           volume: pianoVelocityVolume(velocity),
           at: { x: piano.x, y: 1.0, z: piano.z },
           shared: false
@@ -170,7 +170,7 @@ export default function nightHotelLobby() {
       const voicesFor = (id) => {
         if (!remoteVoices.has(id)) {
           remoteVoices.set(id, createPianoVoices({
-            play: (note, velocity) => audio.playSfx(pianoNoteUrl(note), {
+            play: (note, velocity) => audio.playSfx(pianoNoteUrl(note, velocity), {
               volume: pianoVelocityVolume(velocity),
               at: { x: piano.x, y: 1.0, z: piano.z },
               shared: false
@@ -300,7 +300,7 @@ export default function nightHotelLobby() {
               ensureMidi();
               if (!props.playPiano()) return;
               startPianoHands(false);
-              audio.playSfx(PIANO_URL, {
+              audio.playSfx(pianoMelodyUrl(), {
                 volume: 0.5,
                 at: { x: piano.x, y: 1.0, z: piano.z },
                 shared: true
