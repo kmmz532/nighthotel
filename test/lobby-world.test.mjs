@@ -235,8 +235,11 @@ test('reception bell plays a spatial shared chime without shaking the bell model
   assert.match(plugin, /audio\.playSfx\(RECEPTION_BELL_URL/);
   assert.match(plugin, /shared: true/);
   assert.match(plugin, /at: \{ x: L\.reception\.bellX, y: 0\.91, z: L\.reception\.bellZ \}/);
-  assert.doesNotMatch(plugin, /bellPulse|bell\.rotation|render:rate/);
+  assert.doesNotMatch(plugin, /bellPulse|bell\.rotation/);
+  // render:rate は地球儀・ピアノの動き用で、ベル自体は揺らさない。
+  assert.match(plugin, /props\.isAnimating\(\) \? Math\.max\(rate, 60\)/);
   assert.doesNotMatch(lobby, /bell\.userData\.moving/);
   assert.match(sound, /data:audio\/wav;base64/);
-  assert.match(sound, /880 \* t/);
+  assert.match(sound, /BELL_PARTIALS/);
+  assert.match(sound, /非整数倍の部分音/);
 });

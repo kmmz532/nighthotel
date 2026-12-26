@@ -11,6 +11,10 @@ import {
 } from './second-floor.js';
 import { createRailing, createStairs } from 'metaroom/plugins/stairs';
 import { createEntrance } from '../which-shoji/entrance.js';
+import {
+  clockAngles, createGlobeSpin, hasBlackKeyAfter, pianoKeyDips,
+  PIANO_MELODY, PIANO_WHITE_KEYS
+} from './props-motion.js';
 
 function canvasTexture(paint, repeat = 1) {
   const canvas = document.createElement('canvas');
@@ -197,6 +201,31 @@ export function createGrandLobby(roomGroup) {
   const terracotta = material(0x8a5540, { roughness: 0.85 });
   const colliders = [];
   const seats = [];
+  // 動く置物（ピアノの鍵・地球儀・時計の針）の参照境界。
+  // 静的統合でまとめられたり行列が凍ったりしないよう保護する。
+  const animatedRefs = new Set();
+  const movingGroup = (parent, x, y, z) => {
+    const holder = new THREE.Group();
+    holder.position.set(x, y, z);
+    holder.userData.moving = true;
+    parent.add(holder);
+    animatedRefs.add(holder);
+    return holder;
+  };
+  // 2点間を結ぶ棒（ピアノの突き上げ棒・地球儀の腕など）。
+  const rodBetween = (parent, from, to, radius, mat) => {
+    const a = new THREE.Vector3(...from);
+    const b = new THREE.Vector3(...to);
+    const length = a.distanceTo(b);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 10), mat);
+    mesh.position.copy(a).add(b).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  };
   // 影の光源は天井より上にあるため、頭より高い物（天井・壁・照明）が影を作ると、部屋全体が陰になる。
   // 影を作らない素材（shaders プラグインが userData.castShadow を見る）に替える
   const OVERHEAD = 2.2;
@@ -442,7 +471,7 @@ export function createGrandLobby(roomGroup) {
   box(entryX, ceiling + 0.05, corridorZ, width, 0.10, corridorDepth, dark);
   for (const side of [-1, 1]) {
     const x = entryX + side * (width / 2 + 0.05);
-    box(x, ceiling / 2, corridorZ, 0.10, ceiling, corridorDepth, cream);
+    box(x, ceiling / 2, corridorZ, 0.10, ceiling, corridorDepth, beamWood);
     box(x - side * 0.07, 0.44, corridorZ, 0.06, 0.88, corridorDepth, walnut);
   }
   box(entryX, ceiling / 2, -half - corridorDepth, width + 0.2, ceiling, 0.10, material(0x100c0b));
@@ -751,42 +780,168 @@ export function createGrandLobby(roomGroup) {
   // 空きスペースへの分散配置。中央の詰め込みを緩め、空いていた
   // メザニン下の北帯・入口まわり・階段脇に用途を与える。
   const spread = L.spread;
-  // グランドピアノ（メザニン下の北帯、西寄り）。鍵盤は南向きで、
-  // 尾は北西へ曲がる。蓋は開けて支え棒で受ける。
+  // グランドピアノ（メザニン下の北帯、西寄り）。鍵盤は南向き、尾は北へ。
+  // 輪郭（直線の背・曲線のベントサイド・尾）から押出成形し、開いた大屋根の
+  // 下に金色の響板と弦・フレームを見せる。寸法は実物比（幅1.48m・奥行き
+  // 1.7m・高さ1.0m）で、開いた蓋の最上部も梁底（2.44m）に届かない。
   const piano = spread.piano;
-  const pianoBlack = material(0x1d1a1e, { roughness: 0.32, metalness: 0.15 });
+  const pianoBlack = new THREE.MeshPhysicalMaterial({
+    color: 0x2a2530, roughness: 0.2, metalness: 0.05,
+    clearcoat: 0.9, clearcoatRoughness: 0.12
+  });
+  const pianoKeys = [];
+  const pianoBlackKeys = new Map();
+  let pianoElapsed = Number.POSITIVE_INFINITY;
   {
-    const shape = new THREE.Shape();
-    const hw = piano.width / 2, hd = piano.depth / 2;
-    shape.moveTo(-hw, -hd);
-    shape.lineTo(hw, -hd);
-    shape.lineTo(hw, hd * 0.25);
-    shape.quadraticCurveTo(hw, hd, hw * 0.1, hd);
-    shape.lineTo(-hw * 0.55, hd);
-    shape.quadraticCurveTo(-hw, hd, -hw, hd * 0.55);
-    shape.closePath();
-    const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.32, bevelEnabled: false });
-    bodyGeo.rotateX(-Math.PI / 2);
-    add(bodyGeo, piano.x, 0.98, piano.z, pianoBlack);
-    const lidGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.035, bevelEnabled: false });
-    lidGeo.rotateX(-Math.PI / 2);
-    const lid = add(lidGeo, piano.x - hw + 0.02, 1.02, piano.z, pianoBlack);
-    lid.geometry.translate(hw - 0.02, 0, 0);
-    lid.rotation.z = 0.5;
-    rod(piano.x + 0.42, 1.22, piano.z + 0.25, 0.012, 0.012, 0.62, walnut, 8).rotation.z = 0.42;
-    // 鍵盤（白鍵の帯と黒鍵の帯）と譜面台。
-    box(piano.x, 0.72, piano.z - hd - 0.02, 1.24, 0.09, 0.34, pianoBlack);
-    box(piano.x, 0.745, piano.z - hd - 0.1, 1.16, 0.025, 0.16, cream);
-    box(piano.x, 0.755, piano.z - hd - 0.005, 1.16, 0.03, 0.07, dark);
-    box(piano.x, 1.06, piano.z - hd + 0.16, 0.62, 0.42, 0.02, cream).rotation.x = -0.32;
-    for (const [dx, dz] of [[-hw + 0.14, -hd + 0.16], [hw - 0.14, -hd + 0.16], [-hw * 0.35, hd - 0.2]]) {
-      rod(piano.x + dx, 0.33, piano.z + dz, 0.045, 0.055, 0.66, pianoBlack, 10);
-      rod(piano.x + dx, 0.035, piano.z + dz, 0.05, 0.05, 0.07, bronze, 10);
+    const holder = new THREE.Group();
+    holder.position.set(piano.x, 0, piano.z);
+    group.add(holder);
+    const hw = 0.74, front = 0.85, tail = -0.85;
+    // 平面形。shape の y は南（鍵盤側）を正とし、押出後に z=-y になる。
+    const outline = (scale = 1) => {
+      const shape = new THREE.Shape();
+      shape.moveTo(-hw * scale, front * scale);
+      shape.lineTo(hw * scale, front * scale);
+      shape.lineTo(hw * scale, 0.32 * scale);
+      shape.bezierCurveTo(hw * scale, -0.28 * scale, 0.42 * scale, tail * scale, -0.02 * scale, tail * scale);
+      shape.quadraticCurveTo(-0.52 * scale, tail * scale, -hw * scale, -0.52 * scale);
+      shape.closePath();
+      return shape;
+    };
+    const extrude = (shape, depth, bevel = 0.012) => {
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel,
+        bevelSegments: 2, curveSegments: 28
+      });
+      geometry.rotateX(-Math.PI / 2);
+      return geometry;
+    };
+    // 本体と上縁のリム。リムは響板を覆わないよう内側をくり抜く。
+    add(extrude(outline(), 0.3), 0, 0.68, 0, pianoBlack, 1.0, holder);
+    const rimShape = outline(1.012);
+    rimShape.holes.push(outline(0.94));
+    add(extrude(rimShape, 0.028, 0.006), 0, 0.975, 0, pianoBlack, 1.02, holder);
+    // 響板（金色の板に弦の扇とフレームを描き込む）と立体の支柱。
+    const soundboardTex = canvasTexture((ctx) => {
+      const board = ctx.createLinearGradient(0, 0, 512, 512);
+      board.addColorStop(0, '#c79a4e');
+      board.addColorStop(0.55, '#a87c38');
+      board.addColorStop(1, '#8a6228');
+      ctx.fillStyle = board; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = 'rgba(90,60,20,0.35)'; ctx.lineWidth = 1;
+      for (let x = 0; x < 512; x += 7) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 26, 512); ctx.stroke();
+      }
+      // 弦: 鍵盤側（下）から尾（上）へ扇状に張る。
+      ctx.strokeStyle = 'rgba(240,226,180,0.75)'; ctx.lineWidth = 1.1;
+      for (let i = 0; i < 42; i++) {
+        const x0 = 36 + i * 10.6;
+        ctx.beginPath(); ctx.moveTo(x0, 500);
+        ctx.lineTo(256 + (x0 - 256) * 0.42, 26 + Math.abs(i - 21) * 3.4); ctx.stroke();
+      }
+      // 鋳鉄フレームの支柱。
+      ctx.strokeStyle = '#6e5326'; ctx.lineWidth = 17; ctx.lineCap = 'round';
+      for (const [x0, x1] of [[70, 150], [190, 238], [322, 330], [442, 392]]) {
+        ctx.beginPath(); ctx.moveTo(x0, 492); ctx.lineTo(x1, 44); ctx.stroke();
+      }
+      ctx.fillStyle = '#2a2118'; ctx.fillRect(0, 462, 512, 50);
+    });
+    soundboardTex.repeat.set(1 / (hw * 2), 1 / 1.7);
+    soundboardTex.offset.set(0.5, 0.5);
+    const soundboard = material(0xffffff, { map: soundboardTex, roughness: 0.42, metalness: 0.35 });
+    add(extrude(outline(0.945), 0.018, 0), 0, 0.986, 0, soundboard, 1.01, holder);
+    // 大屋根。背（西側）の蝶番で開き、突き上げ棒で支える。
+    const lidHolder = new THREE.Group();
+    lidHolder.position.set(-hw, 1.01, 0);
+    lidHolder.rotation.z = 0.55;
+    holder.add(lidHolder);
+    const lid = add(extrude(outline(), 0.03), hw, 0, 0, pianoBlack, 1.8, lidHolder);
+    // 蓋の裏側は少し暖かい黒にして、真っ黒に潰れず面が読めるようにする。
+    add(extrude(outline(0.97), 0.006, 0), hw, -0.008, 0,
+      material(0x3a2e28, { roughness: 0.45 }), 1.8, lidHolder);
+    lid.name = 'grand-lobby-piano-lid';
+    box(hw, 0.045, -0.52, 1.4, 0.008, 0.02, dark, false, false, lidHolder);
+    for (const hz of [-0.55, 0, 0.55]) {
+      rod(-hw + 0.01, 1.01, hz, 0.016, 0.016, 0.16, bronze, 10, holder).rotation.x = Math.PI / 2;
     }
-    box(piano.x, 0.16, piano.z - hd + 0.3, 0.3, 0.05, 0.08, bronze);
+    const lidPoint = new THREE.Vector3(1.18, 0, 0.12)
+      .applyAxisAngle(new THREE.Vector3(0, 0, 1), 0.55).add(new THREE.Vector3(-hw, 1.01, 0));
+    rodBetween(holder, [0.52, 0.99, 0.12], lidPoint.toArray(), 0.013, walnut);
+    // 鍵盤まわり: 鍵盤台・頬木・鍵盤蓋・譜面台と楽譜。
+    box(0, 0.685, -0.79, 1.36, 0.09, 0.42, pianoBlack, false, false, holder);
+    box(0, 0.63, -0.97, 1.36, 0.05, 0.05, pianoBlack, false, false, holder);
+    for (const side of [-1, 1]) {
+      box(side * 0.645, 0.74, -0.8, 0.07, 0.17, 0.38, pianoBlack, false, false, holder);
+    }
+    const fallboard = box(0, 0.86, -0.6, 1.24, 0.3, 0.035, pianoBlack, false, false, holder);
+    fallboard.rotation.x = -0.42;
+    const plate = box(0, 0.9, -0.655, 0.34, 0.045, 0.012, bronze, false, false, holder);
+    plate.rotation.x = -0.42;
+    const sheetTex = canvasTexture((ctx) => {
+      ctx.fillStyle = '#f2ead8'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#8a8172'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(256, 24); ctx.lineTo(256, 488); ctx.stroke();
+      const rnd = seeded(419);
+      for (const pageX of [36, 292]) {
+        for (let staff = 0; staff < 4; staff++) {
+          const top = 66 + staff * 112;
+          ctx.strokeStyle = '#4a4238'; ctx.lineWidth = 1.6;
+          for (let line = 0; line < 5; line++) {
+            ctx.beginPath(); ctx.moveTo(pageX, top + line * 9);
+            ctx.lineTo(pageX + 184, top + line * 9); ctx.stroke();
+          }
+          ctx.fillStyle = '#2e241e';
+          for (let note = 0; note < 9; note++) {
+            const nx = pageX + 14 + note * 20, ny = top + rnd() * 34;
+            ctx.beginPath(); ctx.ellipse(nx, ny, 5.5, 4, -0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(nx + 4.6, ny - 26, 1.8, 26);
+          }
+        }
+      }
+    });
+    const deskPanel = box(0, 1.04, -0.52, 0.72, 0.46, 0.02,
+      material(0xffffff, { map: sheetTex, roughness: 0.9 }), false, false, holder);
+    deskPanel.rotation.x = -0.3;
+    box(0, 0.83, -0.575, 0.76, 0.03, 0.06, pianoBlack, false, false, holder);
+    // 白鍵36鍵と、2-3の組の黒鍵。演奏で沈むので統合から外す。
+    const ivory = material(0xf6f0e2, { roughness: 0.32 });
+    const ebony = material(0x141216, { roughness: 0.28 });
+    const keyWidth = 1.224 / PIANO_WHITE_KEYS;
+    for (let i = 0; i < PIANO_WHITE_KEYS; i++) {
+      const x = -1.224 / 2 + keyWidth * (i + 0.5);
+      const key = box(x, 0.724, -0.895, keyWidth - 0.0016, 0.022, 0.15, ivory, false, false, holder);
+      key.name = 'grand-lobby-piano-key';
+      key.userData.moving = true;
+      pianoKeys.push({ mesh: key, baseY: 0.724 });
+      if (hasBlackKeyAfter(i) && i < PIANO_WHITE_KEYS - 1) {
+        const black = box(x + keyWidth / 2, 0.747, -0.862, 0.019, 0.03, 0.095,
+          ebony, false, false, holder);
+        black.name = 'grand-lobby-piano-key';
+        black.userData.moving = true;
+        pianoBlackKeys.set(i, { mesh: black, baseY: 0.747 });
+      }
+    }
+    // 脚3本（角柱のテーパー＋真鍮キャスター）とペダル柱・ペダル3つ。
+    for (const [lx, lz] of [[-0.6, -0.6], [0.6, -0.6], [-0.28, 0.6]]) {
+      const leg = add(new THREE.CylinderGeometry(0.052, 0.07, 0.62, 4),
+        lx, 0.37, lz, pianoBlack, 0.68, holder);
+      leg.rotation.y = Math.PI / 4;
+      rod(lx, 0.045, lz, 0.045, 0.055, 0.05, bronze, 14, holder);
+      const wheel = add(new THREE.TorusGeometry(0.032, 0.013, 8, 18),
+        lx, 0.032, lz, dark, 0.07, holder);
+      wheel.rotation.y = Math.PI / 2;
+    }
+    for (const side of [-1, 1]) {
+      box(side * 0.09, 0.36, -0.42, 0.035, 0.52, 0.035, pianoBlack, false, false, holder);
+    }
+    box(0, 0.1, -0.42, 0.3, 0.07, 0.1, pianoBlack, false, false, holder);
+    for (const px of [-0.07, 0, 0.07]) {
+      const pedal = box(px, 0.075, -0.5, 0.032, 0.016, 0.11, bronze, false, false, holder);
+      pedal.rotation.x = 0.16;
+    }
     colliders.push({
       minX: piano.x - hw, maxX: piano.x + hw,
-      minZ: piano.z - hd - 0.2, maxZ: piano.z + hd, topY: 1.0
+      minZ: piano.z - 1.0, maxZ: piano.z + 0.85, topY: 1.0
     });
     // ピアノ椅子（座面天端 0.48）。席として座れる。
     const benchSeat = L.seats[10];
@@ -874,7 +1029,7 @@ export function createGrandLobby(roomGroup) {
     rod(umbrella.x, 0.28, umbrella.z, 0.17, 0.14, 0.56, bronze, 18);
     rod(umbrella.x, 0.57, umbrella.z, 0.18, 0.18, 0.03, bronze, 18);
     for (const [dx, dz, color, tilt] of [[-0.05, 0.03, 0x2f4a5a, 0.1], [0.06, -0.04, 0x6d2c32, -0.13]]) {
-      const canopy = add(new THREE.ConeGeometry(0.07, 0.72, 12),
+      const canopy = add(new THREE.ConeGeometry(0.095, 0.72, 12),
         umbrella.x + dx, 0.82, umbrella.z + dz, material(color));
       canopy.rotation.z = tilt;
       rod(umbrella.x + dx - tilt * 0.4, 1.24, umbrella.z + dz, 0.011, 0.011, 0.2, walnut, 8)
@@ -1027,7 +1182,7 @@ export function createGrandLobby(roomGroup) {
     keyBoardMat, false, false, southWallWest);
   frame(keyBoard.x, keyBoard.y, keyBoard.z + 0.01, keyBoard.width - 0.04,
     keyBoard.height - 0.04, 0.07, 0.1, walnut, southWallWest);
-  // 東壁の柱時計（文字盤は描き込み、針は深夜0時少し前で固定）。
+  // 東壁の柱時計（文字盤は描き込み、針は実物で実時刻を指す）。
   const clock = L.wallDecor.clock;
   const clockFace = material(0xffffff, { map: canvasTexture((ctx) => {
     ctx.fillStyle = '#f2ead8';
@@ -1041,15 +1196,16 @@ export function createGrandLobby(roomGroup) {
       const a = i / 12 * Math.PI * 2;
       ctx.fillText(text, 256 + Math.sin(a) * 188, 256 - Math.cos(a) * 188);
     });
-    const hand = (angle, length, width) => {
-      ctx.strokeStyle = '#2e241e'; ctx.lineWidth = width; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(256, 256);
-      ctx.lineTo(256 + Math.sin(angle) * length, 256 - Math.cos(angle) * length); ctx.stroke();
-    };
-    hand(-0.06, 118, 15);           // 短針: 0時少し前
-    hand(-0.42, 172, 9);            // 長針: 56分
-    ctx.fillStyle = '#c6a36a';
-    ctx.beginPath(); ctx.arc(256, 256, 16, 0, Math.PI * 2); ctx.fill();
+    // 分目盛り。針は描き込まず、実物の針が実時刻を指す。
+    ctx.strokeStyle = '#2e241e';
+    for (let i = 0; i < 60; i++) {
+      const a = i / 60 * Math.PI * 2;
+      ctx.lineWidth = i % 5 === 0 ? 5 : 2;
+      ctx.beginPath();
+      ctx.moveTo(256 + Math.sin(a) * 222, 256 - Math.cos(a) * 222);
+      ctx.lineTo(256 + Math.sin(a) * 234, 256 - Math.cos(a) * 234);
+      ctx.stroke();
+    }
   }) });
   const clockHolder = new THREE.Group();
   clockHolder.position.set(clock.x, clock.y, clock.z);
@@ -1059,6 +1215,20 @@ export function createGrandLobby(roomGroup) {
     .rotation.x = Math.PI / 2;
   add(new THREE.CircleGeometry(clock.radius, 36), 0, 0, 0.035, clockFace, 0, clockHolder);
   add(new THREE.TorusGeometry(clock.radius + 0.02, 0.022, 10, 40), 0, 0, 0.035, bronze, 0, clockHolder);
+  // 実物の針。短針・長針・秒針がそれぞれの軸で回る。
+  const clockHands = {};
+  const clockHand = (name, length, width, mat, z, tail = 0.05) => {
+    const pivot = movingGroup(clockHolder, 0, 0, z);
+    const handMesh = box(0, (length - tail) / 2, 0, width, length + tail, 0.008,
+      mat, false, false, pivot);
+    handMesh.name = 'grand-lobby-clock-hand';
+    clockHands[name] = pivot;
+    return pivot;
+  };
+  clockHand('hour', 0.21, 0.032, dark, 0.045);
+  clockHand('minute', 0.31, 0.022, dark, 0.055);
+  clockHand('second', 0.34, 0.008, bronze, 0.065, 0.1);
+  rod(0, 0, 0.06, 0.028, 0.028, 0.03, bronze, 16, clockHolder).rotation.x = Math.PI / 2;
   // 東壁南側、入口近くに置く館内案内板。
   const directory = L.wallDecor.directory;
   const directoryMat = material(0xffffff, { map: canvasTexture((ctx) => {
@@ -1358,31 +1528,135 @@ export function createGrandLobby(roomGroup) {
 
   // 2階の隙間: 北壁際の植木と、手すり寄りの地球儀。
   ueki(spread.upperUeki.x, spread.upperUeki.z, 401, FY);
+  // 地球儀。大陸形状を経緯度ポリゴンで描き込み（日本列島を含む）、
+  // 傾いた地軸・真鍮の子午線半円・挽物の台座で支える。触ると回る。
+  const globeSpin = createGlobeSpin();
+  let globeBall = null;
   {
     const globe = spread.globe;
-    rod(globe.x, FY + 0.03, globe.z, 0.24, 0.28, 0.06, walnut, 18);
-    rod(globe.x, FY + 0.38, globe.z, 0.025, 0.035, 0.66, walnut, 10);
-    const globeTex = canvasTexture((ctx) => {
-      const rnd = seeded(503);
-      ctx.fillStyle = '#33566b'; ctx.fillRect(0, 0, 512, 512);
+    const holder = new THREE.Group();
+    holder.position.set(globe.x, FY, globe.z);
+    group.add(holder);
+    // 挽物の台座と支柱（旋盤プロファイル）。
+    const profile = [
+      [0, 0], [0.27, 0], [0.28, 0.03], [0.2, 0.06], [0.1, 0.09], [0.058, 0.14],
+      [0.046, 0.3], [0.062, 0.38], [0.042, 0.5], [0.058, 0.58], [0, 0.6]
+    ].map(([r, y]) => new THREE.Vector2(r, y));
+    add(new THREE.LatheGeometry(profile, 28), 0, 0, 0, walnut, 0.6, holder);
+    // 大陸の描き込み。1024x512 の正距円筒図法で、経緯線と赤道も入れる。
+    const globeCanvas = document.createElement('canvas');
+    globeCanvas.width = 1024;
+    globeCanvas.height = 512;
+    const ctx = globeCanvas.getContext('2d');
+    const ocean = ctx.createLinearGradient(0, 0, 0, 512);
+    ocean.addColorStop(0, '#2c4f63');
+    ocean.addColorStop(0.5, '#33566b');
+    ocean.addColorStop(1, '#24404f');
+    ctx.fillStyle = ocean;
+    ctx.fillRect(0, 0, 1024, 512);
+    const px = (lon) => (lon + 180) / 360 * 1024;
+    const py = (lat) => (90 - lat) / 180 * 512;
+    const continents = [
+      // 北アメリカ
+      [[-168, 66], [-140, 70], [-125, 71], [-110, 68], [-95, 69], [-85, 66], [-80, 62],
+        [-78, 58], [-65, 50], [-60, 46], [-70, 42], [-74, 39], [-76, 35], [-80, 32],
+        [-81, 26], [-84, 30], [-89, 30], [-94, 29], [-97, 26], [-97, 22], [-94, 18],
+        [-90, 21], [-87, 21], [-88, 16], [-83, 9], [-79, 9], [-83, 15], [-90, 14],
+        [-95, 16], [-105, 20], [-110, 24], [-114, 29], [-117, 33], [-122, 37],
+        [-124, 46], [-130, 54], [-145, 60], [-158, 58], [-165, 60]],
+      // グリーンランド
+      [[-58, 64], [-45, 60], [-32, 68], [-22, 70], [-25, 76], [-45, 80], [-60, 76], [-62, 70]],
+      // 南アメリカ
+      [[-79, 9], [-72, 12], [-64, 10], [-52, 5], [-44, -3], [-35, -8], [-39, -15],
+        [-40, -22], [-48, -26], [-52, -33], [-58, -39], [-62, -41], [-65, -45],
+        [-68, -50], [-69, -54], [-71, -54], [-73, -46], [-73, -37], [-71, -30],
+        [-70, -20], [-75, -15], [-79, -8], [-81, -4], [-80, 1], [-77, 4]],
+      // アフリカ
+      [[-17, 15], [-10, 31], [0, 36], [10, 37], [20, 32], [30, 31], [35, 28], [38, 22],
+        [43, 12], [51, 12], [48, 5], [42, -2], [40, -10], [38, -18], [35, -24],
+        [31, -29], [26, -34], [19, -35], [16, -28], [13, -18], [12, -6], [9, 0],
+        [4, 6], [-3, 5], [-8, 5], [-13, 8]],
+      // ユーラシア
+      [[-9, 43], [-2, 49], [0, 51], [5, 53], [8, 55], [8, 57], [18, 56], [21, 60],
+        [25, 66], [30, 70], [45, 68], [60, 69], [75, 72], [90, 75], [105, 77],
+        [120, 73], [135, 72], [150, 70], [165, 69], [178, 66], [170, 60], [160, 55],
+        [156, 51], [142, 50], [140, 40], [135, 35], [129, 33], [122, 31], [120, 25],
+        [110, 20], [108, 12], [104, 8], [100, 6], [98, 10], [94, 17], [91, 22],
+        [88, 22], [85, 19], [80, 15], [77, 8], [73, 18], [68, 23], [62, 25], [57, 26],
+        [52, 26], [50, 29], [48, 30], [44, 29], [42, 37], [36, 36], [30, 36], [27, 37],
+        [23, 36], [19, 40], [15, 38], [12, 44], [7, 44], [3, 43], [-2, 37], [-9, 37]],
+      // イギリス
+      [[-5, 50], [-3, 53], [-5, 55], [-3, 58], [-1, 57], [1, 52]],
+      // 日本列島（北海道・本州・九州）
+      [[140, 42], [143, 42], [145, 44], [142, 45], [140, 44]],
+      [[130, 31], [133, 34], [137, 35], [140, 36], [141, 40], [141, 41], [139, 38],
+        [136, 35], [132, 33], [130, 32]],
+      [[129, 31], [131, 31], [131, 33], [129, 33]],
+      // 東南アジアの島々
+      [[95, 5], [100, 0], [104, -3], [106, -6], [102, -4], [97, 2]],
+      [[109, 1], [113, 4], [118, 2], [119, -2], [114, -3], [110, -2]],
+      [[120, 14], [122, 17], [121, 19], [120, 16]],
+      [[131, -1], [138, -2], [146, -6], [150, -9], [142, -8], [134, -4]],
+      // オーストラリア
+      [[114, -22], [113, -26], [115, -34], [118, -35], [124, -33], [130, -32],
+        [134, -33], [137, -35], [140, -38], [145, -38], [150, -37], [153, -30],
+        [153, -25], [151, -20], [146, -19], [143, -15], [142, -11], [141, -13],
+        [142, -17], [140, -18], [136, -15], [135, -12], [132, -11], [129, -14],
+        [126, -14], [122, -17], [118, -20]],
+      // ニュージーランド
+      [[167, -45], [170, -43], [173, -41], [174, -41], [171, -44], [168, -46]],
+      [[173, -39], [176, -38], [178, -37], [175, -36], [173, -37]]
+    ];
+    for (const polygon of continents) {
+      ctx.beginPath();
+      polygon.forEach(([lon, lat], i) => {
+        if (i === 0) ctx.moveTo(px(lon), py(lat));
+        else ctx.lineTo(px(lon), py(lat));
+      });
+      ctx.closePath();
       ctx.fillStyle = '#c9b183';
-      for (let i = 0; i < 26; i++) {
-        const cx = rnd() * 512, cy = 70 + rnd() * 372;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, 22 + rnd() * 52, 14 + rnd() * 30, rnd() * 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.strokeStyle = 'rgba(240,238,220,0.35)'; ctx.lineWidth = 2;
-      for (let i = 1; i < 6; i++) {
-        ctx.beginPath(); ctx.moveTo(0, i * 512 / 6); ctx.lineTo(512, i * 512 / 6); ctx.stroke();
-      }
-    });
-    const ball = add(new THREE.SphereGeometry(0.3, 28, 20),
-      globe.x, FY + 1.02, globe.z, material(0xffffff, { map: globeTex, roughness: 0.55 }));
-    ball.rotation.z = 0.41;
-    const ring = add(new THREE.TorusGeometry(0.33, 0.012, 8, 40),
-      globe.x, FY + 1.02, globe.z, bronze);
-    ring.rotation.set(0, Math.PI / 2, 0.41);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(90,70,40,0.8)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    // 南極大陸
+    ctx.fillStyle = '#d8d2c0';
+    ctx.fillRect(0, py(-72), 1024, 512 - py(-72));
+    // 経緯線と赤道。
+    ctx.strokeStyle = 'rgba(240,238,220,0.28)';
+    ctx.lineWidth = 1;
+    for (let lon = -180; lon < 180; lon += 20) {
+      ctx.beginPath(); ctx.moveTo(px(lon), 0); ctx.lineTo(px(lon), 512); ctx.stroke();
+    }
+    for (let lat = -60; lat <= 60; lat += 20) {
+      ctx.beginPath(); ctx.moveTo(0, py(lat)); ctx.lineTo(1024, py(lat)); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(240,238,220,0.55)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(0, py(0)); ctx.lineTo(1024, py(0)); ctx.stroke();
+    const globeTex = new THREE.CanvasTexture(globeCanvas);
+    globeTex.colorSpace = THREE.SRGBColorSpace;
+    globeTex.anisotropy = 4;
+    // 地軸の傾き（23.4度）を持つ枠の中で球だけが回る。
+    const tilt = new THREE.Group();
+    tilt.position.set(0, 1.02, 0);
+    tilt.rotation.z = 0.41;
+    holder.add(tilt);
+    globeBall = movingGroup(tilt, 0, 0, 0);
+    const ball = add(new THREE.SphereGeometry(0.3, 40, 28), 0, 0, 0,
+      material(0xffffff, { map: globeTex, roughness: 0.5 }), 1.35, globeBall);
+    ball.name = 'grand-lobby-globe-ball';
+    rod(0, 0, 0, 0.008, 0.008, 0.8, bronze, 8, tilt);
+    // 真鍮の子午線半円。両極を結び、球の東側を回る。
+    const meridian = add(new THREE.TorusGeometry(0.335, 0.011, 10, 48, Math.PI),
+      0, 0, 0, bronze, 1.4, tilt);
+    meridian.rotation.z = -Math.PI / 2;
+    meridian.name = 'grand-lobby-globe-meridian';
+    // 支柱の頂部から子午線の下端へ腕を伸ばす。
+    const meridianFoot = new THREE.Vector3(0, -0.335, 0)
+      .applyAxisAngle(new THREE.Vector3(0, 0, 1), 0.41).add(new THREE.Vector3(0, 1.02, 0));
+    rodBetween(holder, [0, 0.58, 0], meridianFoot.toArray(), 0.016, bronze);
     colliders.push({
       minX: globe.x - 0.3, maxX: globe.x + 0.3,
       minZ: globe.z - 0.3, maxZ: globe.z + 0.3, minY: FY, topY: FY + 1.35
@@ -1390,12 +1664,50 @@ export function createGrandLobby(roomGroup) {
   }
   // 上階の窓（北壁）。下階と同じ意匠で、切り抜きグループも同じ。
   for (const x of [-2.2, 2.2]) windowUnit(x, FY + 1.55);
-  // 動かないため、素材ごとにまとめて描画の回数を減らす
+  // 置物の操作と毎フレーム更新。時計は実時刻、地球儀は慣性回転、
+  // ピアノは演奏に合わせて鍵が沈む。
+  const PIANO_PLAY_SECONDS = 6.8;
+  const props = {
+    spinGlobe(strength) { globeSpin.spin(strength); },
+    playPiano() {
+      if (pianoElapsed < PIANO_PLAY_SECONDS) return false;
+      pianoElapsed = 0;
+      return true;
+    },
+    isAnimating: () => globeSpin.spinning() || pianoElapsed < PIANO_PLAY_SECONDS
+  };
+  const updateProps = (dt, date = new Date()) => {
+    const angles = clockAngles(date);
+    clockHands.hour.rotation.z = -angles.hour;
+    clockHands.minute.rotation.z = -angles.minute;
+    clockHands.second.rotation.z = -angles.second;
+    if (globeBall) globeBall.rotation.y = globeSpin.update(dt);
+    if (pianoElapsed < PIANO_PLAY_SECONDS) {
+      pianoElapsed += dt;
+      const dips = pianoKeyDips(PIANO_MELODY, pianoElapsed);
+      pianoKeys.forEach((key, index) => {
+        key.mesh.position.y = key.baseY - (dips.get(index) ?? 0) * 0.012;
+      });
+      for (const [index, key] of pianoBlackKeys) {
+        key.mesh.position.y = key.baseY - (dips.get(index) ?? 0) * 0.01;
+      }
+    }
+    return props.isAnimating();
+  };
+  // 壁カット対象と屋根は後から表示を切り替えるため、統合時にも参照境界として残す。
+  // 動く置物（鍵・地球儀・時計の針）も同じく保護する。
+  const cameraCutawayRefs = new Set([
+    roofRoot,
+    ...cameraCutaways.flatMap(({ object, lower }) => [object, lower].filter(Boolean)),
+    ...animatedRefs
+  ]);
+  // 動かないため、素材ごとにまとめて描画の回数を減らす。
+  // 参照される壁グループの内側だけを統合し、壁カット対象そのものは破棄しない。
   freezeStatic([group]);
-  mergeStaticMeshes([group], new Set());
+  mergeStaticMeshes([group], cameraCutawayRefs);
   const surfaceAt = grandLobbySurfaceAt;
   return {
-    colliders, seats, surfaceAt, entrance,
+    colliders, seats, surfaceAt, entrance, props, updateProps,
     cameraCutaway: { parts: cameraCutaways, roof: { object: roofRoot, cameraHeight: 2.7 } }
   };
 }
