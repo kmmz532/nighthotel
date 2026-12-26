@@ -66,10 +66,23 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
   // 時計と案内板は東壁、追加の絵画は南壁東側と東壁南側に掛ける。
   wallDecor: Object.freeze({
     keyBoard: Object.freeze({ x: -2.2, y: 2.0, z: -5.93, width: 1.7, height: 1.15 }),
-    clock: Object.freeze({ x: 5.93, y: 3.35, z: -0.4, radius: 0.42 }),
+    clock: Object.freeze({ x: 5.93, y: 3.62, z: -0.4, radius: 0.42 }),
     directory: Object.freeze({ x: 5.93, y: 1.85, z: -4.55, width: 1.05, height: 1.35 }),
     paintingEast: Object.freeze({ x: 4.85, y: 1.95, z: -5.92, width: 1.45, height: 0.95 }),
-    paintingSide: Object.freeze({ x: 5.92, y: 2.5, z: 1.55, width: 1.3, height: 0.9 })
+    // 東壁の絵は掛け軸風の縦長にする（長押から掛ける）。
+    paintingSide: Object.freeze({ x: 5.9, y: 2.55, z: 1.55, width: 0.85, height: 1.7 })
+  }),
+  // 和洋折衷の肌理。骨格（吹き抜け・メザニン・シャンデリア・肘掛け椅子）は
+  // 洋のまま、格子・行灯・和柄・長押で和を通す。
+  wa: Object.freeze({
+    // 長押風の水平ラインの高さ。腰板（上端 0.97）と回り縁の間を区切る。
+    nageshiY: 3.05,
+    // ラウンジ席の外側を仕切る木格子スクリーン。絨毯の動線と座席の
+    // 接近点（x=±2.55）にはかからず、両端は回り込める。
+    screens: Object.freeze([
+      Object.freeze({ x: -3.62, z: 0.35, length: 2.5, height: 2.1 }),
+      Object.freeze({ x: 3.62, z: 0.35, length: 2.5, height: 2.1 })
+    ])
   }),
   // 接近方向は席ごとに宣言する。受付席は北側、読書席は南側の通路から入る
   // （向きのまま接近するとカウンター／読書テーブルの中に入ってしまう）。

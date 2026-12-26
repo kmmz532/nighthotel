@@ -124,7 +124,8 @@ test('wall decor hangs on its wall inside the matching cutaway group', async () 
   assert.match(lobby, /eastWall\.add\(directoryHolder\)/);
   assert.match(lobby, /southWallWest\);/);
   assert.match(lobby, /southWallEast\);/);
-  assert.match(lobby, /eastWall, -Math\.PI \/ 2\);/);
+  // 東壁の絵は掛け軸風で、ホルダーを東壁グループに入れる。
+  assert.match(lobby, /holder\.rotation\.y = -Math\.PI \/ 2;\s+eastWall\.add\(holder\);/);
 });
 
 test('night sky windows, sconce light and underside tone are shared', async () => {

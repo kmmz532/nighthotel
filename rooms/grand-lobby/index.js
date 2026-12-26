@@ -41,6 +41,36 @@ export function createGrandLobby(roomGroup) {
 
   // 描き込みテクスチャ（木目・絨毯・漆喰・本の背）。乱数は種固定で毎回同じ絵にする
   const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // 和柄の描き込み。割合は洋6.5:和3.5で、柄は縁取りや小物に控えめに効かせる。
+  // 青海波: 半円を重ねた波の帯。(x, y) から幅 w・高さ h の帯に描く。
+  const seigaiha = (ctx, x, y, w, h, color, r = 26) => {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+    // 行間隔を帯の高さで割り切れる値にして、繰り返しの継ぎ目を出さない。
+    const stepY = h / Math.max(1, Math.round(h / (r * 0.52)));
+    for (let row = 0; row * stepY < h + r; row++) {
+      const cy = y + row * stepY;
+      const offset = row % 2 ? r : 0;
+      for (let cx = x - r + offset; cx < x + w + r; cx += r * 2) {
+        for (const rr of [r, r * 0.68, r * 0.36]) {
+          ctx.beginPath(); ctx.arc(cx, cy, rr, Math.PI, 0); ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  };
+  // 七宝: 円を重ねた輪の柄。クッション等の小物用。
+  const shippo = (ctx, color, r = 44) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+    for (let row = -1; row * r < 512 + r; row++) {
+      for (let col = -1; col * r < 512 + r; col++) {
+        const cx = col * r + (row % 2 ? r / 2 : 0), cy = row * r * 0.86;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+  };
+  const GOLD = '#b9975c';
   const carpetTexture = () => canvasTexture((ctx) => {
     const rnd = seeded(31);
     ctx.fillStyle = '#6e2733'; ctx.fillRect(0, 0, 512, 512);
@@ -48,15 +78,20 @@ export function createGrandLobby(roomGroup) {
       ctx.fillStyle = rnd() > 0.5 ? '#7d3140' : '#5d1f2a';
       ctx.fillRect(rnd() * 512, rnd() * 512, 2, 2);
     }
-    ctx.strokeStyle = '#c6a36a'; ctx.lineWidth = 6;
-    ctx.strokeRect(26, 26, 460, 460);
-    ctx.lineWidth = 2; ctx.strokeRect(48, 48, 416, 416);
+    // 両縁に青海波の帯。ランナーの進行方向に沿って継ぎ目なく流れる。
+    for (const x of [0, 512 - 64]) {
+      ctx.fillStyle = '#4a1e28'; ctx.fillRect(x, 0, 64, 512);
+      seigaiha(ctx, x, 0, 64, 512, 'rgba(185,151,92,0.6)', 30);
+    }
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 4;
+    for (const x of [70, 442]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke(); }
+    ctx.lineWidth = 2.5;
     ctx.save(); ctx.translate(256, 256);
-    for (const [dx, dy] of [[0, 0], [-150, -150], [150, -150], [-150, 150], [150, 150]]) {
+    for (const [dx, dy] of [[0, 0], [0, -170], [0, 170]]) {
       ctx.beginPath();
       ctx.moveTo(dx, dy - 52); ctx.lineTo(dx + 38, dy); ctx.lineTo(dx, dy + 52); ctx.lineTo(dx - 38, dy);
       ctx.closePath(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(dx, dy, 9, 0, Math.PI * 2); ctx.fillStyle = '#c6a36a'; ctx.fill();
+      ctx.beginPath(); ctx.arc(dx, dy, 9, 0, Math.PI * 2); ctx.fillStyle = GOLD; ctx.fill();
     }
     ctx.restore();
   });
@@ -122,15 +157,43 @@ export function createGrandLobby(roomGroup) {
   const stairBody = woodSurface(0x5d3f2c, 0.62, true);
   const stairTread = woodSurface(0x45301f, 0.62, true);
   const railTop = woodSurface(0x54382a, 0.62, true);
-  const bronze = material(0xc6a36a, { metalness: 0.72, roughness: 0.34 });
+  // 真鍮は少し燻して和に寄せる（手すり・シャンデリア・金物で共通）。
+  const bronze = material(0xb28c55, { metalness: 0.62, roughness: 0.42 });
   const cream = material(0xffffff, { map: plasterTexture(), roughness: 0.95 });
   const runnerMat = material(0xffffff, { map: carpetTexture(), roughness: 0.98 });
   const fabric = material(0x344c46, { roughness: 0.92 });
-  const cushionAccent = material(0x6d2c32, { roughness: 0.92 });
+  // クッションは臙脂地に七宝の和柄織物。
+  const cushionAccent = material(0xffffff, { roughness: 0.92, map: canvasTexture((ctx) => {
+    ctx.fillStyle = '#6d2c32'; ctx.fillRect(0, 0, 512, 512);
+    shippo(ctx, 'rgba(185,151,92,0.55)');
+  }) });
   const curtain = material(0x6d2c32, { roughness: 0.95 });
-  const lamp = material(0xfce1b2, { emissive: 0xffbc73, emissiveIntensity: 0.7 });
-  const leafDark = material(0x2e4a34, { roughness: 0.9 });
-  const leafLight = material(0x46684a, { roughness: 0.9 });
+  // 行灯の和紙面。生成りで、少し暖かい光。
+  const washi = material(0xf6ead2, { emissive: 0xffb066, emissiveIntensity: 0.62, roughness: 0.9 });
+  // シャンデリアは洋の主役のまま、シェードの下縁に青海波の細い帯だけ入れる。
+  const chandelierShadeTex = canvasTexture((ctx) => {
+    ctx.fillStyle = '#fce1b2'; ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#6d2c32'; ctx.fillRect(0, 512 - 92, 512, 92);
+    seigaiha(ctx, 0, 512 - 92, 512, 92, GOLD, 30);
+    ctx.fillStyle = GOLD; ctx.fillRect(0, 512 - 100, 512, 6);
+  });
+  const chandelierShade = material(0xffffff, {
+    map: chandelierShadeTex, emissive: 0xffbc73,
+    emissiveMap: chandelierShadeTex, emissiveIntensity: 0.55
+  });
+  // 盆栽の葉は単色の塊にせず、針葉の斑を描き込む。
+  const leafTexture = (base, fleck) => canvasTexture((ctx) => {
+    const rnd = seeded(61);
+    ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = fleck; ctx.lineWidth = 2;
+    for (let n = 0; n < 2600; n++) {
+      const x = rnd() * 512, y = rnd() * 512, a = rnd() * Math.PI;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); ctx.stroke();
+    }
+  }, 3);
+  const leafDark = material(0xffffff, { map: leafTexture('#2e4a34', '#46684a'), roughness: 0.95 });
+  const leafLight = material(0xffffff, { map: leafTexture('#3d5c42', '#5d7f5e'), roughness: 0.95 });
   const terracotta = material(0x8a5540, { roughness: 0.85 });
   const colliders = [];
   const seats = [];
@@ -188,6 +251,18 @@ export function createGrandLobby(roomGroup) {
       else box(x, 0.5, z + t, 0.03, 0.56, step - 0.16, walnut, false, false, parent);
     }
   }
+  // 長押風の水平ライン。腰板と回り縁の間で壁の無地を区切る。
+  // その壁の切り抜きグループに入れること。
+  function nageshi(x, z, length, alongX, parent) {
+    const y = L.wa.nageshiY;
+    if (alongX) {
+      box(x, y, z, length, 0.09, 0.07, walnut, false, false, parent);
+      box(x, y - 0.065, z, length, 0.04, 0.05, dark, false, false, parent);
+    } else {
+      box(x, y, z, 0.07, 0.09, length, walnut, false, false, parent);
+      box(x, y - 0.065, z, 0.05, 0.04, length, dark, false, false, parent);
+    }
+  }
   function cutawayWall(bounds, x, y, z, w, h, d, mat = cream, keepLower = true) {
     const object = new THREE.Group();
     object.name = 'grand-lobby-wall-cutaway';
@@ -234,6 +309,7 @@ export function createGrandLobby(roomGroup) {
         }
         box(side * (half - 0.045), 0.48, z, 0.075, 0.82, span, walnut, false, false, wall);
         panels(side * (half - 0.09), z, span - 0.2, false, wall);
+        nageshi(side * (half - 0.035), z, span, false, wall);
       }
       const shojiHeader = cutawayWall({
         min: { x: side * (half + 0.04) - 0.04, y: shoji.height, z: shoji.z - shoji.width / 2 },
@@ -241,6 +317,7 @@ export function createGrandLobby(roomGroup) {
       }, side * (half + 0.04), (shoji.height + ceiling) / 2, shoji.z, 0.08, ceiling - shoji.height, shoji.width, cream, false);
       box(side * (half + 0.04), (shoji.height + ceiling) / 2, shoji.z,
         0.08, ceiling - shoji.height, shoji.width, cream, false, false, shojiHeader);
+      nageshi(side * (half - 0.035), shoji.z, shoji.width, false, shojiHeader);
     } else {
       const wall = cutawayWall({
         min: { x: side > 0 ? half - 0.105 : -half - 0.08, y: 0, z: -half },
@@ -253,6 +330,7 @@ export function createGrandLobby(roomGroup) {
       }
       box(side * (half - 0.045), 0.48, 0, 0.075, 0.82, half * 2, walnut, false, false, wall);
       panels(side * (half - 0.09), 0, half * 2 - 0.2, false, wall);
+      nageshi(side * (half - 0.035), 0, half * 2, false, wall);
     }
     if (side === 1) {
       northWall = cutawayWall({
@@ -265,6 +343,7 @@ export function createGrandLobby(roomGroup) {
       }
       box(0, 0.48, side * (half - 0.045), half * 2, 0.82, 0.075, walnut, false, false, northWall);
       panels(0, side * (half - 0.09), half * 2 - 0.2, true, northWall);
+      nageshi(0, side * (half - 0.035), half * 2, true, northWall);
     }
   }
 
@@ -310,6 +389,7 @@ export function createGrandLobby(roomGroup) {
     box(x, ceiling / 2, -half - 0.04, w, ceiling, 0.08, cream, false, false, wall);
     box(x, 0.48, -half + 0.045, w, 0.82, 0.075, walnut, false, false, wall);
     panels(x, -half + 0.09, w - 0.2, true, wall);
+    nageshi(x, -half + 0.035, w, true, wall);
     for (const y of [0.09, 0.92, ceiling - 0.05]) box(x, y, -half + 0.045, w, 0.10, 0.09, dark, false, false, wall);
   }
   const southHeader = cutawayWall({
@@ -318,6 +398,7 @@ export function createGrandLobby(roomGroup) {
   }, entryX, (height + ceiling) / 2, -half - 0.04, width, ceiling - height, 0.08, cream, false);
   box(entryX, (height + ceiling) / 2, -half - 0.04, width, ceiling - height, 0.08, cream, false, false, southHeader);
   box(entryX, ceiling - 0.05, -half + 0.045, width, 0.10, 0.09, dark, false, false, southHeader);
+  nageshi(entryX, -half + 0.035, width, true, southHeader);
   // The casing hides where the wall layers meet the opening.
   for (const side of [-1, 1]) box(entryX + side * (width / 2 + 0.045), height / 2, -half + 0.04, 0.1, height, 0.16, dark);
   box(entryX, height + 0.055, -half + 0.04, width + 0.3, 0.12, 0.2, dark);
@@ -342,11 +423,19 @@ export function createGrandLobby(roomGroup) {
   // Inlaid rug and central chandelier.
   const rug = material(0xffffff, { map: canvasTexture((ctx) => {
     ctx.fillStyle = '#792b36'; ctx.fillRect(0, 0, 512, 512);
-    ctx.strokeStyle = '#c6a36a'; ctx.lineWidth = 5;
-    for (const margin of [16, 29, 47]) ctx.strokeRect(margin, margin, 512 - margin * 2, 512 - margin * 2);
+    // 縁回しに青海波の帯を入れ、内側は菱形のまま。
+    ctx.fillStyle = '#4a1e28';
+    ctx.fillRect(0, 0, 512, 58); ctx.fillRect(0, 454, 512, 58);
+    ctx.fillRect(0, 0, 58, 512); ctx.fillRect(454, 0, 58, 512);
+    seigaiha(ctx, 0, 0, 512, 58, 'rgba(185,151,92,0.6)', 34);
+    seigaiha(ctx, 0, 454, 512, 58, 'rgba(185,151,92,0.6)', 34);
+    seigaiha(ctx, 0, 0, 58, 512, 'rgba(185,151,92,0.6)', 34);
+    seigaiha(ctx, 454, 0, 58, 512, 'rgba(185,151,92,0.6)', 34);
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.strokeRect(64, 64, 384, 384);
+    ctx.lineWidth = 3;
     for (let n = 0; n < 5; n++) {
-      const y = 70 + n * 90;
-      ctx.beginPath(); ctx.moveTo(256, y - 30); ctx.lineTo(306, y); ctx.lineTo(256, y + 30); ctx.lineTo(206, y); ctx.closePath(); ctx.stroke();
+      const y = 110 + n * 74;
+      ctx.beginPath(); ctx.moveTo(256, y - 26); ctx.lineTo(300, y); ctx.lineTo(256, y + 26); ctx.lineTo(212, y); ctx.closePath(); ctx.stroke();
     }
   }) });
   box(0, 0.012, 0, 2.45, 0.018, 6.8, rug);
@@ -354,7 +443,7 @@ export function createGrandLobby(roomGroup) {
   createHotelChandelier(group, {
     x: L.chandelier.x, y: L.chandelier.y, z: L.chandelier.z, ceiling,
     scale: L.chandelier.scale, lightIntensity: L.chandelier.lightIntensity,
-    metalMaterial: bronze, shadeMaterial: lamp
+    metalMaterial: bronze, shadeMaterial: chandelierShade
   });
   // Reception is offset from the central carpet, leaving a clear arrival axis from the entrance.
   const reception = L.reception;
@@ -362,11 +451,19 @@ export function createGrandLobby(roomGroup) {
   soft(reception.x, 0.83, reception.z, 1.78, 0.06, 0.9, dark, 0.02);
   box(reception.x, 0.05, reception.z, 1.71, 0.1, 0.84, dark);
   for (const x of [reception.x - 0.53, reception.x, reception.x + 0.53]) {
-    // Both long sides carry framed panels.
-    for (const side of [-1, 1]) {
-      box(x, 0.44, reception.z + side * 0.395, 0.42, 0.54, 0.02, walnut);
-      frame(x, 0.44, reception.z + side * 0.395, 0.42, 0.54, 0.015, 0.03, bronze);
-    }
+    // 職員側（北面）は框入りの鏡板のまま。
+    box(x, 0.44, reception.z + 0.395, 0.42, 0.54, 0.02, walnut);
+    frame(x, 0.44, reception.z + 0.395, 0.42, 0.54, 0.015, 0.03, bronze);
+  }
+  // 客側（南面）は実物の桟で組んだ木格子にする。奥に臙脂の面を置いて
+  // 格子の影が読めるようにする。
+  box(reception.x, 0.44, reception.z - 0.375, 1.5, 0.58, 0.02, curtain);
+  frame(reception.x, 0.44, reception.z - 0.4, 1.5, 0.58, 0.03, 0.035, walnut);
+  for (let i = 0; i <= 10; i++) {
+    box(reception.x - 0.75 + i * 0.15, 0.44, reception.z - 0.4, 0.024, 0.58, 0.028, walnut);
+  }
+  for (const y of [0.24, 0.44, 0.64]) {
+    box(reception.x, y, reception.z - 0.4, 1.5, 0.024, 0.028, walnut);
   }
   // The guest book and a brass desk bell.
   book(reception.x - 0.35, 0.86, reception.z, 0.36, 0.26, material(0x6d2c32));
@@ -429,8 +526,20 @@ export function createGrandLobby(roomGroup) {
       ctx.fillStyle = rnd() > 0.5 ? '#35514e' : '#243a38';
       ctx.fillRect(rnd() * 512, rnd() * 512, 2, 2);
     }
-    ctx.strokeStyle = '#c6a36a'; ctx.lineWidth = 6; ctx.strokeRect(24, 24, 464, 464);
-    ctx.lineWidth = 2; ctx.strokeRect(44, 44, 424, 424);
+    // 縁は畳縁風の帯（濃緑地に小さな菱形の繰り返し）。
+    ctx.fillStyle = '#1f3532';
+    ctx.fillRect(0, 0, 512, 52); ctx.fillRect(0, 460, 512, 52);
+    ctx.fillRect(0, 0, 52, 512); ctx.fillRect(460, 0, 52, 512);
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2;
+    const tatamiMotif = (cx, cy) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 11); ctx.lineTo(cx + 8, cy); ctx.lineTo(cx, cy + 11); ctx.lineTo(cx - 8, cy);
+      ctx.closePath(); ctx.stroke();
+    };
+    for (let n = 26; n < 512; n += 42) {
+      tatamiMotif(n, 26); tatamiMotif(n, 486); tatamiMotif(26, n); tatamiMotif(486, n);
+    }
+    ctx.lineWidth = 3; ctx.strokeRect(58, 58, 396, 396);
     ctx.save(); ctx.translate(256, 256);
     for (const [dx, dy] of [[0, 0], [-140, -140], [140, -140], [-140, 140], [140, 140]]) {
       ctx.beginPath();
@@ -468,30 +577,66 @@ export function createGrandLobby(roomGroup) {
     });
     seats.push(seat);
   };
+  // 行灯。木枠の四隅の柱と上下の框の間に和紙面を張る。
+  // (x, y, z) は和紙の箱の中心、w は一辺、h は高さ。
+  const andon = (x, y, z, w, h, parent = group) => {
+    box(x, y, z, w - 0.03, h - 0.03, w - 0.03, washi, false, false, parent);
+    for (const dx of [-1, 1]) for (const dz of [-1, 1]) {
+      box(x + dx * (w / 2 - 0.016), y, z + dz * (w / 2 - 0.016), 0.032, h, 0.032, walnut, false, false, parent);
+    }
+    for (const s of [-1, 1]) {
+      box(x, y + s * (h / 2 - 0.016), z, w + 0.03, 0.032, w + 0.03, walnut, false, false, parent);
+    }
+    // 中桟を一本入れて和紙面を割る。
+    box(x, y, z + w / 2 - 0.008, w - 0.05, 0.018, 0.016, walnut, false, false, parent);
+    box(x, y, z - w / 2 + 0.008, w - 0.05, 0.018, 0.016, walnut, false, false, parent);
+  };
   const floorLamp = (x, z) => {
-    rod(x, 0.02, z, 0.16, 0.18, 0.04, bronze, 20);
-    rod(x, 0.75, z, 0.018, 0.018, 1.45, bronze, 10);
-    rod(x, 1.52, z, 0.13, 0.19, 0.26, lamp, 20);
-    rod(x, 1.4, z, 0.195, 0.195, 0.02, bronze, 20);
+    box(x, 0.025, z, 0.3, 0.05, 0.3, walnut);
+    rod(x, 0.62, z, 0.02, 0.024, 1.15, walnut, 10);
+    andon(x, 1.42, z, 0.3, 0.44);
     colliders.push({ minX: x - 0.16, maxX: x + 0.16, minZ: z - 0.16, maxZ: z + 0.16, topY: 1.65 });
   };
+  // 盆栽。低い台の上に浅い鉢、曲がった幹、葉の塊（松の棚）を置く。
+  // 様式化した形が意匠として成立するようにする。
   const plant = (x, z, seed) => {
     const rnd = seeded(seed);
-    rod(x, 0.21, z, 0.24, 0.17, 0.42, terracotta, 18);
-    rod(x, 0.44, z, 0.26, 0.26, 0.07, terracotta, 18);
-    rod(x, 0.47, z, 0.22, 0.22, 0.03, dark, 18);
-    rod(x, 0.72, z, 0.02, 0.03, 0.52, walnut, 8);
-    // 葉は細長い楕円体を放射状に垂らす。単色の球にはしない。
-    for (let i = 0; i < 16; i++) {
-      const angle = i / 16 * Math.PI * 2 + rnd() * 0.3;
-      const tilt = 0.55 + rnd() * 0.55;
-      const leaf = add(new THREE.SphereGeometry(0.085, 10, 8),
-        x + Math.cos(angle) * 0.2, 1.12 + rnd() * 0.22, z + Math.sin(angle) * 0.2,
-        i % 2 ? leafDark : leafLight);
-      leaf.scale.set(0.55, 2.7 + rnd() * 0.9, 0.55);
-      leaf.rotation.set(Math.sin(angle) * tilt, 0, -Math.cos(angle) * tilt);
+    const lean = x < 0 ? 1 : -1;
+    // 台
+    soft(x, 0.34, z, 0.56, 0.04, 0.42, walnut, 0.015);
+    for (const dx of [-0.24, 0.24]) for (const dz of [-0.16, 0.16]) {
+      box(x + dx, 0.16, z + dz, 0.04, 0.32, 0.04, dark);
     }
-    colliders.push({ minX: x - 0.26, maxX: x + 0.26, minZ: z - 0.26, maxZ: z + 0.26, topY: 1.4 });
+    // 浅い鉢と土
+    const pot = rod(x, 0.43, z, 0.27, 0.21, 0.14, terracotta, 20);
+    pot.scale.z = 0.72;
+    const rim = rod(x, 0.505, z, 0.285, 0.285, 0.03, terracotta, 20);
+    rim.scale.z = 0.72;
+    const soil = rod(x, 0.515, z, 0.25, 0.25, 0.02, dark, 20);
+    soil.scale.z = 0.72;
+    // 幹は節ごとに角度を変えて曲げる。
+    const trunkMat = woodSurface(0x4a3826);
+    let px = x, py = 0.52;
+    const joints = [[0.02, 0.2, 0.045], [0.1, 0.18, 0.034], [0.06, 0.16, 0.025]];
+    for (const [dx, dy, r] of joints) {
+      const seg = rod(px + lean * dx / 2, py + dy / 2, z, r * 0.8, r, Math.hypot(dx, dy) + 0.03, trunkMat, 8);
+      seg.rotation.z = -lean * Math.atan2(dx, dy);
+      px += lean * dx; py += dy;
+    }
+    // 葉の塊は平たい楕円体を重ねた棚にする。
+    const pads = [
+      [px + lean * 0.05, py + 0.1, 0, 0.2], [px - lean * 0.15, py - 0.08, 0.08, 0.16],
+      [px + lean * 0.18, py - 0.16, -0.06, 0.145], [x - lean * 0.11, 0.78, -0.1, 0.13]
+    ];
+    for (const [cx, cy, dz, r] of pads) {
+      for (let i = 0; i < 3; i++) {
+        const leaf = add(new THREE.SphereGeometry(r * (1 - i * 0.22), 12, 8),
+          cx + (rnd() - 0.5) * 0.06, cy + i * 0.045, z + dz + (rnd() - 0.5) * 0.06,
+          i % 2 ? leafLight : leafDark);
+        leaf.scale.set(1.15, 0.55, 0.95);
+      }
+    }
+    colliders.push({ minX: x - 0.28, maxX: x + 0.28, minZ: z - 0.24, maxZ: z + 0.24, topY: 1.25 });
   };
   lounge.groups.forEach((gx, groupIndex) => {
     const sign = Math.sign(gx);
@@ -516,6 +661,37 @@ export function createGrandLobby(roomGroup) {
     floorLamp(gx + sign * lounge.lampOffsetX, lounge.lampZ);
     plant(gx - sign * lounge.plantOffsetX, lounge.plantZ, 131 + groupIndex * 17);
   });
+  // ラウンジ席の外側を仕切る木格子スクリーン。テクスチャではなく
+  // 実物の桟（縦桟は約18cm間隔、横桟は約30cm間隔）で組み、
+  // 下部は腰板で受ける。両端は回り込めるので動線は塞がない。
+  const latticeScreen = ({ x, z, length, height }) => {
+    const holder = new THREE.Group();
+    holder.position.set(x, 0, z);
+    holder.rotation.y = Math.PI / 2;
+    group.add(holder);
+    const waist = 0.42;
+    for (const s of [-1, 1]) {
+      box(s * (length / 2 - 0.035), height / 2, 0, 0.07, height, 0.06, walnut, false, false, holder);
+    }
+    box(0, height - 0.04, 0, length, 0.08, 0.06, walnut, false, false, holder);
+    box(0, waist, 0, length - 0.07, 0.05, 0.05, walnut, false, false, holder);
+    box(0, waist / 2, 0, length - 0.1, waist - 0.04, 0.03, beamWood, false, false, holder);
+    box(0, 0.035, 0, length - 0.07, 0.07, 0.055, walnut, false, false, holder);
+    const bars = Math.floor((length - 0.14) / 0.18);
+    for (let i = 0; i <= bars; i++) {
+      const bx = -length / 2 + 0.07 + i * ((length - 0.14) / bars);
+      box(bx, (height + waist) / 2, 0, 0.026, height - waist - 0.06, 0.03, walnut, false, false, holder);
+    }
+    for (let y = waist + 0.3; y < height - 0.12; y += 0.3) {
+      box(0, y, 0, length - 0.12, 0.026, 0.03, walnut, false, false, holder);
+    }
+    colliders.push({
+      id: 'grand-lobby-lattice-screen',
+      minX: x - 0.045, maxX: x + 0.045,
+      minZ: z - length / 2, maxZ: z + length / 2, topY: height
+    });
+  };
+  for (const screen of L.wa.screens) latticeScreen(screen);
   // Quiet framed landscapes, rather than destination billboards.
   // 同じ描き方で色調と稜線だけ変えた絵を壁ごとに掛ける。
   const landscape = (skyStops, layers, phase) => material(0xffffff, {
@@ -563,9 +739,28 @@ export function createGrandLobby(roomGroup) {
   wallPainting(L.wallDecor.paintingEast,
     landscape(['#5a6a7d', '#c9a189', '#3d4a4a'], ['#6d7d84', '#4d5f5a', '#2c3d3a'], 2.1),
     southWallEast);
-  wallPainting(L.wallDecor.paintingSide,
-    landscape(['#7d8b7a', '#e0c9a3', '#55604e'], ['#8b9a84', '#68755e', '#3d4a38'], 4.2),
-    eastWall, -Math.PI / 2);
+  // 東壁は掛け軸風の縦長。深緑の表装に絵を入れ、上下に軸棒を通す。
+  {
+    const spec = L.wallDecor.paintingSide;
+    const holder = new THREE.Group();
+    holder.position.set(spec.x, spec.y, spec.z);
+    holder.rotation.y = -Math.PI / 2;
+    eastWall.add(holder);
+    box(0, 0, 0, spec.width, spec.height, 0.025, fabric, false, false, holder);
+    box(0, spec.height / 2 - 0.09, 0.005, spec.width - 0.06, 0.1, 0.03, curtain, false, false, holder);
+    box(0, 0.18, 0.02, spec.width - 0.2, spec.height - 0.62, 0.02,
+      landscape(['#7d8b7a', '#e0c9a3', '#55604e'], ['#8b9a84', '#68755e', '#3d4a38'], 4.2),
+      false, false, holder);
+    frame(0, 0.18, 0.025, spec.width - 0.2, spec.height - 0.62, 0.015, 0.025, bronze, holder);
+    for (const s of [-1, 1]) {
+      rod(0, s * (spec.height / 2 + 0.01), 0.01, 0.022, 0.022, spec.width + 0.14, walnut, 12, holder)
+        .rotation.z = Math.PI / 2;
+      for (const e of [-1, 1]) {
+        add(new THREE.SphereGeometry(0.032, 12, 8),
+          e * (spec.width / 2 + 0.07), s * (spec.height / 2 + 0.01), 0.01, bronze, 0, holder);
+      }
+    }
+  }
   // 受付背後（南壁）の鍵掛けボード。部屋番号プレートと鍵を描き込み、
   // フックと鍵タグは立体でも付けて奥行きを出す。
   const keyBoard = L.wallDecor.keyBoard;
@@ -579,9 +774,18 @@ export function createGrandLobby(roomGroup) {
     const rooms = ['001', '002', '003', '101', '102', '103', '201', '202', '203', '301', '302', '303'];
     rooms.forEach((room, i) => {
       const cx = 86 + (i % 4) * 114, cy = 118 + Math.floor(i / 4) * 128;
-      ctx.fillStyle = '#e8e0ce'; ctx.fillRect(cx - 38, cy - 24, 76, 34);
+      // 部屋番号プレートは木札（木地に木目と紐穴）。
+      ctx.fillStyle = '#d9c49a'; ctx.fillRect(cx - 38, cy - 24, 76, 34);
+      ctx.strokeStyle = 'rgba(138,106,60,0.5)'; ctx.lineWidth = 1;
+      for (const gy of [-14, -4, 6]) {
+        ctx.beginPath(); ctx.moveTo(cx - 36, cy + gy);
+        ctx.bezierCurveTo(cx - 12, cy + gy + 3, cx + 12, cy + gy - 3, cx + 36, cy + gy);
+        ctx.stroke();
+      }
       ctx.strokeStyle = '#8a6a3c'; ctx.lineWidth = 2; ctx.strokeRect(cx - 38, cy - 24, 76, 34);
-      ctx.fillStyle = '#3a2a20'; ctx.fillText(room, cx, cy + 2);
+      ctx.fillStyle = '#3a2a20';
+      ctx.beginPath(); ctx.arc(cx - 30, cy - 7, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText(room, cx + 4, cy + 2);
       // フックと、掛かっている鍵（半分ほどの部屋は空き）。
       ctx.strokeStyle = '#c6a36a'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(cx, cy + 22); ctx.lineTo(cx, cy + 34);
@@ -634,22 +838,36 @@ export function createGrandLobby(roomGroup) {
   // 東壁南側、入口近くに置く館内案内板。
   const directory = L.wallDecor.directory;
   const directoryMat = material(0xffffff, { map: canvasTexture((ctx) => {
-    ctx.fillStyle = '#2e241e'; ctx.fillRect(0, 0, 512, 512);
-    ctx.strokeStyle = '#c6a36a'; ctx.lineWidth = 4; ctx.strokeRect(16, 16, 480, 480);
-    ctx.fillStyle = '#c6a36a'; ctx.textAlign = 'center';
-    ctx.font = '600 40px Georgia, serif';
-    ctx.fillText('NIGHT HOTEL', 256, 84);
-    ctx.fillRect(156, 108, 200, 3);
-    ctx.textAlign = 'left'; ctx.font = '32px Georgia, serif';
+    // 縦書きの木札＋英字併記。右に「館内案内」の縦書き、左に英字の行。
+    const rnd = seeded(83);
+    ctx.fillStyle = '#4a3423'; ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = 'rgba(30,20,12,0.35)'; ctx.lineWidth = 2;
+    for (let n = 0; n < 26; n++) {
+      const x = rnd() * 512;
+      ctx.beginPath(); ctx.moveTo(x, 0);
+      ctx.bezierCurveTo(x + 8, 170, x - 8, 340, x + 4, 512); ctx.stroke();
+    }
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.strokeRect(16, 16, 480, 480);
+    ctx.fillStyle = GOLD; ctx.textAlign = 'left';
+    ctx.font = '600 38px Georgia, serif';
+    ctx.fillText('NIGHT HOTEL', 48, 84);
+    ctx.fillRect(48, 106, 300, 3);
+    ctx.font = '30px Georgia, serif';
     const rows = [
       ['1F', 'Grand Lobby'], ['1F', 'Reception'], ['1F', 'Which Shoji'],
       ['2F', 'Reading Corner'], ['2F', 'Guest Rooms']
     ];
     rows.forEach(([floor, name], i) => {
       const y = 176 + i * 62;
-      ctx.fillStyle = '#c6a36a'; ctx.fillText(floor, 64, y);
-      ctx.fillStyle = '#e8e0ce'; ctx.fillText(name, 150, y);
+      ctx.fillStyle = GOLD; ctx.fillText(floor, 48, y);
+      ctx.fillStyle = '#e8e0ce'; ctx.fillText(name, 128, y);
     });
+    // 縦書きの木札。
+    ctx.fillStyle = '#d9c49a'; ctx.fillRect(404, 44, 64, 424);
+    ctx.strokeStyle = '#8a6a3c'; ctx.lineWidth = 2; ctx.strokeRect(404, 44, 64, 424);
+    ctx.fillStyle = '#3a2a20'; ctx.textAlign = 'center';
+    ctx.font = '600 44px "Hiragino Mincho ProN", "Yu Mincho", serif';
+    '館内案内'.split('').forEach((ch, i) => { ctx.fillText(ch, 436, 128 + i * 96); });
   }) });
   const directoryHolder = new THREE.Group();
   directoryHolder.position.set(directory.x, directory.y, directory.z);
@@ -661,10 +879,10 @@ export function createGrandLobby(roomGroup) {
   // 下階の窓はメザニンの下にあるが、北壁の奥壁として燭台と合わせて成立させる。
   // カーテンロッドは梁底（y=2.44）より下に収め、梁と干渉させない。
   for (const x of [-1.25, 1.25]) {
-    box(x, 1.8, 5.745, 0.09, 0.34, 0.03, bronze, false, false, northWall);
-    rod(x, 1.72, 5.675, 0.05, 0.02, 0.05, bronze, 16, northWall);
-    box(x, 1.71, 5.715, 0.02, 0.02, 0.08, bronze, false, false, northWall);
-    rod(x, 1.83, 5.675, 0.075, 0.05, 0.17, lamp, 20, northWall);
+    // 燭台は壁付けの行灯（木枠＋和紙面）。切り抜きグループは北壁。
+    box(x, 1.82, 5.76, 0.07, 0.4, 0.03, walnut, false, false, northWall);
+    box(x, 1.66, 5.7, 0.03, 0.03, 0.14, walnut, false, false, northWall);
+    andon(x, 1.86, 5.66, 0.2, 0.34, northWall);
     // 燭台の実光。メザニン下面と梁が真っ黒に潰れないよう弱く照らす。
     const sconceLight = new THREE.PointLight(0xffc98a, 2.2, 4.5, 2);
     sconceLight.position.set(x, 1.95, 5.35);
@@ -759,9 +977,13 @@ export function createGrandLobby(roomGroup) {
     box(cx, FY - 0.005, cz, w, 0.03, d, floorWood);
     // 下面は真っ黒に潰れない中間色。梁はそれより一段濃くして構造を見せる。
     box(cx, FY - 0.22, cz, w, 0.08, d, beamWood);
-    // 下面の梁
+    // 下面の梁と、それに直交する格子桟（格子天井らしく）。
+    // 桟の底は梁底（FY-0.36）に揃え、天井判定は変えない。
     for (let bx = f.minX + 0.4; bx < f.maxX - 0.2; bx += 0.8) {
       box(bx, FY - 0.31, cz, 0.14, 0.1, d, walnut);
+    }
+    for (let bz = f.minZ + 0.4; bz < f.maxZ - 0.2; bz += 0.8) {
+      box(cx, FY - 0.335, bz, w, 0.05, 0.09, walnut);
     }
   }
   // 2階の開いた縁すべての手すり。階段の勾配手すりと同じ経路ビルダー・同じ意匠
@@ -824,8 +1046,9 @@ export function createGrandLobby(roomGroup) {
     seats.push(seat);
     upperChair(seat.x, seat.wz, side);
   }
-  rod(upper.reading.lampX, FY + 0.75, upper.reading.lampZ, 0.03, 0.05, 1.5, bronze, 10);
-  rod(upper.reading.lampX, FY + 1.58, upper.reading.lampZ, 0.13, 0.2, 0.24, lamp, 20);
+  box(upper.reading.lampX, FY + 0.025, upper.reading.lampZ, 0.3, 0.05, 0.3, walnut);
+  rod(upper.reading.lampX, FY + 0.62, upper.reading.lampZ, 0.02, 0.024, 1.15, walnut, 10);
+  andon(upper.reading.lampX, FY + 1.42, upper.reading.lampZ, 0.3, 0.44);
   colliders.push({
     minX: upper.reading.lampX - 0.15, maxX: upper.reading.lampX + 0.15,
     minZ: upper.reading.lampZ - 0.15, maxZ: upper.reading.lampZ + 0.15,
