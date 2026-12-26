@@ -33,8 +33,8 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.match(main, /defaultModels: nightHotelAvatars/);
   assert.match(main, /import avatarCustomize, \{ lang as avatarCustomizeLang \} from 'metaroom\/plugins\/avatar-customize\/index\.js'/);
   assert.match(main, /avatarCustomizeLang/);
-  assert.match(main, /import emoteCustomize, \{ lang as emoteCustomizeLang \} from 'metaroom\/plugins\/emote-customize'/);
-  assert.match(main, /import expressionCustomize, \{ lang as expressionCustomizeLang \} from 'metaroom\/plugins\/expression-customize'/);
+  assert.match(main, /import emoteCustomize, \{ lang as emoteCustomizeLang \} from 'metaroom\/plugins\/emote-customize\/index\.js'/);
+  assert.match(main, /import expressionCustomize, \{ lang as expressionCustomizeLang \} from 'metaroom\/plugins\/expression-customize\/index\.js'/);
   assert.match(main, /import surprised, \{ lang as surprisedLang \} from '\.\.\/plugins\/surprised\/index\.js'/);
   assert.match(main, /surprisedLang/);
   assert.doesNotMatch(main, /import\s+menuPlugin|host\.use\(menuPlugin/,
