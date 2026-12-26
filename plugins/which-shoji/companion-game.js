@@ -427,7 +427,7 @@ export function createShojiCompanion({ session, world, paused, join, leave, part
             shelterMotion = { spot: shelter, entering: true, elapsed: 0 };
             return animateShelter();
           }
-          return intent({ fixed: { ...shelter.position, yaw: body.heading }, busy: true });
+          return intent({ fixed: { ...shelter.position, yaw: body.heading, ignore: shelter.collider ? [shelter.collider] : [] }, busy: true });
         }
         if (hard && stalled(`hide:${shelterKey(shelter)}`, body, dt)) { refuge = null; return explore(false, Boolean(e)); }
         return go(shelter.target, { busy: true, run: true, reach: .45, accept: p => reachable(p, shelter.target, .45) });
