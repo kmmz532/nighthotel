@@ -8,6 +8,7 @@ import { prepareRemoteAvatar } from '@metaroom/avatar/avatar-remote.js';
 import { createAvatarTextures } from '@metaroom/avatar/avatar-textures.js';
 import { createControllerFactory } from 'metaroom/avatar/avatar-controller.js';
 import { createDefaultAvatars } from 'metaroom/avatar/default-avatars.js';
+import { createAppearanceProvider } from 'metaroom/avatar/appearance-model.js';
 import { createOverheadAnchor } from 'metaroom/avatar/overhead-anchor.js';
 import { headLookToward, rigHipY } from 'metaroom/avatar/pose.js';
 import { clearLine, findPath, freeSpotNear, START_CLEARANCE } from './path.js';
@@ -30,9 +31,12 @@ const turn = (from, to) => wrapAngle(to - from);
 
 export function createBody({ id, scene, camera, player, renderer, models, appearance, onStep, expressionFor = () => ({}), hooks = null, registries = null }) {
   const textures = createAvatarTextures({ anisotropy: () => renderer.capabilities.getMaxAnisotropy() });
+  // AI仲間は通常プレイヤーとは別のアバタープールを持つため、衣装の初期状態も独立して適用する。
+  // カスタマイズプラグインが未登録でも、VRM定義の標準衣装だけは必ず反映する。
+  const fallbackAppearance = createAppearanceProvider(() => {});
   const avatars = createDefaultAvatars({
     models,
-    appearance,
+    appearance: () => appearance?.() ?? fallbackAppearance,
     prepare: () => ({ textures, anisotropy: renderer.capabilities.getMaxAnisotropy() })
   });
   let steering = null; // 今のフレームの { intent, boxes, bounds }
