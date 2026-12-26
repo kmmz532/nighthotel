@@ -469,7 +469,6 @@ export function createGrandLobby(roomGroup) {
   book(reception.x - 0.35, 0.86, reception.z, 0.36, 0.26, material(0x6d2c32));
   const bell = new THREE.Group();
   bell.name = 'grand-lobby-reception-bell';
-  bell.userData.moving = true;
   bell.position.set(reception.bellX, 0, reception.bellZ);
   group.add(bell);
   rod(0, 0.87, 0, 0.07, 0.075, 0.02, dark, 24, bell);
@@ -1320,7 +1319,7 @@ export function createGrandLobby(roomGroup) {
   mergeStaticMeshes([group], new Set());
   const surfaceAt = grandLobbySurfaceAt;
   return {
-    colliders, seats, surfaceAt, bell, entrance,
+    colliders, seats, surfaceAt, entrance,
     cameraCutaway: { parts: cameraCutaways, roof: { object: roofRoot, cameraHeight: 2.7 } }
   };
 }
