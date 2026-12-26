@@ -21,6 +21,7 @@ import { DISPLAY_POT_SLOT } from '../../rooms/which-shoji/display-pot.js';
 import { isContainer, searchInteraction, searchNode } from '../../rooms/which-shoji/container-contents.js';
 import { visitShojiReception } from './entry.js';
 import { createPassage } from './passage.js';
+import { createDoorApproach } from './approach.js';
 import { threatWarningSound } from '../night-hotel/api/sound.js';
 import { slideUrl } from './sound.js';
 import { ENTRANCE_OPENING_X } from '../../rooms/which-shoji/entrance.js';
@@ -240,6 +241,32 @@ export default function whichShoji() {
       const passage = createPassage({ walkTo: stage.walkTo, reach: handle => playReach(player, handle),
         face: stage.face,
         sound: at => sound.play('shoji-slide', .6, undefined, at) });
+      // Triggering the door from a distance walks to the standing point in
+      // front of it first; the portal (and its sliding animation) only
+      // starts on arrival. The walk respects colliders, manual movement
+      // input cancels it, and a time cap proceeds anyway if it gets stuck.
+      let doorApproachStartedAt = 0;
+      const doorApproach = createDoorApproach({
+        position: () => player.group.position,
+        walkTo: (target, dt) => {
+          stage.walkTo(target, dt, 2.15);
+          player.movement.resolveCollisions(player.group.position, 0);
+          return Math.hypot(target.x - player.group.position.x, target.z - player.group.position.z) < 0.05;
+        }
+      });
+      const startDoorApproach = (id, target, yaw) => {
+        if (portal.canUse(id)) { portal.use(id); return; }
+        doorApproachStartedAt = performance.now();
+        doorApproach.start({
+          target,
+          arrive: timedOut => {
+            // Stuck somewhere on the way: put the visitor at the door and
+            // let the passage play from there rather than hanging.
+            if (timedOut) stage.place(target, yaw);
+            portal.use(id);
+          }
+        });
+      };
       // A hand reaches out first, and the action follows when it arrives.
       let pending = null, hiding = null, coveredShelter = null;
       const occupiedShelter = () => active() && coveredShelter && coveredShelter.run === run && !localFailure() &&
@@ -348,9 +375,9 @@ export default function whichShoji() {
           return true;
         }
       });
-      hooks.filter('player:walking', walking => walking || passage.walking() || Boolean(hiding?.closetFrame?.walking || pending?.walk));
-      hooks.guard('action:find', () => !active() || !pending && !hiding);
-      hooks.filter('render:rate', rate => outer()?.moving() || passage.walking() || active() && (pending || hiding || world.entrance()?.moving() || world.doorsMoving()) ? Math.max(rate, 60) : rate);
+      hooks.filter('player:walking', walking => walking || passage.walking() || doorApproach.active() || Boolean(hiding?.closetFrame?.walking || pending?.walk));
+      hooks.guard('action:find', () => !doorApproach.active() && (!active() || !pending && !hiding));
+      hooks.filter('render:rate', rate => outer()?.moving() || passage.walking() || doorApproach.active() || active() && (pending || hiding || world.entrance()?.moving() || world.doorsMoving()) ? Math.max(rate, 60) : rate);
       const inward = portal.add({
         id: 'which-shoji-entrance', rooms: ['room', SHOJI_ROOM], anchor: GATE,
         reach: 1.3, teleport: true, name: 'Which Shoji', verb: () => t('shoji.enter'),
@@ -366,6 +393,50 @@ export default function whichShoji() {
         prepare: passage.leave(world.entrance, INSIDE, INSIDE_DOOR), finish: passage.arrive(outer, RETURN) });
       const finish = leave('which-shoji-exit', world.exitAnchor,
         () => Boolean(run?.ready));
+      // The same door prompt from further away: walk to the door first,
+      // then start the portal. Within reach the portal's own prompt wins
+      // and starts the passage immediately, as before.
+      context.register('interactable', 'which-shoji-door-approach', {
+        action() {
+          if (doorApproach.active() || portal.isUsing()) return null;
+          if (portal.room() === 'room') return {
+            target: GATE, reach: 9, approach: false,
+            verb: t('shoji.enter'), name: 'Which Shoji',
+            available: () => portal.canApproach('which-shoji-entrance'),
+            run: () => startDoorApproach('which-shoji-entrance', OUTSIDE,
+              Math.atan2(LOBBY_DOOR.x - OUTSIDE.x, LOBBY_DOOR.z - OUTSIDE.z))
+          };
+          if (active() && currentRoom() === 0) return {
+            target: ENTRY, reach: 9, approach: false,
+            verb: t('shoji.leave'), name: 'ホテルロビー',
+            available: () => portal.canApproach('which-shoji-back'),
+            run: () => startDoorApproach('which-shoji-back', INSIDE,
+              Math.atan2(INSIDE_DOOR.x - INSIDE.x, INSIDE_DOOR.z - INSIDE.z))
+          };
+          return null;
+        }
+      });
+      context.register('movement', 'which-shoji-door-approach', {
+        active: () => doorApproach.active(),
+        update(dt) {
+          if (portal.isUsing() || player.sitState.active || player.movement.isProne() ||
+              player.movement.jump.active || player.group.position.y !== 0) {
+            doorApproach.cancel();
+            return false;
+          }
+          return doorApproach.update(dt);
+        }
+      });
+      // Manual movement takes over from the approach walk. A short grace
+      // period keeps a stick still held from the trigger tap from
+      // cancelling the walk in its first frames.
+      hooks.filter('input:move', move => {
+        if (doorApproach.active() && performance.now() - doorApproachStartedAt > 400 &&
+            (Math.abs(move.forward ?? 0) > 0.12 || Math.abs(move.right ?? 0) > 0.12)) {
+          doorApproach.cancel();
+        }
+        return move;
+      });
       hooks.on('portal:enter', ({ id }) => {
         if (id === 'which-shoji-entrance') enterReception();
         if (id === 'which-shoji-exit') act('finish').then(({ ok }) => { if (ok) { receiveRun(); sound.stop(); sound.play('success', .6); openResult(); } });
