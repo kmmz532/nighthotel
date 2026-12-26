@@ -8,6 +8,19 @@ if (!expressions) {
   );
 }
 
+// Static slider definitions are not part of the script bundle's public bridge,
+// but Metaroom plugins extend this shared list (face-effects.js).
+export const EXPRESSION_PARTS = [
+  { id: 'winkRight', vrm: 'blinkRight', group: 'eyes' },
+  ...['eyeSmile', 'eyeAngry', 'eyeJito', 'eyeWide'].map((id) => ({ id, vrm: id, group: 'eyes' })),
+  ...['browUp', 'browDown', 'browSad', 'browAngry'].map((id) => ({ id, vrm: id, group: 'brows' })),
+  { id: 'mouthI', vrm: 'ih', group: 'mouth' },
+  { id: 'mouthU', vrm: 'ou', group: 'mouth' },
+  { id: 'mouthE', vrm: 'ee', group: 'mouth' },
+  { id: 'mouthO', vrm: 'oh', group: 'mouth' },
+  ...['mouthSmile', 'mouthGrin', 'mouthFrown', 'mouthTriangle', 'cheekPuff'].map((id) => ({ id, vrm: id, group: 'mouth' }))
+];
+
 export const adjustableExpressions = expressions.adjustableExpressions;
 export const availableExpressions = expressions.availableExpressions;
 export const CUSTOM_EXPRESSION = expressions.CUSTOM_EXPRESSION;
