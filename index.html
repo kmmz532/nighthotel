@@ -6,13 +6,13 @@
     <meta name="theme-color" content="#171b24" />
     <meta name="description" content="Night Hotel と Which Shoji を遊べる Metaroom ワールド" />
     <title>Night Hotel</title>
-    <script src="./error-log.js?v=72e492ffb3f904134fa52f1c9172796f760b637c"></script>
-    <link rel="stylesheet" href="https://kmmz.jp/metaroom/metaroom.min.css?v=352fde6dbb14c6913eb59df202a334afc7282a7b" />
+    <script src="./error-log.js?v=17b9727597ec8fe47c040fb9bef31720f567d75e"></script>
+    <link rel="stylesheet" href="https://kmmz.jp/metaroom/metaroom.min.css?v=17b9727597ec8fe47c040fb9bef31720f567d75e" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/ui/side-dialog.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/plugins/avatar-customize/style.css" />
-    <link rel="stylesheet" href="./plugins/night-hotel/style.css?v=72e492ffb3f904134fa52f1c9172796f760b637c" />
-    <link rel="stylesheet" href="./plugins/night-hotel/fonts.css?v=72e492ffb3f904134fa52f1c9172796f760b637c" />
-    <link rel="stylesheet" href="./plugins/which-shoji/style.css?v=72e492ffb3f904134fa52f1c9172796f760b637c" />
+    <link rel="stylesheet" href="./plugins/night-hotel/style.css?v=17b9727597ec8fe47c040fb9bef31720f567d75e" />
+    <link rel="stylesheet" href="./plugins/night-hotel/fonts.css?v=17b9727597ec8fe47c040fb9bef31720f567d75e" />
+    <link rel="stylesheet" href="./plugins/which-shoji/style.css?v=17b9727597ec8fe47c040fb9bef31720f567d75e" />
     <script type="importmap">
       {
         "imports": {
@@ -38,13 +38,13 @@
   </head>
   <body>
     <div id="canvas-container"></div>
-    <script src="https://kmmz.jp/metaroom/metaroom.min.js?v=352fde6dbb14c6913eb59df202a334afc7282a7b"></script>
-    <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=352fde6dbb14c6913eb59df202a334afc7282a7b"></script>
+    <script src="https://kmmz.jp/metaroom/metaroom.min.js?v=17b9727597ec8fe47c040fb9bef31720f567d75e"></script>
+    <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=17b9727597ec8fe47c040fb9bef31720f567d75e"></script>
     <script type="module" data-entry="./src/main.js">
       const start = async () => {
         if ('serviceWorker' in navigator) {
           try {
-            await navigator.serviceWorker.register('./sw.js?v=72e492ffb3f904134fa52f1c9172796f760b637c', {
+            await navigator.serviceWorker.register('./sw.js?v=17b9727597ec8fe47c040fb9bef31720f567d75e', {
               scope: './',
               updateViaCache: 'none'
             });
@@ -54,7 +54,7 @@
           }
         }
 
-        await import('./src/main.js?v=72e492ffb3f904134fa52f1c9172796f760b637c');
+        await import('./src/main.js?v=17b9727597ec8fe47c040fb9bef31720f567d75e');
       };
 
       start().catch((error) => {
