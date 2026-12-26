@@ -17,6 +17,7 @@ test('ブラウザー用 Import Map が必要な依存関係を解決する', ()
     'idb', 'qrcode-generator', 'peerjs', 'fflate', '@pixiv/three-vrm', 'metaroom/ui/side-dialog.js',
     'metaroom/plugins/player-control', 'metaroom/plugins/stairs', 'metaroom/plugins/avatar-customize/', 'metaroom/static-batch.js'
   ]) assert.ok(imports[name], 'Import Map に ' + name + ' が必要');
+  assert.equal(imports['@metaroom/avatar/avatar-expression-state.js'], './vendor/metaroom/avatar-expression-state.js', 'Core Script版と外部プラグインで表情状態を共有する');
 });
 
 test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Modulesを起動する', async () => {
@@ -50,7 +51,7 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.match(main, /const player = Metaroom\.createPlayer\(app,/);
   assert.doesNotMatch(main, /host\.plugins\.get\('player-control'\)/, 'カスタマイズには createPlayer の戻り値を渡す');
   assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(nightHotelLobby())'), 'context.player を使うロビーは createPlayer の後に登録する');
-  assert.match(html, /metaroom\.min\.js/);
+  assert.match(html, /metaroom\\.min\\.js\\?v=[a-f0-9]{40}/, '共有表情APIを含むScript版Coreをキャッシュ更新付きで読む');
   assert.doesNotMatch(main, /host\.use\((?:stairs|emotes)\(/, 'script版の既定プラグインを二重登録しない');
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(aiCompanion('));
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(portal('));
@@ -96,7 +97,8 @@ test('起動エントリーから辿れる相対ES Modulesがすべて存在す�
   const pending = [
     resolve(root, 'src/main.js'),
     resolve(root, 'vendor/metaroom/avatar-customize/index.js'),
-    resolve(root, 'vendor/metaroom/side-dialog.js')
+    resolve(root, 'vendor/metaroom/side-dialog.js'),
+    resolve(root, 'vendor/metaroom/avatar-expression-state.js')
   ];
   const pattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]/g;
   while (pending.length) {
