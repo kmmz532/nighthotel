@@ -1,60 +1,30 @@
 name: CI
-
+# 公開はPagesがmainのルートから行う。ここでは、公開する内容が正しいことだけを確認する
 on:
   push:
     branches: [main]
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: 依存関係をインストール
-        run: npm install --no-audit --no-fund
-      - name: 単体テスト
-        run: npm test
-      - name: Lint
-        run: npm run lint
-      - name: 必須ファイルを確認
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: dist/ が src/ と一致することを確認
         run: |
-          test -f index.html
-          test -f src/main.js
-          test -f rooms/night-hotel/index.js
-          test -f rooms/which-shoji/index.js
-          test -f plugins/night-hotel/index.js
-          test -f plugins/which-shoji/index.js
-          test -f plugins/night-hotel/assets/loop-ambient.mp3
-          test -f plugins/which-shoji/assets/loop-ryokan-reception.mp3
-
-  update-cache-version:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - name: デプロイバージョンを更新
+          npm run build
+          git diff --exit-code --stat -- dist index.html || { echo "::error::npm run build の結果をコミットしてください"; exit 1; }
+      - name: index.html を直接開いて起動することを確認
+        timeout-minutes: 8
+        run: npm run verify
         env:
-          BUILD_SHA: ${{ github.sha }}
-        run: |
-          sed -E -i "s/(\\?v=)[a-f0-9]{40}/\\1$BUILD_SHA/g" index.html
-          sed -E -i "s/(const BUILD_VERSION = ')[a-f0-9]{40}(';)/\\1$BUILD_SHA\\2/" sw.js
-          if git diff --quiet -- index.html sw.js; then
-            echo "キャッシュバージョンに変更はありません"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html sw.js
-          git commit -m "chore: update cache version [skip ci]"
-          git push origin HEAD:main
+          # GPUがないため、ソフトウェアで描画する
+          CHROME_FLAGS: --use-angle=swiftshader --enable-unsafe-swiftshader

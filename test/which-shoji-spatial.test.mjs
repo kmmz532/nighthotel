@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createShojiPlan, ROOM_COUNT, ROOM_DEPTH, SHOJI_ORIGIN, roomCentre } from '../rooms/which-shoji/layout.js';
-import { createShojiRun } from '../plugins/which-shoji/game.js';
-import { createShojiSpatialMap, shojiChestLayout } from '../rooms/which-shoji/spatial.js';
+import { createShojiPlan, ROOM_COUNT, ROOM_DEPTH, SHOJI_ORIGIN, roomCentre } from '../src/rooms/which-shoji/layout.js';
+import { createShojiRun } from '../src/plugins/which-shoji/game.js';
+import { createShojiSpatialMap, shojiChestLayout } from '../src/rooms/which-shoji/spatial.js';
 
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 1e-7;
 const overlaps = (a, b) => Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) > 1e-6 &&

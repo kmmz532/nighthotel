@@ -3,15 +3,15 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import {
   GRAND_LOBBY_LAYOUT as L, grandLobbySurfaceAt, isWalkableSupport
-} from '../rooms/grand-lobby/layout.js';
-import { LOBBY_FLOOR_Y as FY, STAIR } from '../rooms/grand-lobby/second-floor.js';
+} from '../src/rooms/grand-lobby/layout.js';
+import { LOBBY_FLOOR_Y as FY, STAIR } from '../src/rooms/grand-lobby/second-floor.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
 // 監査問題8〜10: 窓・燭台の切り抜き所属と意匠統一、テクスチャ尺度、
 // 座席高さ・支持面・天井・足音・建具の小物。
 test('north wall windows and sconces belong to the cutaway and share one design', async () => {
-  const lobby = await read('../rooms/grand-lobby/index.js');
+  const lobby = await read('../src/rooms/grand-lobby/index.js');
   // 上下階とも同じ windowUnit で、北壁コメントが実態と合っている。
   assert.match(lobby, /const windowUnit = \(x, centerY\) => \{/);
   assert.match(lobby, /windowUnit\(x, 1\.65\)/);
@@ -31,10 +31,10 @@ test('north wall windows and sconces belong to the cutaway and share one design'
 
 test('grand lobby textures use the shared real-scale surfaces and a wood floor', async () => {
   const [lobby, readme] = await Promise.all([
-    read('../rooms/grand-lobby/index.js'),
-    read('../rooms/grand-lobby/README.md')
+    read('../src/rooms/grand-lobby/index.js'),
+    read('../src/rooms/grand-lobby/README.md')
   ]);
-  assert.match(lobby, /import \{ surface, surfaceUV \} from '\.\.\/surfaces\.js';/);
+  assert.match(lobby, /import \{ surface, surfaceUV \} from '\.\.\/shared\/surfaces\.js';/);
   assert.match(lobby, /if \(mat\.userData\?\.surface\) surfaceUV\(geometry, mat\);/);
   // 階段・手すりのメートルUVにはタイル寸法の逆数を repeat に入れる。
   assert.match(lobby, /clone\.repeat\.set\(1 \/ tile\[0\], 1 \/ tile\[1\]\);/);
@@ -67,7 +67,7 @@ test('seat heights match cushion tops and only walkable surfaces support', async
     { id: 'lobby-mezzanine' }         // topY なし
   ]) assert.equal(isWalkableSupport(collider), false, JSON.stringify(collider));
 
-  const plugin = await read('../plugins/nighthotel-lobby/index.js');
+  const plugin = await read('../src/plugins/nighthotel-lobby/index.js');
   assert.match(plugin, /supports: \(\) => colliders\.filter\(isWalkableSupport\)/);
   // ceilingAt はスラブ底 2.62 ではなく梁底 2.44 に合わせる。
   assert.equal(L.beamBottomY, FY - 0.36);
@@ -89,7 +89,7 @@ test('footstep surface covers the runner and upper rugs, wood elsewhere', () => 
 });
 
 test('which shoji entrance is not scaled down', async () => {
-  const lobby = await read('../rooms/grand-lobby/index.js');
+  const lobby = await read('../src/rooms/grand-lobby/index.js');
   assert.doesNotMatch(lobby, /entrance\.root\.scale\.y/);
   // 建具高 2.52 は開口高 2.62 に収まり、入口はメザニンの下ではない。
   assert.ok(2.52 < L.shojiEntry.height);

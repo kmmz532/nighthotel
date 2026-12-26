@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { decisionBudget, decisionContextRejection } from '../plugins/ai-companion/decision-policy.js';
-import { allowedActions, decisionMessages, parseDecision } from '../plugins/ai-companion/decision.js';
-import { createBrain } from '../plugins/ai-companion/brain.js';
+import { decisionBudget, decisionContextRejection } from '../src/plugins/ai-companion/decision-policy.js';
+import { allowedActions, decisionMessages, parseDecision } from '../src/plugins/ai-companion/decision.js';
+import { createBrain } from '../src/plugins/ai-companion/brain.js';
 
 test('autonomous reasoning is independent and danger always uses a fast bounded decision', () => {
   assert.deepEqual(decisionBudget('fast','free',true,false), { reasoning:false,maxNewTokens:24,timeoutMs:10000,retry:false });

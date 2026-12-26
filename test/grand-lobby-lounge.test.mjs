@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { GRAND_LOBBY_LAYOUT as L, grandLobbySurfaceAt } from '../rooms/grand-lobby/layout.js';
-import { STAIR } from '../rooms/grand-lobby/second-floor.js';
+import { GRAND_LOBBY_LAYOUT as L, grandLobbySurfaceAt } from '../src/rooms/grand-lobby/layout.js';
+import { STAIR } from '../src/rooms/grand-lobby/second-floor.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const rect = (x, z, w, d) => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
@@ -116,7 +116,7 @@ test('wall decor hangs on its wall inside the matching cutaway group', async () 
   // 案内板は階段レーンの南端より南（入口側）にある。
   assert.ok(directory.z < STAIR.southEdge);
 
-  const lobby = await read('../rooms/grand-lobby/index.js');
+  const lobby = await read('../src/rooms/grand-lobby/index.js');
   // 壁掛け物はその壁の切り抜きグループに入れる（壁だけ消えて浮かない）。
   assert.match(lobby, /keyBoardMat, false, false, southWallWest\)/);
   assert.match(lobby, /eastWall\.add\(clockHolder\)/);
@@ -128,7 +128,7 @@ test('wall decor hangs on its wall inside the matching cutaway group', async () 
 });
 
 test('night sky windows, sconce light and underside tone are shared', async () => {
-  const lobby = await read('../rooms/grand-lobby/index.js');
+  const lobby = await read('../src/rooms/grand-lobby/index.js');
   // 夜景テクスチャは一度だけ作って上下階の windowUnit で共有する。
   assert.equal(lobby.match(/const nightGlass =/g).length, 1);
   assert.match(lobby, /const glass = nightGlass;/);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { bevelledBox, cushionGeometry, turnedGeometry } from 'metaroom/shapes.js';
-import { slopeUV, surfaceUV } from '../rooms/surfaces.js';
+import { slopeUV, surfaceUV } from '../src/rooms/shared/surfaces.js';
 
 const tiled = (tile, grain) => ({ userData: { surface: { kind: 'test', tile, grain } } });
 // The span of the UVs over the vertices that pass.

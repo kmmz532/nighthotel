@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeDecisionHistory } from '../plugins/ai-companion/decision-trace.js';
+import { summarizeDecisionHistory } from '../src/plugins/ai-companion/decision-trace.js';
 
 test('summary keeps input facts, selections, retries and outcomes without repeating prompts', () => {
   const trace = [{

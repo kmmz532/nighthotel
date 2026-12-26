@@ -4,14 +4,14 @@ import * as THREE from 'three';
 import {
   clockAngles, createGlobeSpin, hasBlackKeyAfter, pianoKeyDips,
   PIANO_MELODY, PIANO_WHITE_KEYS, whiteKeyIndexForMidi
-} from '../rooms/grand-lobby/props-motion.js';
+} from '../src/rooms/grand-lobby/props-motion.js';
 import {
   BELL_DURATION_SECONDS, BELL_FUNDAMENTAL_HZ, BELL_PARTIALS, BELL_SAMPLE_RATE,
   createReceptionBellUrl
-} from '../plugins/nighthotel-lobby/bell-sound.js';
-import { createPianoUrl, midiToHz, PIANO_DURATION_SECONDS } from '../plugins/nighthotel-lobby/piano-sound.js';
-import { createEntrance } from '../rooms/which-shoji/entrance.js';
-import { createPassage } from '../plugins/which-shoji/passage.js';
+} from '../src/plugins/nighthotel-lobby/bell-sound.js';
+import { createPianoUrl, midiToHz, PIANO_DURATION_SECONDS } from '../src/plugins/nighthotel-lobby/piano-sound.js';
+import { createEntrance } from '../src/rooms/which-shoji/entrance.js';
+import { createPassage } from '../src/plugins/which-shoji/passage.js';
 
 const decodeWav = (url) => {
   const bytes = Buffer.from(url.split(',')[1], 'base64');

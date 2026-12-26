@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRun, difficultyOf, validSnapshot, warningTime, searchHintDelay, hasRoomBit, checkpoint, checkpointsFor } from '../plugins/night-hotel/game.js';
-import { roomPositions } from '../rooms/night-hotel/room-plan.js';
-import {loadCheckpoints, saveCheckpoint} from '../plugins/night-hotel/save.js';
-import {createResult, bestResult} from '../plugins/night-hotel/results.js';
-import {threatWarningLight, threatWarningSound} from '../plugins/night-hotel/api/sound.js';
+import { createRun, difficultyOf, validSnapshot, warningTime, searchHintDelay, hasRoomBit, checkpoint, checkpointsFor } from '../src/plugins/night-hotel/game.js';
+import { roomPositions } from '../src/rooms/night-hotel/room-plan.js';
+import {loadCheckpoints, saveCheckpoint} from '../src/plugins/night-hotel/save.js';
+import {createResult, bestResult} from '../src/plugins/night-hotel/results.js';
+import {threatWarningLight, threatWarningSound} from '../src/plugins/night-hotel/api/sound.js';
 
 test('difficulty changes only at reception and is shared in snapshots',()=>{
  const run=createRun(42,'host');

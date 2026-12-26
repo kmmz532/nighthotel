@@ -1,0 +1,9 @@
+{
+  "lobby.bell": "受付ベル",
+  "lobby.bell.ring": "鳴らす",
+  "lobby.piano": "グランドピアノ",
+  "lobby.pianoMidi": "グランドピアノ（MIDI接続中）",
+  "lobby.piano.play": "弾く",
+  "lobby.globe": "地球儀",
+  "lobby.globe.spin": "回す"
+}

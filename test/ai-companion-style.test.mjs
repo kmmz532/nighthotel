@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createBody } from '../plugins/ai-companion/body.js';
-import { readOrder } from '../plugins/ai-companion/orders.js';
-import { createStyle, DEFAULT_STYLE } from '../plugins/ai-companion/style.js';
-import { createTricks } from '../plugins/ai-companion/tricks.js';
+import { createBody } from '../src/plugins/ai-companion/body.js';
+import { readOrder } from '../src/plugins/ai-companion/orders.js';
+import { createStyle, DEFAULT_STYLE } from '../src/plugins/ai-companion/style.js';
+import { createTricks } from '../src/plugins/ai-companion/tricks.js';
 
 test('the four lobby styles are read from chat and auto is the default', () => {
   assert.equal(DEFAULT_STYLE, 'auto');

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { GRAND_LOBBY_LAYOUT as L } from '../rooms/grand-lobby/layout.js';
-import { STAIR, MEZZANINE, LANDING } from '../rooms/grand-lobby/second-floor.js';
+import { GRAND_LOBBY_LAYOUT as L } from '../src/rooms/grand-lobby/layout.js';
+import { STAIR, MEZZANINE, LANDING } from '../src/rooms/grand-lobby/second-floor.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const rect = (x, z, w, d) => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
@@ -151,7 +151,7 @@ test('upper gaps hold the globe and ueki without blocking the mezzanine', async 
   assert.ok(reachable(entry, [sp.globe.x - 0.9, sp.globe.z]), 'landing entry to globe');
   assert.ok(reachable(entry, [sp.upperUeki.x, sp.upperUeki.z - 0.85]), 'landing entry to upper ueki');
 
-  const lobby = await read('../rooms/grand-lobby/index.js');
+  const lobby = await read('../src/rooms/grand-lobby/index.js');
   // 旧植木の実装（放射状の葉16枚）が復活し、盆栽と併用されている。
   assert.match(lobby, /const ueki = \(x, z, seed, baseY = 0\)/);
   assert.match(lobby, /for \(let i = 0; i < 16; i\+\+\)/);

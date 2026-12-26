@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {availableTools,toolPrompt,parseAgentOutput,executeTool} from '../plugins/ai-companion/agent-tools.js';
-import {createActionPlan} from '../plugins/ai-companion/action-plan.js';
-import {createFearFace,fearWeights,fearFace} from '../plugins/surprised/scared-face.js';
+import {availableTools,toolPrompt,parseAgentOutput,executeTool} from '../src/plugins/ai-companion/agent-tools.js';
+import {createActionPlan} from '../src/plugins/ai-companion/action-plan.js';
+import {createFearFace,fearWeights,fearFace} from '../src/plugins/surprised/scared-face.js';
 
 test('tool calls are validated again at execution',()=>{
  let allowed=true,calls=0;

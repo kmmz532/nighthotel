@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { GRAND_LOBBY_LAYOUT as L } from '../rooms/grand-lobby/layout.js';
+import { GRAND_LOBBY_LAYOUT as L } from '../src/rooms/grand-lobby/layout.js';
 import {
   ENTRANCE_BEAM_BOTTOM_Y, ENTRANCE_HEIGHT, ENTRANCE_LEAF_CENTER_Y,
   ENTRANCE_LEAF_HEIGHT, ENTRANCE_LEAF_WIDTH, ENTRANCE_OPENING_X,
   ENTRANCE_POST_OUTER_X, ENTRANCE_THRESHOLD_BOTTOM_Y, ENTRANCE_WIDTH
-} from '../rooms/which-shoji/entrance.js';
+} from '../src/rooms/which-shoji/entrance.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const near = (actual, expected, label) =>
@@ -40,7 +40,7 @@ test('shoji entrance fits its opening without gaps', async () => {
   const leafBottom = ENTRANCE_LEAF_CENTER_Y - ENTRANCE_LEAF_HEIGHT / 2;
   assert.ok(leafBottom < ENTRANCE_THRESHOLD_BOTTOM_Y + 0.06, 'leaf bottom meets the threshold');
 
-  const lobby = await read('../rooms/grand-lobby/index.js');
+  const lobby = await read('../src/rooms/grand-lobby/index.js');
   assert.match(lobby, /const surround = L\.shojiSurround;/);
   assert.doesNotMatch(lobby, /entrance\.root\.scale/);
 });
@@ -57,7 +57,7 @@ test('north windows have real depth instead of a pasted picture', async () => {
   assert.ok(win.skyZ > win.farRoofZ + 0.05, 'sky behind the far rooftops');
   assert.ok(win.skyZ - win.glassZ >= 0.25, 'total window depth');
 
-  const lobby = await read('../rooms/grand-lobby/index.js');
+  const lobby = await read('../src/rooms/grand-lobby/index.js');
   // 北壁は窓開口を避けて組み立てている（全面一枚の壁に戻っていない）。
   assert.match(lobby, /const solidStrips = /);
   assert.doesNotMatch(lobby, /box\(0, ceiling \/ 2, side \* \(half \+ 0\.04\), half \* 2, ceiling/);

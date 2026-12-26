@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GRAND_LOBBY_LAYOUT as L, isUnderGrandMezzanine } from '../rooms/grand-lobby/layout.js';
-import { HOTEL_ENTRANCE } from '../rooms/grand-lobby/doorway.js';
+import { GRAND_LOBBY_LAYOUT as L, isUnderGrandMezzanine } from '../src/rooms/grand-lobby/layout.js';
+import { HOTEL_ENTRANCE } from '../src/rooms/grand-lobby/doorway.js';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
@@ -9,9 +9,9 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 test('Night Hotel keeps the 12 m lobby footprint and registers its own room interactions', async () => {
   const [main, plugin, lobby, shoji] = await Promise.all([
     read('../src/main.js'),
-    read('../plugins/nighthotel-lobby/index.js'),
-    read('../rooms/grand-lobby/index.js'),
-    read('../plugins/which-shoji/index.js')
+    read('../src/plugins/nighthotel-lobby/index.js'),
+    read('../src/rooms/grand-lobby/index.js'),
+    read('../src/plugins/which-shoji/index.js')
   ]);
   assert.deepEqual([L.minX, L.maxX, L.minZ, L.maxZ, L.ceiling], [-6, 6, -6, 6, 5.6]);
   assert.deepEqual(HOTEL_ENTRANCE, { x: 2.9, z: -5.99 });
@@ -37,7 +37,7 @@ test('Night Hotel keeps the 12 m lobby footprint and registers its own room inte
 });
 
 test('grand lobby furnishings sit against the 12 m walls and every seat approach is clear', async () => {
-  const plugin = await read('../plugins/nighthotel-lobby/index.js');
+  const plugin = await read('../src/plugins/nighthotel-lobby/index.js');
   assert.match(plugin, /approachDistance: seat\.approachDistance \?\? 0\.42/);
 
   // 接近点（metaroom seatFront と同じ式）が同じ階の家具コライダー内に入らない。
@@ -143,7 +143,7 @@ test('grand lobby furnishings sit against the 12 m walls and every seat approach
 });
 
 test('the relocated north mezzanine and stair supports fit inside the 12 m lobby', async () => {
-  const secondFloorText = await read('../rooms/grand-lobby/second-floor.js');
+  const secondFloorText = await read('../src/rooms/grand-lobby/second-floor.js');
   assert.equal(L.upperY, 2.8);
   assert.equal(L.staircase.steps, 24);
   assert.equal(L.staircase.position[0], 4.25);
@@ -226,9 +226,9 @@ test('mezzanine furnishings use both ends and the chandelier fits the 12 m room'
 
 test('reception bell plays a spatial shared chime without shaking the bell model', async () => {
   const [plugin, lobby, sound] = await Promise.all([
-    read('../plugins/nighthotel-lobby/index.js'),
-    read('../rooms/grand-lobby/index.js'),
-    read('../plugins/nighthotel-lobby/bell-sound.js')
+    read('../src/plugins/nighthotel-lobby/index.js'),
+    read('../src/rooms/grand-lobby/index.js'),
+    read('../src/plugins/nighthotel-lobby/bell-sound.js')
   ]);
   assert.match(plugin, /requires: \['stairs', 'audio'\]/);
   assert.match(plugin, /context\.plugin\('audio'\)/);

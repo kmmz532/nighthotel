@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { GRAND_LOBBY_LAYOUT as L } from '../rooms/grand-lobby/layout.js';
+import { GRAND_LOBBY_LAYOUT as L } from '../src/rooms/grand-lobby/layout.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
 // 点滅（zファイティング）: 同一平面に重なった面の組を数値で洗い出し、
 // 見える箇所は面同士に間隔を確保した。ここでは主要な組の間隔を検証する。
 test('coplanar faces that flickered are separated', async () => {
-  const lobby = await read('../rooms/grand-lobby/index.js');
+  const lobby = await read('../src/rooms/grand-lobby/index.js');
 
   // ホテル入口ドア上: 回廊側壁の前面が南壁前面（z=-6）と同一平面で、
   // ドア脇の縦帯（x=2.06..2.16 / 3.64..3.74、全高）が点滅していた。
@@ -41,7 +41,7 @@ test('coplanar faces that flickered are separated', async () => {
 
 // ピアノ: seatedOk が無いと座位中は操作候補から外れて座って弾けない。
 test('piano can be played while seated on the bench', async () => {
-  const plugin = await read('../plugins/nighthotel-lobby/index.js');
+  const plugin = await read('../src/plugins/nighthotel-lobby/index.js');
   const pianoAction = plugin.slice(plugin.indexOf("register('interactable', 'grand-lobby-piano'"));
   assert.match(pianoAction, /seatedOk: true/);
   // 演奏中は両手が鍵盤へ向く avatar-action も登録される。
@@ -63,8 +63,8 @@ test('piano can be played while seated on the bench', async () => {
 // 宿帳端末: 部屋の灯りが面とほぼ平行で当たらず真っ暗だったので発光させる。
 test('ledger terminal sign is emissive enough to read', async () => {
   const [materials, room] = await Promise.all([
-    read('../rooms/which-shoji/materials.js'),
-    read('../rooms/which-shoji/index.js')
+    read('../src/rooms/which-shoji/materials.js'),
+    read('../src/rooms/which-shoji/index.js')
   ]);
   assert.match(materials, /emissiveMap: map, emissiveIntensity: emissive/);
   assert.match(room, /makeSign\('宿帳', \{ emissive: \.55 \}\)/);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ambientLight } from '../plugins/night-hotel/api/sound.js';
-import { shojiLighting } from '../rooms/which-shoji/lighting.js';
+import { ambientLight } from '../src/plugins/night-hotel/api/sound.js';
+import { shojiLighting } from '../src/rooms/which-shoji/lighting.js';
 
 test('ordinary hotel rooms receive a modest lighting lift', () => {
   const base = {

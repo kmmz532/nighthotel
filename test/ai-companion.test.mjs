@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clearLine, findPath, freeSpotNear, isFree, safeGlideStep } from '../plugins/ai-companion/path.js';
-import { createBrain } from '../plugins/ai-companion/brain.js';
-import { deleteModel, MODEL, MODEL_PROFILES } from '../plugins/ai-companion/model.js';
-import { cleanReply, readOrder } from '../plugins/ai-companion/orders.js';
-import en from '../plugins/ai-companion/lang/en_us.json' with { type: 'json' };
-import ja from '../plugins/ai-companion/lang/ja_jp.json' with { type: 'json' };
+import { clearLine, findPath, freeSpotNear, isFree, safeGlideStep } from '../src/plugins/ai-companion/path.js';
+import { createBrain } from '../src/plugins/ai-companion/brain.js';
+import { deleteModel, MODEL, MODEL_PROFILES } from '../src/plugins/ai-companion/model.js';
+import { cleanReply, readOrder } from '../src/plugins/ai-companion/orders.js';
+import en from '../src/plugins/ai-companion/lang/en_us.json' with { type: 'json' };
+import ja from '../src/plugins/ai-companion/lang/ja_jp.json' with { type: 'json' };
 
 const bounds = { minX: -5, maxX: 5, minZ: -5, maxZ: 5 };
 test('paths go around obstacles and keep clearance on every segment', () => {

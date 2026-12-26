@@ -3,13 +3,13 @@ import test from 'node:test';
 import {
   createLivePianoKeys, pianoHandOffsets, pianoKeyPositionForMidi,
   pianoMelodyHandOffsets, PIANO_MELODY
-} from '../rooms/grand-lobby/props-motion.js';
+} from '../src/rooms/grand-lobby/props-motion.js';
 import {
   connectMidiInput, createPianoVoices, parseMidiMessage, pianoKeyboardNote
-} from '../plugins/nighthotel-lobby/piano-midi.js';
+} from '../src/plugins/nighthotel-lobby/piano-midi.js';
 import {
   midiToHz, pianoNoteUrl, pianoVelocityVolume
-} from '../plugins/nighthotel-lobby/piano-sound.js';
+} from '../src/plugins/nighthotel-lobby/piano-sound.js';
 
 // 奏者は南に座って北（+z）を向く。左腕は +x 側、右腕は -x 側。
 // 左手（低音側）が常に右手（高音側）より +x にあり、交差しないこと。

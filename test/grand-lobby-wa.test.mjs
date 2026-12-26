@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { GRAND_LOBBY_LAYOUT as L } from '../rooms/grand-lobby/layout.js';
-import { STAIR } from '../rooms/grand-lobby/second-floor.js';
+import { GRAND_LOBBY_LAYOUT as L } from '../src/rooms/grand-lobby/layout.js';
+import { STAIR } from '../src/rooms/grand-lobby/second-floor.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const rect = (x, z, w, d) => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
@@ -95,7 +95,7 @@ test('lattice screens flank the lounge without blocking routes or seat approache
 });
 
 test('wa details are built, shared and hung in cutaway groups', async () => {
-  const lobby = await read('../rooms/grand-lobby/index.js');
+  const lobby = await read('../src/rooms/grand-lobby/index.js');
   // 格子はテクスチャではなく実物の桟で組み、コライダーを持つ。
   assert.match(lobby, /const latticeScreen =/);
   assert.match(lobby, /id: 'grand-lobby-lattice-screen'/);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { approachCap, createDoorApproach } from '../plugins/which-shoji/approach.js';
-import { createPassage } from '../plugins/which-shoji/passage.js';
+import { approachCap, createDoorApproach } from '../src/plugins/which-shoji/approach.js';
+import { createPassage } from '../src/plugins/which-shoji/passage.js';
 
 // Triggering the door from a distance must walk to the standing point in
 // front of it before the portal starts, so the sliding animation plays in
@@ -9,7 +9,7 @@ import { createPassage } from '../plugins/which-shoji/passage.js';
 test('door approach walks to the door before the portal transition', async () => {
   const THREE = await import('three');
   const { createPortals } = await import('metaroom/plugins/portal');
-  const { createEntrance } = await import('../rooms/which-shoji/entrance.js');
+  const { createEntrance } = await import('../src/rooms/which-shoji/entrance.js');
   const mat = new THREE.MeshStandardMaterial();
   const box = (p, m, x, y, z, w, h, d) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);

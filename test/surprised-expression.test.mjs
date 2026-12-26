@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { surpriseMode, surpriseWeights } from '../plugins/surprised/face.js';
-import surprised from '../plugins/surprised/index.js';
+import { surpriseMode, surpriseWeights } from '../src/plugins/surprised/face.js';
+import surprised from '../src/plugins/surprised/index.js';
 import { createPluginHost, menuItems } from 'metaroom';
 import { registerPlayerMenu } from 'metaroom/player/player-menu.js';
 import {

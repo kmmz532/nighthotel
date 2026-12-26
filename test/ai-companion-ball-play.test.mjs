@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createBallPlay } from '../plugins/ai-companion/ball-play.js';
-import { createBody } from '../plugins/ai-companion/body.js';
+import { createBallPlay } from '../src/plugins/ai-companion/ball-play.js';
+import { createBody } from '../src/plugins/ai-companion/body.js';
 
 function setup() {
   const strikes = [];

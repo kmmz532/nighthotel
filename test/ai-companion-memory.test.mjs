@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMemory } from '../plugins/ai-companion/memory.js';
+import { createMemory } from '../src/plugins/ai-companion/memory.js';
 
 test('memory retains bounded outcomes across rooms and clears on reset', () => {
   const memory = createMemory({capacity:3});

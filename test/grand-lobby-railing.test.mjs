@@ -6,8 +6,8 @@ import { createMovement } from 'metaroom/player/movement.js';
 import {
   LOBBY_FLOOR_Y as FY, MEZZANINE, LANDING, STAIR,
   SECOND_FLOOR_RAIL_PATHS, secondFloorColliders
-} from '../rooms/grand-lobby/second-floor.js';
-import { isWalkableSupport } from '../rooms/grand-lobby/layout.js';
+} from '../src/rooms/grand-lobby/second-floor.js';
+import { isWalkableSupport } from '../src/rooms/grand-lobby/layout.js';
 
 // グランドロビー2階の手すり。階段の勾配手すり（createStairs）と上階の縁の
 // 手すり（createRailing）が、踊り場からメザニンへ入る口だけ開けて

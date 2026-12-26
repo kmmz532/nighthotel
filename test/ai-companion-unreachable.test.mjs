@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createBody } from '../plugins/ai-companion/body.js';
+import { createBody } from '../src/plugins/ai-companion/body.js';
 
 test('an unreachable goal is not searched for again every frame, but a new goal is searched for at once', () => {
   const body = createBody({ id: 'test', scene: new THREE.Scene(), player: { group: new THREE.Group() }, renderer: null, models: [], onStep() {} });

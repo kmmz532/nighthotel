@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPassage } from '../plugins/which-shoji/passage.js';
+import { createPassage } from '../src/plugins/which-shoji/passage.js';
 
 test('shoji passage keeps idle rendering alive through reach and door-open phases', () => {
   const calls = [];
@@ -39,7 +39,7 @@ test('shoji passage keeps idle rendering alive through reach and door-open phase
 test('entry animation plays in view before the portal transition', async () => {
   const THREE = await import('three');
   const { createPortals } = await import('metaroom/plugins/portal');
-  const { createEntrance } = await import('../rooms/which-shoji/entrance.js');
+  const { createEntrance } = await import('../src/rooms/which-shoji/entrance.js');
   const mat = new THREE.MeshStandardMaterial();
   const box = (p, m, x, y, z, w, h, d) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCompanionGame } from '../plugins/night-hotel/companion-game.js';
-import { createRun } from '../plugins/night-hotel/game.js';
+import { createCompanionGame } from '../src/plugins/night-hotel/companion-game.js';
+import { createRun } from '../src/plugins/night-hotel/game.js';
 import { transmit } from './hosted-state.mjs';
 
 test('息切れの動作は、ほかの参加者の画面のAI仲間にも届く', () => {

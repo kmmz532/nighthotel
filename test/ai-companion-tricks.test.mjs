@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import ja from '../plugins/ai-companion/lang/ja_jp.json' with { type: 'json' };
-import { createBody } from '../plugins/ai-companion/body.js';
-import { readOrder } from '../plugins/ai-companion/orders.js';
-import { answerEmote, createTricks, readTrick } from '../plugins/ai-companion/tricks.js';
+import ja from '../src/plugins/ai-companion/lang/ja_jp.json' with { type: 'json' };
+import { createBody } from '../src/plugins/ai-companion/body.js';
+import { readOrder } from '../src/plugins/ai-companion/orders.js';
+import { answerEmote, createTricks, readTrick } from '../src/plugins/ai-companion/tricks.js';
 
 const durationOf = () => 2;
 

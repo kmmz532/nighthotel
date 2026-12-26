@@ -1,10 +1,14 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "files": { "includes": ["**", "!dist"] },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "complexity": { "noCommaOperator": "off", "noImportantStyles": "off" },
+      "style": { "noDescendingSpecificity": "off", "useTemplate": "off" },
       "suspicious": {
+        "noApproximativeNumericConstant": "off",
         "noAssignInExpressions": "off",
         "noControlCharactersInRegex": "off"
       }

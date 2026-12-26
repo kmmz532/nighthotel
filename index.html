@@ -6,68 +6,15 @@
     <meta name="theme-color" content="#171b24" />
     <meta name="description" content="Night Hotel と Which Shoji を遊べる Metaroom ワールド" />
     <title>Night Hotel</title>
-    <script src="./error-log.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd"></script>
-    <link rel="stylesheet" href="https://kmmz.jp/metaroom/metaroom.min.css?v=31861392ad0518c291c380b26f7b2ecb33870ffd" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/ui/side-dialog.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/plugins/avatar-customize/style.css" />
-    <link rel="stylesheet" href="./plugins/night-hotel/style.css?v=31861392ad0518c291c380b26f7b2ecb33870ffd" />
-    <link rel="stylesheet" href="./plugins/night-hotel/fonts.css?v=31861392ad0518c291c380b26f7b2ecb33870ffd" />
-    <link rel="stylesheet" href="./plugins/which-shoji/style.css?v=31861392ad0518c291c380b26f7b2ecb33870ffd" />
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "./src/metaroom-three.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/",
-          "metaroom": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/index.js",
-          "metaroom/ui/side-dialog.js": "./vendor/metaroom/side-dialog.js",
-          "metaroom/static-batch.js": "./vendor/metaroom/static-batch.js",
-          "metaroom/plugins/player-control": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/plugins/player-control/index.js",
-          "metaroom/plugins/stairs": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/plugins/stairs/index.js",
-          "metaroom/plugins/avatar-customize/": "./vendor/metaroom/avatar-customize/",
-          "metaroom/": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/",
-          "@metaroom/avatar/avatar-expression-state.js": "./vendor/metaroom/avatar-expression-api.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd",
-          "@metaroom/avatar/": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom-avatar@ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0/src/",
-          "idb": "https://esm.sh/idb@8.0.2",
-          "qrcode-generator": "https://esm.sh/qrcode-generator@1.5.2",
-          "peerjs": "https://esm.sh/peerjs@1.5.5",
-          "fflate": "https://esm.sh/fflate@0.8.2",
-          "@pixiv/three-vrm": "https://esm.sh/@pixiv/three-vrm@3.1.5?external=three"
-        },
-        "scopes": {
-          "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/plugins/expression-customize/": {
-            "@metaroom/avatar/avatar-expression-state.js": "./vendor/metaroom/avatar-expression-api.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd"
-          },
-          "https://cdn.jsdelivr.net/gh/kmmz532/metaroom@59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588/src/": {
-            "@metaroom/avatar/avatar-expression-state.js": "https://cdn.jsdelivr.net/gh/kmmz532/metaroom-avatar@ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0/src/avatar-expression-state.js"
-          }
-        }
-      }
-    </script>
+    <link rel="icon" href="data:," />
+    <script src="src/error-log.js"></script>
+    <link rel="stylesheet" href="https://kmmz.jp/metaroom/metaroom.min.css?v=e5994f71ef2f" />
+    <link rel="stylesheet" href="dist/nighthotel.css?v=e5994f71ef2f" />
   </head>
   <body>
     <div id="canvas-container"></div>
-    <script src="https://kmmz.jp/metaroom/metaroom.min.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd"></script>
-    <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd"></script>
-    <script type="module" data-entry="./src/main.js">
-      const start = async () => {
-        if ('serviceWorker' in navigator) {
-          try {
-            await navigator.serviceWorker.register('./sw.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd', {
-              scope: './',
-              updateViaCache: 'none'
-            });
-            await navigator.serviceWorker.ready;
-          } catch (error) {
-            console.warn('Night Hotel cache refresh setup failed:', error);
-          }
-        }
-
-        await import('./src/main.js?v=31861392ad0518c291c380b26f7b2ecb33870ffd');
-      };
-
-      start().catch((error) => {
-        console.error('Night Hotel startup failed:', error);
-      });
-    </script>
+    <script src="https://kmmz.jp/metaroom/metaroom.min.js?v=e5994f71ef2f"></script>
+    <script src="https://kmmz.jp/metaroom/metaroom-default-avatars.min.js?v=e5994f71ef2f"></script>
+    <script src="dist/nighthotel.js?v=e5994f71ef2f"></script>
   </body>
 </html>

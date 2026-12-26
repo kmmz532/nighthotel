@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createShojiRun } from '../plugins/which-shoji/game.js';
-import { updateShojiDoor, shojiDoorPassable } from '../rooms/which-shoji/door-state.js';
-import { chapterAt } from '../rooms/which-shoji/layout.js';
+import { createShojiRun } from '../src/plugins/which-shoji/game.js';
+import { updateShojiDoor, shojiDoorPassable } from '../src/rooms/which-shoji/door-state.js';
+import { chapterAt } from '../src/rooms/which-shoji/layout.js';
 
 test('prematurely opening the final numbered shoji never unlocks the path or prevents retry', () => {
   const room = 12, run = createShojiRun(73, room), plan = run.plan[room];

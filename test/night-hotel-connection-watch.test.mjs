@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHostWatch} from '../plugins/night-hotel/api/index.js';
+import {createHostWatch} from '../src/plugins/night-hotel/api/index.js';
 
 test('a throttled but connected host keeps an established run, shown as delayed until it answers',()=>{
  const watch=createHostWatch(),options={connected:true,established:true};

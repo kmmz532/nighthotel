@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allowedActions, decisionMessages, interpretDecision, parseDecision } from '../plugins/ai-companion/decision.js';
+import { allowedActions, decisionMessages, interpretDecision, parseDecision } from '../src/plugins/ai-companion/decision.js';
 
 test('only observed doors are valid decisions', () => {
   const facts = { doors: [{ id: 'C' }] };

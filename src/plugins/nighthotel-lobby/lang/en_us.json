@@ -1,0 +1,9 @@
+{
+  "lobby.bell": "Reception bell",
+  "lobby.bell.ring": "Ring",
+  "lobby.piano": "Grand piano",
+  "lobby.pianoMidi": "Grand piano (MIDI connected)",
+  "lobby.piano.play": "Play",
+  "lobby.globe": "Globe",
+  "lobby.globe.spin": "Spin"
+}

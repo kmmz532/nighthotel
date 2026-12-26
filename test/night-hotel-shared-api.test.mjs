@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import * as api from '../plugins/night-hotel/api/index.js';
+import * as api from '../src/plugins/night-hotel/api/index.js';
 
 test('stamina is isolated per game and may use a registered game-specific action id', () => {
   const hotel = api.createStamina();
@@ -105,7 +105,7 @@ test('number keys use the plugin context UI API and respect open UI', () => {
   let guard, enabled = true, modal = false, menu = false, dialog = false;
   const pressed = [];
   api.registerSlotKeys({
-    hooks: { guard: (name, run) => { guard = run; } }, enabled: () => enabled, press: (i) => pressed.push(i),
+    hooks: { guard: (_name, run) => { guard = run; } }, enabled: () => enabled, press: (i) => pressed.push(i),
     app: {
       ui: { modal: { isOpen: () => modal }, dialog: { isDialogOpen: () => dialog } },
       menu: { state: { get open() { return menu; } } }
@@ -140,7 +140,6 @@ test('touch menu and view buttons dispatch through the plugin input API', () => 
     const hud = makeNode();
     const app = {
       ui: { modal: { isOpen: () => false } },
-      menu: { toggle: () => commands.push('menu-toggle') },
       input: { controls: { run: (id) => { commands.push(id); return true; } } }
     };
     const hooks = { applyFilters: (name, allowed, id) => {
@@ -150,14 +149,14 @@ test('touch menu and view buttons dispatch through the plugin input API', () => 
       return true;
     } };
     const player = {
-      view: { state: { mode: 1 }, cycle() { commands.push('view-cycle'); } },
+      view: { state: { mode: 1 } },
       movement: { isProne: () => false, state: { deepCrouchBlend: 0 } }
     };
     api.createHotelTouchUi({ hud, app, hooks, player, t: (key) => key });
     const panel = hud.children[0];
     panel.children[0].click();
     panel.children[1].click();
-    assert.deepEqual(commands, ['menu-toggle', 'view-cycle']);
+    assert.deepEqual(commands, ['menu', 'cycleView']);
   } finally {
     globalThis.document = oldDocument;
   }

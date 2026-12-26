@@ -5,15 +5,18 @@
   "type": "module",
   "description": "Metaroom 上で動く Night Hotel と Which Shoji",
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
     "test": "node --test test/*.test.mjs",
     "lint": "biome lint --max-diagnostics=300 .",
-    "check": "npm test"
+    "verify": "node scripts/verify-browser.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@metaroom/avatar": "github:kmmz532/metaroom-avatar#ab3717d8c89991b0869fe49c5dfc3b4e83bc10f0",
-    "metaroom": "github:kmmz532/metaroom#59e6d33923d6eaab9d40dbd8a5cac05f8b3a9588",
-    "three": "^0.168.0",
-    "@metaroom/p2p": "github:kmmz532/metaroom-p2p#5d13031a0646732924e4599dea3bb7bbf0a24c99"
+    "@metaroom/avatar": "github:kmmz532/metaroom-avatar#6a731ae0b676430b5f2774c88f6a5cc759783065",
+    "@metaroom/p2p": "github:kmmz532/metaroom-p2p#5d13031a0646732924e4599dea3bb7bbf0a24c99",
+    "esbuild": "0.28.2",
+    "metaroom": "github:kmmz532/metaroom#ff5de0745729b9a77fa1e4990fbacfa26f23903e",
+    "three": "^0.168.0"
   }
 }

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { updateContainerContents, searchInteraction, searchNode } from '../rooms/which-shoji/container-contents.js';
-import { DISPLAY_POT_SLOT, hasDisplayPot } from '../rooms/which-shoji/display-pot.js';
-import { createShojiSpatialMap } from '../rooms/which-shoji/spatial.js';
-import { createShojiRun } from '../plugins/which-shoji/game.js';
+import { updateContainerContents, searchInteraction, searchNode } from '../src/rooms/which-shoji/container-contents.js';
+import { DISPLAY_POT_SLOT, hasDisplayPot } from '../src/rooms/which-shoji/display-pot.js';
+import { createShojiSpatialMap } from '../src/rooms/which-shoji/spatial.js';
+import { createShojiRun } from '../src/plugins/which-shoji/game.js';
 
 test('each furniture interior fits the six real item models and retains their pickup anchors', () => {
   const cases = [
