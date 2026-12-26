@@ -50,7 +50,7 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.doesNotMatch(main, /host\.use\((?:stairs|emotes)\(/, 'script版の既定プラグインを二重登録しない');
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(aiCompanion('));
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(portal('));
-  assert.ok(packageJson.devDependencies.metaroom.endsWith('#cc0af608ed303f92ce43fb2d01f955dbb0fa3a53'));
+  assert.ok(packageJson.devDependencies.metaroom.endsWith('#9892b0fbce536b8587921c4b97b6c90b5c92b8e5'));
   assert.match(main, /host\.use\(aiCompanion\(/);
   const surprise = await readFile(resolve(root, 'plugins/surprised/index.js'), 'utf8');
   assert.match(surprise, /export default function surprised/);
