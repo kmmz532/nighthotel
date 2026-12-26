@@ -46,7 +46,9 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.match(main, /host\.use\(avatarCustomize\(\{ player, storageKey: 'nighthotel:avatar-custom' \}\)\)/);
   assert.ok(main.indexOf('host.use(avatarCustomize(') < main.indexOf('host.use(aiCompanion('), 'AI仲間のモデル生成より前に外見プロバイダーを登録する');
   assert.match(main, /lighting:\s*false/, '共通の全体照明を切り、部屋ごとの照明を使う');
-  assert.match(main, /const player = Metaroom\.createPlayer\(app,/);\n  assert.doesNotMatch(main, /host\.plugins\.get\('player-control'\)/, 'カスタマイズには createPlayer の戻り値を渡す');\n  assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(nightHotelLobby())'), 'context.player を使うロビーは createPlayer の後に登録する');
+  assert.match(main, /const player = Metaroom\.createPlayer\(app,/);
+  assert.doesNotMatch(main, /host\.plugins\.get\('player-control'\)/, 'カスタマイズには createPlayer の戻り値を渡す');
+  assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(nightHotelLobby())'), 'context.player を使うロビーは createPlayer の後に登録する');
   assert.match(html, /metaroom\.min\.js/);
   assert.doesNotMatch(main, /host\.use\((?:stairs|emotes)\(/, 'script版の既定プラグインを二重登録しない');
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(aiCompanion('));
