@@ -42,7 +42,7 @@ test('grand lobby textures use the shared real-scale surfaces and a wood floor',
   assert.doesNotMatch(lobby, /parquetTexture|woodTexture|const stone/);
   // 床は1階も2階も同じ木目で、README の「木目の床」と一致する。
   assert.match(lobby, /box\(0, -0\.035, 0, half \* 2, 0\.07, half \* 2, floorWood\);/);
-  assert.match(lobby, /box\(cx, FY - 0\.005, cz, w, 0\.03, d, floorWood\);/);
+  assert.match(lobby, /box\(cx, FY - 0\.005, cz, w - 0\.024, 0\.03, d - 0\.024, floorWood\);/);
   assert.match(readme, /木目の床/);
 });
 

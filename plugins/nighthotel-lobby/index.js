@@ -84,9 +84,32 @@ export default function nightHotelLobby() {
       });
 
       // グランドピアノ: 触ると短い旋律が鳴り、鍵が沈む。
-      // ピアノ椅子に座ったままでも弾ける（座位を除外しない）。
+      // ピアノ椅子に座ったまま弾けるよう seatedOk を付ける（付けないと
+      // 座位中は操作候補から外れ、座って弾けない）。
       const piano = L.spread.piano;
       const pianoTarget = { x: piano.x, y: 0.78, z: piano.z - 0.9 };
+      // 演奏中は両手が鍵盤の上を動く。相手の画面でも同じ動きになるよう
+      // avatar-action として登録し、鍵盤中心だけを params で渡す。
+      const pianoHands = ({ x, z }) => ({
+        duration: 5.4,
+        blendTime: 0.25,
+        showHands: true,
+        face: { x, z: z + 0.4 },
+        aim(time) {
+          const sway = Math.sin(time * 2.1) * 0.09;
+          const bob = Math.abs(Math.sin(time * 5.2)) * 0.018;
+          const fade = Math.min(1, time / 0.35, Math.max(0, (5.4 - time) / 0.5));
+          return {
+            leftTarget: new THREE.Vector3(x - 0.27 + sway, 0.78 + bob, z),
+            rightTarget: new THREE.Vector3(x + 0.27 - sway, 0.78 + Math.abs(Math.cos(time * 4.6)) * 0.018, z),
+            leftPalm: [0, -1, 0],
+            rightPalm: [0, -1, 0],
+            weight: fade
+          };
+        },
+        body: () => ({ lean: 6 })
+      });
+      context.register('avatar-action', 'grand-lobby-piano-hands', pianoHands);
       context.register('interactable', 'grand-lobby-piano', {
         action() {
           if (context.plugin('portal').room() !== 'room') return null;
@@ -98,11 +121,15 @@ export default function nightHotelLobby() {
             name: 'グランドピアノ',
             verb: '弾く',
             reach: 1.45,
+            seatedOk: true,
             run() {
               const current = player.group.position;
               if (context.plugin('portal').room() !== 'room' ||
                   Math.hypot(current.x - pianoTarget.x, current.z - pianoTarget.z) > 1.45) return;
               if (!props.playPiano()) return;
+              // 鍵盤は椅子の正面（ピアノ中心から南へ約0.88m、高さ0.74m）。
+              const keys = { x: piano.x, z: piano.z - 0.88 };
+              player.playEmote('grand-lobby-piano-hands', pianoHands(keys), keys);
               audio.playSfx(PIANO_URL, {
                 volume: 0.5,
                 at: { x: piano.x, y: 1.0, z: piano.z },

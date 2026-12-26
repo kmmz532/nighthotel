@@ -331,7 +331,10 @@ export function createWhichShoji(group) {
       }
       const bell = new THREE.Mesh(new THREE.SphereGeometry(.055, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), m.bronze);
       bell.position.set(-3.30, 1.02, centre - .10); part.add(bell);
-      const ledger = sign(keep, '宿帳', -2.55, 1.30, centre - .035, .93, .56);
+      // 宿帳は難易度変更の端末。部屋の灯りは面とほぼ平行で当たらず真っ暗に
+      // なるので、紙自体を弱く発光させて読めるようにする。
+      const ledger = sign(keep, '宿帳', -2.55, 1.30, centre - .035, .93, .56, 0,
+        makeSign('宿帳', { emissive: .55 }));
       terminal = { object: ledger, target: { x: SHOJI_ORIGIN.x - 2.55, z: SHOJI_ORIGIN.z + centre + .58 }, size: [.93, .56] };
       furnishings.lowTable(part, 2.77, centre + .2);
     } else if (type === 'maze' && bend) {

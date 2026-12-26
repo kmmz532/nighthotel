@@ -465,16 +465,18 @@ export function createGrandLobby(roomGroup) {
   for (const side of [-1, 1]) box(entryX + side * (width / 2 + 0.045), height / 2, -half + 0.04, 0.1, height, 0.16, dark);
   box(entryX, height + 0.055, -half + 0.04, width + 0.3, 0.12, 0.2, dark);
   // A short, dark vestibule makes the entrance look like a real passage.
+  // 側壁の前面を南壁前面（z=-6）と同一平面にすると、ドア脇の縦帯が
+  // zファイティングで点滅する。側壁は壁の裏（z=-6.08）より奥から始める。
   const corridorDepth = 1.8;
   const corridorZ = -half - corridorDepth / 2;
   box(entryX, -0.035, corridorZ, width, 0.07, corridorDepth, dark);
   box(entryX, ceiling + 0.05, corridorZ, width, 0.10, corridorDepth, dark);
   for (const side of [-1, 1]) {
     const x = entryX + side * (width / 2 + 0.05);
-    box(x, ceiling / 2, corridorZ, 0.10, ceiling, corridorDepth, beamWood);
-    box(x - side * 0.07, 0.44, corridorZ, 0.06, 0.88, corridorDepth, walnut);
+    box(x, ceiling / 2, corridorZ - 0.045, 0.10, ceiling, corridorDepth - 0.09, beamWood);
+    box(x - side * 0.07, 0.44, corridorZ - 0.045, 0.06, 0.88, corridorDepth - 0.09, walnut);
   }
-  box(entryX, ceiling / 2, -half - corridorDepth, width + 0.2, ceiling, 0.10, material(0x100c0b));
+  box(entryX, ceiling / 2, -half - corridorDepth, width + 0.28, ceiling, 0.10, material(0x100c0b));
   // Pilasters against the north wall; the capital sits below the mezzanine beams.
   for (const x of L.columns.xs) {
     box(x, ceiling / 2, L.columns.z, L.columns.width, ceiling, L.columns.depth, dark, false, false, northWall);
@@ -849,7 +851,7 @@ export function createGrandLobby(roomGroup) {
     soundboardTex.repeat.set(1 / (hw * 2), 1 / 1.7);
     soundboardTex.offset.set(0.5, 0.5);
     const soundboard = material(0xffffff, { map: soundboardTex, roughness: 0.42, metalness: 0.35 });
-    add(extrude(outline(0.945), 0.018, 0), 0, 0.986, 0, soundboard, 1.01, holder);
+    add(extrude(outline(0.93), 0.018, 0), 0, 0.986, 0, soundboard, 1.01, holder);
     // 大屋根。背（西側）の蝶番で開き、突き上げ棒で支える。
     const lidHolder = new THREE.Group();
     lidHolder.position.set(-hw, 1.01, 0);
@@ -1052,8 +1054,9 @@ export function createGrandLobby(roomGroup) {
       box(shelfWine.x, shelfWine.height / 2, shelfWine.z + dz * (shelfWine.depth / 2 - 0.025),
         shelfWine.width, shelfWine.height, 0.05, walnut);
     }
-    box(shelfWine.x, shelfWine.height - 0.025, shelfWine.z,
-      shelfWine.width, 0.05, shelfWine.depth, dark);
+    // 天板は側板・背板の天端と同一平面にせず、わずかに被せて点滅を避ける。
+    box(shelfWine.x, shelfWine.height - 0.02, shelfWine.z,
+      shelfWine.width - 0.015, 0.05, shelfWine.depth - 0.015, dark);
     for (let row = 0; row < 3; row++) {
       const y = 0.14 + row * 0.48;
       box(shelfWine.x, y, shelfWine.z, shelfWine.width - 0.04, 0.035, shelfWine.depth - 0.08, walnut);
@@ -1377,11 +1380,12 @@ export function createGrandLobby(roomGroup) {
     const sheenLayer = add(new THREE.PlaneGeometry(win.width, win.height), x, centerY, win.glassZ, glassSheen, centerY + 0.9, northWall);
     sheenLayer.castShadow = false; sheenLayer.renderOrder = 3;
     // 開口の見込み（ジャンブ）。壁面からガラスの奥まで木で lining する。
-    for (const side of [-1, 1]) box(x + side * (win.width / 2 + 0.015), centerY, 6.02, 0.05, win.height, 0.26, walnut, false, false, northWall);
-    for (const side of [-1, 1]) box(x, centerY + side * (win.height / 2 + 0.015), 6.02, win.width + 0.08, 0.05, 0.26, walnut, false, false, northWall);
+    // 壁の開口端面・ガラス面と同一平面になる面を作らない（点滅防止）。
+    for (const side of [-1, 1]) box(x + side * (win.width / 2 + 0.021), centerY, 6.02, 0.05, win.height, 0.26, walnut, false, false, northWall);
+    for (const side of [-1, 1]) box(x, centerY + side * (win.height / 2 + 0.021), 6.02, win.width + 0.08, 0.05, 0.26, walnut, false, false, northWall);
     frame(x, centerY, 5.95, win.width, win.height, 0.09, 0.12, walnut, northWall);
-    box(x, centerY, 6.015, 0.04, win.height, 0.05, walnut, false, false, northWall);
-    box(x, centerY, 6.015, win.width, 0.04, 0.05, walnut, false, false, northWall);
+    box(x, centerY, 6.01, 0.04, win.height, 0.04, walnut, false, false, northWall);
+    box(x, centerY, 6.01, win.width, 0.04, 0.04, walnut, false, false, northWall);
     box(x, centerY - 0.68, 5.9, 1.74, 0.045, 0.3, walnut, false, false, northWall);
     // Curtains on a rod, drawn to the sides. Rod top stays below the beams.
     const rodY = centerY + 0.66;
@@ -1411,7 +1415,8 @@ export function createGrandLobby(roomGroup) {
     const w = f.maxX - f.minX, d = f.maxZ - f.minZ;
     const cx = (f.minX + f.maxX) / 2, cz = (f.minZ + f.maxZ) / 2;
     box(cx, FY - 0.09, cz, w, 0.18, d, walnut);
-    box(cx, FY - 0.005, cz, w, 0.03, d, floorWood);
+    // 床板の側面をスラブ側面と同一平面にすると縁が点滅するので少し内側へ。
+    box(cx, FY - 0.005, cz, w - 0.024, 0.03, d - 0.024, floorWood);
     // 下面は真っ黒に潰れない中間色。梁はそれより一段濃くして構造を見せる。
     box(cx, FY - 0.22, cz, w, 0.08, d, beamWood);
     // 下面の梁と、それに直交する格子桟（格子天井らしく）。
@@ -1432,6 +1437,8 @@ export function createGrandLobby(roomGroup) {
     idPrefix: 'grand-lobby-rail',
     curb: true
   });
+  // 笠木天端を床・階段鼻先と同一平面にしない（4mmだけ持ち上げて点滅を避ける）。
+  secondFloorRail.group.position.y = 0.004;
   group.add(secondFloorRail.group);
   colliders.push(...secondFloorRail.colliders);
   // 2階のしつらえ: 西端は北壁際の本棚を背にした読書コーナー、中央北壁は

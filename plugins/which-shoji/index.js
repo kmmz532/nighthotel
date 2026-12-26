@@ -238,6 +238,7 @@ export default function whichShoji() {
       let facade = null;
       const outer = () => (facade ??= scene.getObjectByName('which-shoji-lobby-entrance')?.userData.entrance ?? null);
       const passage = createPassage({ walkTo: stage.walkTo, reach: handle => playReach(player, handle),
+        face: stage.face,
         sound: at => sound.play('shoji-slide', .6, undefined, at) });
       // A hand reaches out first, and the action follows when it arrives.
       let pending = null, hiding = null, coveredShelter = null;

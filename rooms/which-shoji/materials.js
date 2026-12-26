@@ -117,7 +117,7 @@ export function createShojiMaterials() {
 
 const MINCHO = '"Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Noto Serif CJK JP", serif';
 // A strip of paper, or with wood: true a plain wooden tag.
-export function makeSign(text, { wood = false, background = wood ? '#dcb987' : '#e6dcc4', color = '#221a15', width = 256, height = 256, ruby = '' } = {}) {
+export function makeSign(text, { wood = false, background = wood ? '#dcb987' : '#e6dcc4', color = '#221a15', width = 256, height = 256, ruby = '', emissive = 0 } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -146,7 +146,12 @@ export function makeSign(text, { wood = false, background = wood ? '#dcb987' : '
   ctx.fillText(text, width / 2, height * (ruby ? .60 : .5), width - 30);
   const map = staticCanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshStandardMaterial({ map, color: 0xcfc6b4, roughness: .9, side: THREE.DoubleSide });
+  // emissive: 部屋の灯りが面に当たらない看板（宿帳など）を、行灯に照らされた
+  // 紙のように読める明るさにする。部屋全体は明るくしない。
+  return new THREE.MeshStandardMaterial({
+    map, color: 0xcfc6b4, roughness: .9, side: THREE.DoubleSide,
+    ...(emissive > 0 ? { emissive: 0xffffff, emissiveMap: map, emissiveIntensity: emissive } : {})
+  });
 }
 
 /** Original apparitions revealed through an incorrectly opened shoji. */

@@ -48,6 +48,13 @@ export function createStageActor(player) {
       player.gait.advance(dt, speed);
       return distance - step < 0.015;
     },
+    // Turn the visitor and the camera toward a point (a door that is about
+    // to move, so the motion happens in view instead of behind them).
+    face(point, dt) {
+      const yaw = Math.atan2(point.x - actor.position.x, point.z - actor.position.z);
+      actor.rotation.y = dampHeading(actor.rotation.y, yaw, dt, 6);
+      player.view.setYaw(actor.rotation.y);
+    },
     approachClear: (from, to) => resolvedApproach(from, to, resolve),
     hear: (at, reach) => hearFrom(actor.position, player.view.state.yaw, at, reach)
   };
