@@ -11,7 +11,7 @@ import { createDefaultAvatars } from 'metaroom/avatar/default-avatars.js';
 import { createAppearanceProvider } from 'metaroom/avatar/appearance-model.js';
 import { createOverheadAnchor } from 'metaroom/avatar/overhead-anchor.js';
 import { headLookToward, rigHipY } from 'metaroom/avatar/pose.js';
-import { clearLine, findPath, freeSpotNear, START_CLEARANCE } from './path.js';
+import { clearLine, findPath, freeSpotNear, safeGlideStep, START_CLEARANCE } from './path.js';
 import { avatarPartPosition } from 'metaroom/player/view-camera.js';
 import { seatFront } from 'metaroom/player/sitting.js';
 import { AvatarEntity, roomAvatarCollision } from 'metaroom/player/avatar-entity.js';
@@ -40,18 +40,24 @@ export function createBody({ id, scene, camera, player, renderer, models, appear
     prepare: () => ({ textures, anisotropy: renderer.capabilities.getMaxAnisotropy() })
   });
   let steering = null; // 今のフレームの { intent, boxes, bounds }
-  // 隠れる場所などの決められた位置へは、当たり判定によらず移す（プレイヤーがドアをくぐる間と同じ movement の登録）
+  // 決められた位置への演出移動も、壁・家具・部屋境界の衝突判定を通す。
   const glide = {
     active: () => Boolean(steering?.intent.fixed),
     update(dt) {
       const { fixed } = steering.intent;
       const d = distance(position, fixed);
-      const step = d > 1e-3 ? Math.min(1, (dt * GLIDE) / d) : 0;
-      position.x += (fixed.x - position.x) * step;
-      position.z += (fixed.z - position.z) * step;
+      const next = safeGlideStep(position, fixed, dt, GLIDE, {
+        boxes: steering.boxes(),
+        bounds: steering.bounds,
+        radius: RADIUS
+      });
+      const moved = distance(position, next);
+      position.x = next.x;
+      position.z = next.z;
+      if (next.blocked) record.blocked = true;
       actor.rotation.y = dampHeading(actor.rotation.y, fixed.yaw, dt, 8);
-      if (d <= 0.05) return false;
-      character.gait.advance(dt, GLIDE);
+      if (d <= 0.05 || moved <= 1e-5) return false;
+      character.gait.advance(dt, moved / Math.max(dt, 1e-4));
       return true;
     }
   };
