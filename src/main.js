@@ -14,6 +14,8 @@ if (!Metaroom) throw new Error('Metaroom の読み込みに失敗しました。
 
 const app = Metaroom.createMetaroom({
   title: 'Night Hotel',
+  // 全体を照らす共通ライトは切り、シャンデリア・行灯・各部屋の照明に任せる。
+  lighting: false,
   lang: [hotelLang, aiCompanionLang, whichShojiLang, avatarCustomizeLang, emoteCustomizeLang, expressionCustomizeLang, surprisedLang],
   background: 0x171b24,
   plugins: {
