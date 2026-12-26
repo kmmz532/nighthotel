@@ -43,7 +43,7 @@
       'Night Hotel error log',
       'URL: ' + location.origin + location.pathname,
       'Browser: ' + navigator.userAgent,
-      'Application: ' + (document.querySelector('script[type="module"][src]')?.getAttribute('src') ?? 'inline module'),
+      'Application: ' + (document.querySelector('script[type="module"]')?.dataset.entry ?? 'unknown module entry'),
       'Startup: ' + (ready ? 'ready event received' : 'ready event not received'),
       'Errors: ' + count + (dropped ? ' (older entries omitted: ' + dropped + ')' : ''),
       ...entries.map((entry) => '[' + entry.time + '] ' + entry.kind + (entry.repeat > 1 ? ' (×' + entry.repeat + ')' : '') + '\n' + entry.message)
