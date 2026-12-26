@@ -555,16 +555,16 @@ export function createGrandLobby(roomGroup) {
   soft(seat.x, 0.765, seat.wz + 0.21, 0.36, 0.33, 0.05, fabric, 0.02);
   // Lounge bench along the west wall, clear of the shoji entrance.
   const bench = L.bench;
-  box(bench.x, 0.28, bench.z, 1.0, 0.56, 2.65, walnut, true);
+  box(bench.x, 0.195, bench.z, 1.0, 0.39, 2.65, walnut, true);
   box(bench.x, 0.04, bench.z, 1.02, 0.08, 2.67, dark);
   for (const z of [0.18, 1.42]) {
-    soft(bench.x + 0.06, 0.59, z, 0.86, 0.13, 1.22, fabric, 0.045);
-    soft(bench.x - 0.34, 0.9, z, 0.17, 0.58, 1.22, fabric, 0.06).rotation.z = 0.1;
+    soft(bench.x + 0.06, 0.42, z, 0.86, 0.13, 1.22, fabric, 0.045);
+    soft(bench.x - 0.34, 0.73, z, 0.17, 0.58, 1.22, fabric, 0.06).rotation.z = 0.1;
   }
-  box(bench.x - 0.47, 0.83, bench.z, 0.06, 0.62, 2.65, walnut);
+  box(bench.x - 0.47, 0.66, bench.z, 0.06, 0.62, 2.65, walnut);
   for (const z of [-0.485, 2.085]) {
-    box(bench.x, 0.67, z, 1.0, 0.26, 0.08, walnut);
-    soft(bench.x, 0.83, z, 1.02, 0.07, 0.13, walnut, 0.025);
+    box(bench.x, 0.5, z, 1.0, 0.26, 0.08, walnut);
+    soft(bench.x, 0.66, z, 1.02, 0.07, 0.13, walnut, 0.025);
   }
   seats.push(L.seats[1], L.seats[2]);
   // Low table between the two bench seats: the collider is its full outline, the frame is open.

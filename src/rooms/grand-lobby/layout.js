@@ -134,8 +134,8 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
   // （向きのまま接近するとカウンター／読書テーブルの中に入ってしまう）。
   seats: Object.freeze([
     { x: -2.2, wz: -1.72, seatY: 0.48, faceYaw: Math.PI, approachYaw: 0 },
-    { x: -5.39, wz: 0.18, seatY: 0.655, faceYaw: Math.PI / 2, frontEdgeDistance: 0.41 },
-    { x: -5.39, wz: 1.36, seatY: 0.655, faceYaw: Math.PI / 2, frontEdgeDistance: 0.41 },
+    { x: -5.39, wz: 0.18, seatY: 0.485, faceYaw: Math.PI / 2 },
+    { x: -5.39, wz: 1.36, seatY: 0.485, faceYaw: Math.PI / 2 },
     { x: -5.6, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
     { x: -4.04, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: -Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
     // 東端の席は西（部屋側）を向き、正面から接近する。

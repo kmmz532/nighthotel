@@ -50,7 +50,7 @@ test('seat heights match cushion tops and only walkable surfaces support', async
   // 座面天端: 受付クッション 0.44+0.04、ベンチ 0.59+0.065、上階椅子 FY+0.45+0.035、
   // ラウンジ肘掛け椅子 0.41+0.07。
   assert.deepEqual(L.seats.map((seat) => seat.seatY),
-    [0.48, 0.655, 0.655, FY + 0.485, FY + 0.485, FY + 0.485, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48]);
+    [0.48, 0.485, 0.485, FY + 0.485, FY + 0.485, FY + 0.485, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48]);
 
   // 支持面は階段の段・踊り場・メザニンだけ。家具天端は支持面にしない。
   for (const id of ['lobby-mezzanine', 'lobby-landing', 'stairs-landing',
