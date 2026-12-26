@@ -24,3 +24,29 @@ test('外部ES Moduleの表情APIはScript版Metaroomと同じ共有状態を使
     else globalThis.Metaroom = previous;
   }
 });
+
+test('表情ブリッジは衣装・表情プラグインが使う追加APIを公開する', async () => {
+  const previous = globalThis.Metaroom;
+  globalThis.Metaroom = {
+    AvatarExpressions: {
+      adjustableExpressions() { return []; },
+      availableExpressions() { return []; },
+      CUSTOM_EXPRESSION: 'custom',
+      getActiveExpression() { return null; },
+      getCustomExpression() { return {}; },
+      setCustomExpression() {},
+      setExpression() {}
+    }
+  };
+  try {
+    const bridge = await import('../vendor/metaroom/avatar-expression-state.js?test=exports');
+    assert.ok(bridge.EXPRESSION_PARTS.length > 0);
+    for (const name of ['smile', '怒り', 'sad', 'mouthOpen', 'surprised', 'wink', 'blink', 'ジト目']) {
+      assert.equal(bridge.isExpressionMorph(name), true, name);
+    }
+    assert.equal(bridge.isExpressionMorph('hair_swing'), false);
+  } finally {
+    if (previous === undefined) delete globalThis.Metaroom;
+    else globalThis.Metaroom = previous;
+  }
+});
