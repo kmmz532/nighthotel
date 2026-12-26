@@ -536,8 +536,9 @@ export function createWhichShoji(group) {
         }
         if (kind !== 'closet') solid.push(collider(x, front, width, .15));
         sign(part, '隠', x, kind === 'screen' ? 2.11 : 2.40, front + .055, .34, .36);
-        const sight = shelterSight(solid.at(-1));
-        shelters.push({ room: index, kind, closetDoor, sight, target: { x: SHOJI_ORIGIN.x + targetX, z: SHOJI_ORIGIN.z + centre + z },
+        const shelterCollider = solid.at(-1);
+        const sight = shelterSight(shelterCollider);
+        shelters.push({ room: index, kind, closetDoor, collider: shelterCollider, sight, target: { x: SHOJI_ORIGIN.x + targetX, z: SHOJI_ORIGIN.z + centre + z },
           position: { x: SHOJI_ORIGIN.x + x, z: SHOJI_ORIGIN.z + centre + z },
           bounds: collider(x, centre + z, 1.28, kind === 'closet' ? .50 : .76) });
       }
