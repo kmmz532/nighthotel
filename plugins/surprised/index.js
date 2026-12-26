@@ -67,13 +67,12 @@ export default function surprised({ player }) {
         ? { ...action, hotelGaze: gaze(), hotelGazeTime: Math.round(player.controller.eyes.time * 1000) / 1000 }
         : action);
 
-      // 標準 Expression は標準メニューの項目を使い、パーツ合成時だけ同じ「表情」階層へ追加する。
+      // 標準 Expression も合成表情も、このプラグインから同じ「表情」階層へ登録する。
+      // 標準側の項目は重複させない。
       context.hooks.filter('player:expression-items', (items) => mode() === 'native'
-        ? items.map((item) => item.id === 'surprised'
-          ? { ...item, active: isActive(), run: toggle, hold: breath }
-          : item)
+        ? items.filter((item) => item.id !== 'surprised')
         : items);
-      context.menu.add('expression', () => mode() === 'custom' ? [{
+      context.menu.add('expression', () => mode() ? [{
         label: context.t('nighthotel.expression.surprised'),
         icon: 'face-surprise',
         order: 45,
