@@ -25,7 +25,7 @@ export default function nightHotelLobby() {
         // Keep the orbit camera free to pass outside the wall; the room's
         // cameraCutaway hides only the wall sections between camera and avatar.
         camera: {
-          margin: 2.5,
+          margin: 6,
           bounds: {
             minX: L.minX,
             maxX: L.maxX,
