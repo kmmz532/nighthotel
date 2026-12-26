@@ -16,7 +16,7 @@
     "@metaroom/avatar": "github:kmmz532/metaroom-avatar#6a731ae0b676430b5f2774c88f6a5cc759783065",
     "@metaroom/p2p": "github:kmmz532/metaroom-p2p#39aa51a744e972175ae69cd0b00817bc227dcb46",
     "esbuild": "0.28.2",
-    "metaroom": "github:kmmz532/metaroom#9abd0e3a29125ad2b535b63b9c501e47ab100562",
+    "metaroom": "github:kmmz532/metaroom#9b5e455c87f8ad72fbb94a7c747dba77f8881bf7",
     "three": "^0.168.0"
   }
 }
