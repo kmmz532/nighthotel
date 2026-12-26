@@ -77,19 +77,23 @@ export default function surprised({ player }) {
         ? { ...action, hotelGaze: gaze(), hotelGazeTime: Math.round(player.controller.eyes.time * 1000) / 1000 }
         : action);
 
-      // 標準 Expression も合成表情も、このプラグインから同じ「表情」階層へ登録する。
-      // 標準側の項目は重複させない。
-      context.hooks.filter('player:expression-items', (items) => mode() === 'native'
-        ? items.filter((item) => item.id !== 'surprised')
-        : items);
-      context.menu.add('expression', () => mode() ? [{
-        label: context.t('nighthotel.expression.surprised'),
-        icon: 'face-surprise',
-        order: 45,
-        active: isActive(),
-        run: toggle,
-        hold: breath
-      }] : []);
+      // 標準の表情一覧に直接追加する。別グループへの登録に依存しないため、
+      // プレイヤーメニューの「表情」から標準表情と同じ操作で選べる。
+      context.hooks.filter('player:expression-items', (items) => {
+        const selectedMode = mode();
+        const existing = items.find((item) => item.id === 'surprised');
+        const others = items.filter((item) => item.id !== 'surprised');
+        if (!selectedMode) return others;
+        return [...others, {
+          id: 'surprised',
+          label: context.t('nighthotel.expression.surprised'),
+          icon: 'face-surprise',
+          active: isActive(),
+          run: toggle,
+          hold: breath,
+          ...(existing?.order !== undefined ? { order: existing.order } : {})
+        }];
+      });
     }
   };
 }
