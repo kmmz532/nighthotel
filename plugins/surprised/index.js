@@ -8,8 +8,14 @@ import { surpriseMode, surpriseWeights } from './face.js';
 export { surpriseMode, surpriseWeights } from './face.js';
 
 export const lang = {
-  ja_jp: { 'nighthotel.expression.surprised': '驚き' },
-  en_us: { 'nighthotel.expression.surprised': 'Surprised' }
+  ja_jp: {
+    'nighthotel.expression.surprised': '驚き',
+    'nighthotel.expression.surprisedUnavailable': '驚き（このアバターでは非対応）'
+  },
+  en_us: {
+    'nighthotel.expression.surprised': 'Surprised',
+    'nighthotel.expression.surprisedUnavailable': 'Surprised (unavailable for this avatar)'
+  }
 };
 
 export default function surprised({ player }) {
@@ -77,9 +83,9 @@ export default function surprised({ player }) {
         ? { ...action, hotelGaze: gaze(), hotelGazeTime: Math.round(player.controller.eyes.time * 1000) / 1000 }
         : action);
 
-      // 標準の驚き Expression がある場合は、その項目の動作だけを差し替える。
-      // ない場合は expression グループへ追加する。player-menu 側はこのグループの
-      // 登録件数を見て「表情」入口を表示するため、filter だけで項目を足してはいけない。
+      // 標準の驚き Expression があれば標準項目の動作を差し替える。
+      // それ以外は expression グループに追加する。対応部位がないアバターでも
+      // 無言で項目を消さず、非対応であることをメニュー上に表示する。
       context.hooks.filter('player:expression-items', (items) =>
         mode() === 'native'
           ? items.map((item) => item.id === 'surprised'
@@ -87,14 +93,22 @@ export default function surprised({ player }) {
             : item)
           : items
       );
-      context.menu.add('expression', () => mode() === 'custom' ? [{
-        label: context.t('nighthotel.expression.surprised'),
-        icon: 'face-surprise',
-        order: 50,
-        active: isActive(),
-        run: toggle,
-        hold: breath
-      }] : []);
+      context.menu.add('expression', () => {
+        const currentMode = mode();
+        if (currentMode === 'native') return [];
+        const supported = currentMode === 'custom';
+        return [{
+          label: context.t(supported
+            ? 'nighthotel.expression.surprised'
+            : 'nighthotel.expression.surprisedUnavailable'),
+          icon: 'face-surprise',
+          order: 50,
+          active: isActive(),
+          disabled: !supported,
+          run: () => { if (mode() === 'custom') toggle(); },
+          hold: breath
+        }];
+      });
     }
   };
 }
