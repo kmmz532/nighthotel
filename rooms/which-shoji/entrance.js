@@ -9,6 +9,18 @@ import * as THREE from 'three';
 
 export const ENTRANCE_OPENING_X = .72;
 export const ENTRANCE_THRESHOLD_DEPTH = .30;
+// 建具全体の寸法。組み込む側が開口との隙間を計算できるよう公開する。
+// 扉は中央で隙間なく合わさり（幅 1.44 = 中心間隔 1.44）、上端は鴨居の
+// 下端まで 1 cm、柱の外側は ±1.585、鴨居の上端は 2.52、敷居の下端は
+// 0.17（この下は組み込む側で台を入れて床まで塞ぐ）。
+export const ENTRANCE_WIDTH = 3.2;
+export const ENTRANCE_HEIGHT = 2.52;
+export const ENTRANCE_POST_OUTER_X = 1.585;
+export const ENTRANCE_LEAF_WIDTH = 1.44;
+export const ENTRANCE_LEAF_HEIGHT = 2.13;
+export const ENTRANCE_LEAF_CENTER_Y = 1.285;
+export const ENTRANCE_BEAM_BOTTOM_Y = 2.36;
+export const ENTRANCE_THRESHOLD_BOTTOM_Y = .17;
 const SLIDE_SECONDS = .8;
 export const slideEase = t => 1 - (1 - Math.max(0, Math.min(1, t))) ** 2;
 
@@ -22,13 +34,14 @@ export function createEntrance(parent, { box, mesh, wood, paper, pale, cloth, be
   root.name = 'ryokan-entrance';
   parent.add(root);
   // What shows through the open door.
-  box(root, beyond, 0, 1.28, .004, 2.84, 2.1, .008);
+  box(root, beyond, 0, 1.28, .004, 2.9, 2.2, .008);
   box(root, wood, 0, .20, ENTRANCE_THRESHOLD_DEPTH / 2, 2.84, .06, ENTRANCE_THRESHOLD_DEPTH);
   for (const side of [-1, 1]) box(root, wood, side * 1.5, 1.4, .15, .17, 2.5, .30);
   box(root, wood, 0, 2.44, .17, 3.2, .16, .34);
 
   function door(x, z) {
-    const leaf = moving(root, x, 1.28, z), w = 1.36, h = 2.1, count = Math.round(w / .15);
+    const leaf = moving(root, x, ENTRANCE_LEAF_CENTER_Y, z);
+    const w = ENTRANCE_LEAF_WIDTH, h = ENTRANCE_LEAF_HEIGHT, count = Math.round(w / .15);
     box(leaf, paper, 0, 0, 0, w, h, .03);
     for (const end of [-1, 1]) {
       box(leaf, wood, 0, end * (h / 2 - .04), .03, w, .08, .09);
@@ -45,7 +58,7 @@ export function createEntrance(parent, { box, mesh, wood, paper, pale, cloth, be
 
   const rod = mesh(root, new THREE.CylinderGeometry(.022, .022, 2.9, 8), pale, 0, 2.3, .42);
   rod.rotation.z = Math.PI / 2;
-  const sheet = new THREE.PlaneGeometry(.69, .78, 10, 6), { position } = sheet.attributes;
+  const sheet = new THREE.PlaneGeometry(.705, .78, 10, 6), { position } = sheet.attributes;
   for (let n = 0; n < position.count; n++) position.setZ(n, Math.sin(position.getX(n) * 16) * .028 * (.5 - position.getY(n) / .78));
   sheet.computeVertexNormals();
   sheet.userData.metricUV = true;

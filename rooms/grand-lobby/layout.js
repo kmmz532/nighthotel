@@ -16,6 +16,22 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
   hotelEntry: Object.freeze({ x: 2.9, z: -5.99, width: 1.48, height: 2.42 }),
   reception: Object.freeze({ x: -2.2, z: -2.5, bellX: -1.73, bellZ: -2.52, seatZ: -1.72 }),
   shojiEntry: Object.freeze({ x: -5.985, z: -2.4, width: 3.2, height: 2.62 }),
+  // 障子建具（幅 3.2・高さ 2.52・柱外側 ±1.585・敷居下端 0.17）と西壁の
+  // 開口（幅 3.2・高さ 2.62）の隙間を塞ぐ枠まわり。上は鴨居の上へ詰め木、
+  // 両脇は柱と壁の継ぎ目を覆う縦枠、下は敷居の台で床まで塞ぐ。
+  shojiSurround: Object.freeze({
+    headerBottomY: 2.5, headerTopY: 2.64,
+    jambCenterOffset: 1.6, jambWidth: 0.16,
+    sillTopY: 0.17, sillWidth: 3.17
+  }),
+  // 北壁の窓。壁に実開口を開け、ガラスは壁面（z=6）より奥へ下げ、
+  // 夜空・遠い屋根並み・近い屋根並みを奥行き方向に分けて視差を出す。
+  windows: Object.freeze({
+    xs: Object.freeze([-2.2, 2.2]), width: 1.46, height: 1.25,
+    lowerY: 1.65, upperOffsetY: 1.55,
+    wallFaceZ: 6, muntinFrontZ: 5.99, glassZ: 6.04,
+    nearRoofZ: 6.17, farRoofZ: 6.26, skyZ: 6.36
+  }),
   // 12 m 空間に合わせた壁際のしつらえ（8 m 時代の座標を残さない）。
   painting: Object.freeze({ x: 0, y: 1.82, z: -5.92, width: 1.98, height: 1.17 }),
   columns: Object.freeze({

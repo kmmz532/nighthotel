@@ -337,7 +337,24 @@ export function createGrandLobby(roomGroup) {
         min: { x: -half, y: 0, z: half - 0.105 },
         max: { x: half, y: ceiling, z: half + 0.08 }
       }, 0, ceiling / 2, half + 0.04, half * 2, ceiling, 0.08);
-      box(0, ceiling / 2, side * (half + 0.04), half * 2, ceiling, 0.08, cream, false, false, northWall);
+      // 北壁は窓の実開口（上下階×2）を開けて組み立てる。窓の夜景は
+      // 開口の奥に層を分けて置くので、壁が塞いでいると絵貼りになる。
+      const win = L.windows;
+      const winHalfW = win.width / 2, winHalfH = win.height / 2;
+      const winRows = [win.lowerY, L.upperY + win.upperOffsetY];
+      const solidStrips = [[-half, win.xs[0] - winHalfW],
+        [win.xs[0] + winHalfW, win.xs[1] - winHalfW], [win.xs[1] + winHalfW, half]];
+      for (const [from, to] of solidStrips) {
+        box((from + to) / 2, ceiling / 2, side * (half + 0.04), to - from, ceiling, 0.08, cream, false, false, northWall);
+      }
+      for (const wx of win.xs) {
+        const bands = [[0, winRows[0] - winHalfH],
+          [winRows[0] + winHalfH, winRows[1] - winHalfH],
+          [winRows[1] + winHalfH, ceiling]];
+        for (const [from, to] of bands) {
+          box(wx, (from + to) / 2, side * (half + 0.04), win.width, to - from, 0.08, cream, false, false, northWall);
+        }
+      }
       for (const y of [0.09, 0.92, ceiling - 0.05]) {
         box(0, y, side * (half - 0.045), half * 2, 0.10, 0.09, dark, false, false, northWall);
       }
@@ -374,6 +391,22 @@ export function createGrandLobby(roomGroup) {
   entrance.root.rotation.y = Math.PI / 2;
   // 西壁 z=-2.4 はメザニン（北側 z=2.4..6）の下ではなく、開口高 2.62 に対して
   // 建具高は 2.52 で収まるため、縮小せずそのまま組み込む。
+  // ただしそのままでは鴨居の上 10 cm・柱の両脇 1.5 cm・敷居の下 17 cm が
+  // 隙間になるので、枠まわりで開口に収める。入口自体は切り抜きグループ外
+  // なので、枠も同じ group に入れる（長押は開口上の壁側で途切れていない）。
+  const surround = L.shojiSurround;
+  // 鴨居の上の詰め木。前面は鴨居前面（x=-5.645）に揃え、開口上端を越える。
+  box(-half + 0.14, (surround.headerBottomY + surround.headerTopY) / 2, shoji.z,
+    0.44, surround.headerTopY - surround.headerBottomY, shoji.width, walnut);
+  // 柱と壁の継ぎ目を覆う縦枠。床から開口上端まで通す。
+  for (const side of [-1, 1]) {
+    box(-half + 0.06, shoji.height / 2, shoji.z + side * surround.jambCenterOffset,
+      0.2, shoji.height, surround.jambWidth, walnut);
+  }
+  // 敷居の台。敷居下端（0.17）から床まで塞ぎ、柱の下も受ける。
+  box(-half + 0.16, surround.sillTopY / 2, shoji.z,
+    0.32, surround.sillTopY, surround.sillWidth, walnut);
+  box(-half + 0.19, 0.025, shoji.z, 0.38, 0.05, surround.sillWidth + 0.06, dark);
   // A real opening through every wall layer, including the wainscot and trims.
   const { x: entryX } = HOTEL_ENTRANCE;
   const { width, height } = DOOR_OPENING;
@@ -1079,8 +1112,9 @@ export function createGrandLobby(roomGroup) {
     sconceLight.position.set(x, 1.95, 5.35);
     group.add(sconceLight);
   }
-  // 窓の夜景。星と月、遠くの屋根並みを描き込んだ共通テクスチャを
-  // 上下階で使い回す（平らな青一色にしない）。
+  // 窓の夜景。絵を一枚貼るのではなく、北壁の実開口の奥に層を分ける:
+  // 夜空と月（最奥）→ 遠い屋根並み → 近い屋根並み → ガラスの反射。
+  // 視点が動くと層の間に視差が出る。テクスチャは上下階で使い回す。
   const nightSky = canvasTexture((ctx) => {
     const rnd = seeded(97);
     const sky = ctx.createLinearGradient(0, 0, 0, 512);
@@ -1110,33 +1144,75 @@ export function createGrandLobby(roomGroup) {
     for (const [dx, dy, r] of [[-12, -6, 7], [10, 12, 5], [16, -14, 4], [-4, 18, 4]]) {
       ctx.beginPath(); ctx.arc(392 + dx, 108 + dy, r, 0, Math.PI * 2); ctx.fill();
     }
-    // 遠くの屋根並みと、ぽつぽつ点る窓明かり。
-    ctx.fillStyle = '#101c28';
+  });
+  // 屋根並みのシルエット層。背景は透明で、屋根と窓明かりだけを描く。
+  // 遠い層は青みがかって小さく、近い層は暗く大きくする。
+  const rooftops = (seed, color, topBase, roofRise, litCount) => canvasTexture((ctx) => {
+    const rnd = seeded(seed);
+    ctx.clearRect(0, 0, 512, 512);
+    ctx.fillStyle = color;
     ctx.beginPath(); ctx.moveTo(0, 512);
     let x = 0;
     while (x < 512) {
-      const w = 46 + rnd() * 70, top = 408 + rnd() * 52;
-      ctx.lineTo(x, top); ctx.lineTo(x + w / 2, top - 22 - rnd() * 18); ctx.lineTo(x + w, top);
+      const w = 52 + rnd() * 76, top = topBase + rnd() * 46;
+      ctx.lineTo(x, top); ctx.lineTo(x + w / 2, top - roofRise - rnd() * 18); ctx.lineTo(x + w, top);
       x += w;
     }
     ctx.lineTo(512, 512); ctx.closePath(); ctx.fill();
-    for (let n = 0; n < 26; n++) {
-      ctx.fillStyle = rnd() > 0.3 ? 'rgba(255,196,110,0.9)' : 'rgba(190,215,235,0.8)';
-      ctx.fillRect(rnd() * 500, 438 + rnd() * 58, 5, 7);
+    // 煙突。
+    for (let n = 0; n < 5; n++) ctx.fillRect(30 + rnd() * 440, topBase - 34 - rnd() * 20, 12, 44);
+    for (let n = 0; n < litCount; n++) {
+      ctx.fillStyle = rnd() > 0.3 ? 'rgba(255,196,110,0.92)' : 'rgba(190,215,235,0.85)';
+      ctx.fillRect(8 + rnd() * 492, topBase + 34 + rnd() * (512 - topBase - 52), 5, 7);
     }
+  });
+  const roofLayer = (texture) => material(0xffffff, {
+    map: texture, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 0.5,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 1
+  });
+  const farRoofs = roofLayer(rooftops(131, '#263c52', 372, 20, 30));
+  const nearRoofs = roofLayer(rooftops(149, '#0c1620', 424, 30, 20));
+  // ガラスの映り込み。斜めの光沢帯を薄く入れて、ガラスがあることを示す。
+  const glassSheen = material(0xffffff, {
+    map: canvasTexture((ctx) => {
+      ctx.clearRect(0, 0, 512, 512);
+      ctx.save(); ctx.translate(256, 256); ctx.rotate(-0.62);
+      for (const [offset, width, alpha] of [[-150, 92, 0.16], [-28, 34, 0.1], [118, 58, 0.07]]) {
+        const band = ctx.createLinearGradient(offset - width / 2, 0, offset + width / 2, 0);
+        band.addColorStop(0, 'rgba(235,242,248,0)');
+        band.addColorStop(0.5, `rgba(235,242,248,${alpha})`);
+        band.addColorStop(1, 'rgba(235,242,248,0)');
+        ctx.fillStyle = band; ctx.fillRect(offset - width / 2, -420, width, 840);
+      }
+      ctx.restore();
+    }),
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    roughness: 0.12, metalness: 0.1
   });
   const nightGlass = material(0xffffff, {
     map: nightSky, emissive: 0xffffff, emissiveMap: nightSky,
     emissiveIntensity: 0.62, roughness: 0.25
   });
-  // 上下階で同じ意匠の夜窓（横桟・縦桟・窓台・カーテン付き）。
+  // 上下階で同じ意匠の夜窓。実開口の奥に夜空・屋根並み2層を置き、
+  // ガラスは壁面より奥、桟は厚みを持ってガラスの手前に立つ。
+  // 奥の層も含めてすべて northWall（切り抜き時に窓だけ浮かない）。
   const windowUnit = (x, centerY) => {
     const glass = nightGlass;
-    box(x, centerY, 5.95, 1.46, 1.25, 0.06, glass, false, false, northWall);
-    frame(x, centerY, 5.93, 1.46, 1.25, 0.09, 0.14, walnut, northWall);
-    box(x, centerY, 5.91, 0.035, 1.25, 0.04, walnut, false, false, northWall);
-    box(x, centerY, 5.91, 1.46, 0.035, 0.04, walnut, false, false, northWall);
-    box(x, centerY - 0.68, 5.87, 1.74, 0.045, 0.24, walnut, false, false, northWall);
+    const win = L.windows;
+    box(x, centerY, win.skyZ, 1.95, 1.7, 0.04, glass, false, false, northWall);
+    const farLayer = add(new THREE.PlaneGeometry(1.9, 1.65), x, centerY, win.farRoofZ, farRoofs, centerY + 0.9, northWall);
+    farLayer.castShadow = false; farLayer.renderOrder = 1;
+    const nearLayer = add(new THREE.PlaneGeometry(1.82, 1.58), x, centerY, win.nearRoofZ, nearRoofs, centerY + 0.9, northWall);
+    nearLayer.castShadow = false; nearLayer.renderOrder = 2;
+    const sheenLayer = add(new THREE.PlaneGeometry(win.width, win.height), x, centerY, win.glassZ, glassSheen, centerY + 0.9, northWall);
+    sheenLayer.castShadow = false; sheenLayer.renderOrder = 3;
+    // 開口の見込み（ジャンブ）。壁面からガラスの奥まで木で lining する。
+    for (const side of [-1, 1]) box(x + side * (win.width / 2 + 0.015), centerY, 6.02, 0.05, win.height, 0.26, walnut, false, false, northWall);
+    for (const side of [-1, 1]) box(x, centerY + side * (win.height / 2 + 0.015), 6.02, win.width + 0.08, 0.05, 0.26, walnut, false, false, northWall);
+    frame(x, centerY, 5.95, win.width, win.height, 0.09, 0.12, walnut, northWall);
+    box(x, centerY, 6.015, 0.04, win.height, 0.05, walnut, false, false, northWall);
+    box(x, centerY, 6.015, win.width, 0.04, 0.05, walnut, false, false, northWall);
+    box(x, centerY - 0.68, 5.9, 1.74, 0.045, 0.3, walnut, false, false, northWall);
     // Curtains on a rod, drawn to the sides. Rod top stays below the beams.
     const rodY = centerY + 0.66;
     rod(x, rodY, 5.8, 0.014, 0.014, 1.86, bronze, 10, northWall).rotation.z = Math.PI / 2;
@@ -1314,15 +1390,9 @@ export function createGrandLobby(roomGroup) {
   }
   // 上階の窓（北壁）。下階と同じ意匠で、切り抜きグループも同じ。
   for (const x of [-2.2, 2.2]) windowUnit(x, FY + 1.55);
-  // 壁カット対象と屋根は後から表示を切り替えるため、統合時にも参照境界として残す。
-  const cameraCutawayRefs = new Set([
-    roofRoot,
-    ...cameraCutaways.flatMap(({ object, lower }) => [object, lower].filter(Boolean))
-  ]);
-  // 動かないため、素材ごとにまとめて描画の回数を減らす。
-  // 参照される壁グループの内側だけを統合し、壁カット対象そのものは破棄しない。
+  // 動かないため、素材ごとにまとめて描画の回数を減らす
   freezeStatic([group]);
-  mergeStaticMeshes([group], cameraCutawayRefs);
+  mergeStaticMeshes([group], new Set());
   const surfaceAt = grandLobbySurfaceAt;
   return {
     colliders, seats, surfaceAt, entrance,
