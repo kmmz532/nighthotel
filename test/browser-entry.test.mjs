@@ -34,6 +34,16 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.match(main, /import stairs from 'metaroom\/plugins\/stairs'/);
   assert.match(main, /import avatarCustomize, \{ lang as avatarCustomizeLang \} from 'metaroom\/plugins\/avatar-customize\/index\.js'/);
   assert.match(main, /avatarCustomizeLang/);
+  assert.match(main, /import emotes, \{ lang as emoteLang \} from 'metaroom\/plugins\/emotes'/);
+  assert.match(main, /import emoteCustomize, \{ lang as emoteCustomizeLang \} from 'metaroom\/plugins\/emote-customize'/);
+  assert.match(main, /import expressionCustomize, \{ lang as expressionCustomizeLang \} from 'metaroom\/plugins\/expression-customize'/);
+  assert.match(main, /import surprised from '\.\.\/plugins\/surprised\/index\.js'/);
+  assert.match(main, /host\.use\(emotes\(\)\)/);
+  assert.match(main, /host\.use\(emoteCustomize\(\{ player \}\)\)/);
+  assert.match(main, /host\.use\(expressionCustomize\(\{ player \}\)\)/);
+  assert.match(main, /host\.use\(surprised\(\{ player \}\)\)/);
+  assert.ok(main.indexOf('host.use(emotes())') < main.indexOf('host.use(emoteCustomize('));
+  assert.ok(main.indexOf('host.use(expressionCustomize(') < main.indexOf('host.use(aiCompanion('));
   assert.match(main, /host\.use\(avatarCustomize\(\{ player, storageKey: 'nighthotel:avatar-custom' \}\)\)/);
   assert.ok(main.indexOf('host.use(avatarCustomize(') < main.indexOf('host.use(aiCompanion('), 'AI仲間のモデル生成より前に外見プロバイダーを登録する');
   assert.ok(main.indexOf('host.use(stairs())') < main.indexOf('host.use(nightHotelLobby())'));
@@ -42,6 +52,9 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(portal('));
   assert.ok(packageJson.devDependencies.metaroom.endsWith('#0aadd288ea5729f8cc8ee1caaa4e4b570ae13e6d'));
   assert.match(main, /host\.use\(aiCompanion\(/);
+  const surprise = await readFile(resolve(root, 'plugins/surprised/index.js'), 'utf8');
+  assert.match(surprise, /export default function surprised/);
+  assert.match(surprise, /surpriseWeights/);
   const aiPlugin = await readFile(resolve(root, 'plugins/ai-companion/index.js'), 'utf8');
   const aiBody = await readFile(resolve(root, 'plugins/ai-companion/body.js'), 'utf8');
   assert.match(aiBody, /createAppearanceProvider\(\(\) => \{\}\)/);
