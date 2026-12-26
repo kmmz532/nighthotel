@@ -333,7 +333,7 @@ export function createCompanionGame({ room, session, paused, join, leave, act, m
       const stay = order === 'hide' || danger || (!hard && s.phase === 'waiting');
       if (inside && !stay && act(id, 'unhide', hidden, closetRoom(hidden))) reach(closet.target, 'hide', closet.index, closetRoom(hidden), at);
       if (!inside && shuttersOpening()) return finish({ face: closet.position });
-      return finish({ fixed: { ...closet.position, yaw: closet.yaw } });
+      return finish({ fixed: { ...closet.position, yaw: closet.yaw, ignore: [closet.collider] } });
     }
     if (closet) {
       if (shuttersOpening()) return finish({ fixed: { ...closet.position, yaw: closet.yaw } });
