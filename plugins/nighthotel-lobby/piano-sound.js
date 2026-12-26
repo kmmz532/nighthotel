@@ -1,17 +1,19 @@
-// グランドピアノの短い旋律。外部アセットなしで、弦の倍音列
+// グランドピアノの音。外部アセットなしで、弦の倍音列
 // （わずかな非調和性つき）とハンマーの打撃ノイズから合成する。
-// 旋律は夜のロビー向けの自作フレーズ（へ長調の分散和音）。
+// 決まった旋律（夜のロビー向けの自作フレーズ）と、MIDI/PCキーボードで
+// 直接弾くときの1音ずつの音の両方を、同じ合成で作る。
 import { PIANO_MELODY } from '../../rooms/grand-lobby/props-motion.js';
 
 export { PIANO_MELODY };
 export const PIANO_DURATION_SECONDS = 7;
 export const PIANO_SAMPLE_RATE = 22050;
 export const midiToHz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+// 低音ほど長く、高音ほど短く減衰する。
+export const pianoDecaySeconds = (midi) =>
+  Math.max(0.7, Math.min(3.2, 2.6 - (midi - 41) * 0.035));
 
-export function createPianoUrl() {
-  const rate = PIANO_SAMPLE_RATE;
-  const length = Math.round(rate * PIANO_DURATION_SECONDS);
-  const bytes = new Uint8Array(44 + length * 2);
+function encodeWav(samples, rate) {
+  const bytes = new Uint8Array(44 + samples.length * 2);
   const view = new DataView(bytes.buffer);
   const tag = (offset, value) => {
     for (let i = 0; i < value.length; i++) bytes[offset + i] = value.charCodeAt(i);
@@ -28,40 +30,9 @@ export function createPianoUrl() {
   view.setUint16(32, 2, true);
   view.setUint16(34, 16, true);
   tag(36, 'data');
-  view.setUint32(40, length * 2, true);
-  const samples = new Float32Array(length);
-  let seed = 104729;
-  const noiseAt = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 2147483648 - 1;
-  };
-  for (const note of PIANO_MELODY) {
-    const f0 = midiToHz(note.midi);
-    const start = Math.round(note.at * rate);
-    // 低音ほど長く、高音ほど短く減衰する。
-    const decay = Math.max(0.7, 2.6 - (note.midi - 41) * 0.035);
-    const noteLength = Math.min(length - start, Math.round(rate * decay * 2.2));
-    for (let i = 0; i < noteLength; i++) {
-      const t = i / rate;
-      const attack = Math.min(1, t / 0.004);
-      let tone = 0;
-      for (let harmonic = 1; harmonic <= 6; harmonic++) {
-        // 弦の非調和性: 高い倍音ほどわずかに高くなる。
-        const freq = harmonic * f0 * Math.sqrt(1 + 0.0004 * harmonic * harmonic);
-        if (freq > rate / 2 - 200) break;
-        tone += Math.sin(2 * Math.PI * freq * t) / harmonic ** 1.6 *
-          Math.exp(-t / (decay / (1 + harmonic * 0.55)));
-      }
-      const hammer = noiseAt() * 0.12 * Math.exp(-t / 0.008);
-      samples[start + i] += (tone * 0.5 + hammer) * note.gain * attack;
-    }
-  }
-  let peak = 0;
-  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
-  const scale = peak > 0 ? 0.68 / peak : 1;
-  for (let i = 0; i < length; i++) {
-    const tail = Math.min(1, (PIANO_DURATION_SECONDS - i / rate) / 0.25);
-    const sample = Math.max(-1, Math.min(1, samples[i] * scale * tail));
+  view.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const sample = Math.max(-1, Math.min(1, samples[i]));
     view.setInt16(44 + i * 2, Math.round(sample * 32767), true);
   }
   let binary = '';
@@ -70,4 +41,74 @@ export function createPianoUrl() {
   return 'data:audio/wav;base64,' + btoa(binary);
 }
 
+// 1音分の弦の振動を samples の start 位置から足し込む。
+function addPianoTone(samples, rate, midi, start, gain, seedState) {
+  const f0 = midiToHz(midi);
+  const decay = pianoDecaySeconds(midi);
+  const noteLength = Math.min(samples.length - start, Math.round(rate * decay * 2.2));
+  for (let i = 0; i < noteLength; i++) {
+    const t = i / rate;
+    const attack = Math.min(1, t / 0.004);
+    let tone = 0;
+    for (let harmonic = 1; harmonic <= 6; harmonic++) {
+      // 弦の非調和性: 高い倍音ほどわずかに高くなる。
+      const freq = harmonic * f0 * Math.sqrt(1 + 0.0004 * harmonic * harmonic);
+      if (freq > rate / 2 - 200) break;
+      tone += Math.sin(2 * Math.PI * freq * t) / harmonic ** 1.6 *
+        Math.exp(-t / (decay / (1 + harmonic * 0.55)));
+    }
+    seedState.seed = (Math.imul(seedState.seed, 1664525) + 1013904223) >>> 0;
+    const hammer = (seedState.seed / 2147483648 - 1) * 0.12 * Math.exp(-t / 0.008);
+    samples[start + i] += (tone * 0.5 + hammer) * gain * attack;
+  }
+}
+
+export function createPianoUrl() {
+  const rate = PIANO_SAMPLE_RATE;
+  const length = Math.round(rate * PIANO_DURATION_SECONDS);
+  const samples = new Float32Array(length);
+  const seedState = { seed: 104729 };
+  for (const note of PIANO_MELODY)
+    addPianoTone(samples, rate, note.midi, Math.round(note.at * rate), note.gain, seedState);
+  let peak = 0;
+  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+  const scale = peak > 0 ? 0.68 / peak : 1;
+  for (let i = 0; i < length; i++) {
+    const tail = Math.min(1, (PIANO_DURATION_SECONDS - i / rate) / 0.25);
+    samples[i] *= scale * tail;
+  }
+  return encodeWav(samples, rate);
+}
+
 export const PIANO_URL = createPianoUrl();
+
+// 直接弾くときの1音。音高ごとに作ってキャッシュする。
+// 長さは減衰に合わせ、終わりは短くフェードしてクリックを防ぐ。
+const noteUrlCache = new Map();
+export function pianoNoteDurationSeconds(midi) {
+  return Math.min(4.5, pianoDecaySeconds(midi) * 2.2);
+}
+export function createPianoNoteUrl(midi) {
+  const rate = PIANO_SAMPLE_RATE;
+  const seconds = pianoNoteDurationSeconds(midi);
+  const samples = new Float32Array(Math.round(rate * seconds));
+  addPianoTone(samples, rate, midi, 0, 0.9, { seed: 104729 + midi * 7919 });
+  let peak = 0;
+  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+  const scale = peak > 0 ? 0.72 / peak : 1;
+  for (let i = 0; i < samples.length; i++) {
+    const tail = Math.min(1, (seconds - i / rate) / 0.08);
+    samples[i] *= scale * tail;
+  }
+  return encodeWav(samples, rate);
+}
+export function pianoNoteUrl(midi) {
+  const key = Math.round(midi);
+  if (!noteUrlCache.has(key)) noteUrlCache.set(key, createPianoNoteUrl(key));
+  return noteUrlCache.get(key);
+}
+// ベロシティ（1..127）を再生音量へ。弱打でも聞こえ、強打でも割れない。
+export function pianoVelocityVolume(velocity) {
+  const v = Math.max(1, Math.min(127, velocity)) / 127;
+  return 0.1 + 0.55 * v ** 1.5;
+}
