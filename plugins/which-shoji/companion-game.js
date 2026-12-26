@@ -356,7 +356,8 @@ export function createShojiCompanion({ session, world, paused, join, leave, part
         const yaw = spot.kind === 'futon' ? world.yaw(spot.room) :
           Math.atan2(spot.position.x - spot.target.x, spot.position.z - spot.target.z) + (closet && !motion.entering ? Math.PI : 0);
         const fixed = { x: spot.target.x + (spot.position.x - spot.target.x) * frame.travel,
-          z: spot.target.z + (spot.position.z - spot.target.z) * frame.travel, yaw };
+          z: spot.target.z + (spot.position.z - spot.target.z) * frame.travel, yaw,
+          ignore: spot.collider ? [spot.collider] : [] };
         const arrived = frame.done && distance(at, fixed) < .12;
         if (arrived) {
           shelterMotion = null;
@@ -375,7 +376,7 @@ export function createShojiCompanion({ session, world, paused, join, leave, part
       if (needShelter) {
         if (covered) {
           busy = true;
-          return intent({ fixed: { ...hiding.position, yaw: body.heading }, busy: true,
+          return intent({ fixed: { ...hiding.position, yaw: body.heading, ignore: hiding.collider ? [hiding.collider] : [] }, busy: true,
             action: { ...base.action, shojiCovered: true, concealed: true } });
         }
         // Listener reacts to movement. Do not run toward a passing spirit from behind.
