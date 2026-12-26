@@ -25,12 +25,12 @@ test('標準の驚き Expression を優先し、なければ利用可能な部�
 
 test('驚きは標準の表情一覧フックへ直接登録する', async () => {
   const plugin = await readFile(new URL('../plugins/surprised/index.js', import.meta.url), 'utf8');
-  assert.match(plugin, /context\\.hooks\\.filter\\('player:expression-items'/);
-  assert.match(plugin, /id: 'surprised'/);
-  assert.match(plugin, /label: context\\.t\\('nighthotel\\.expression\\.surprised'\\)/);
-  assert.match(plugin, /run: toggle/);
-  assert.match(plugin, /hold: breath/);
-  assert.doesNotMatch(plugin, /context\\.menu\\.add\\('expression'/);
+  assert.ok(plugin.includes("context.hooks.filter('player:expression-items'"));
+  assert.ok(plugin.includes("id: 'surprised'"));
+  assert.ok(plugin.includes("label: context.t('nighthotel.expression.surprised')"));
+  assert.ok(plugin.includes('run: toggle'));
+  assert.ok(plugin.includes('hold: breath'));
+  assert.ok(!plugin.includes("context.menu.add('expression'"));
 });
 test('驚きの口は自然に動き、低モーションでは振幅を抑える', () => {
   const parts = new Set(['mouthO']);
