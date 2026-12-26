@@ -50,7 +50,7 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(nightHotelLobby())'), 'context.player を使うロビーは createPlayer の後に登録する');
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(aiCompanion('));
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(portal('));
-  assert.ok(packageJson.devDependencies.metaroom.endsWith('#0aadd288ea5729f8cc8ee1caaa4e4b570ae13e6d'));
+  assert.ok(packageJson.devDependencies.metaroom.endsWith('#cc0af608ed303f92ce43fb2d01f955dbb0fa3a53'));
   assert.match(main, /host\.use\(aiCompanion\(/);
   const surprise = await readFile(resolve(root, 'plugins/surprised/index.js'), 'utf8');
   assert.match(surprise, /export default function surprised/);
