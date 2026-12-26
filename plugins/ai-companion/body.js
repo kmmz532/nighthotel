@@ -214,9 +214,15 @@ export function createBody({ id, scene, camera, player, renderer, models, appear
   // glance は、見る相手がいないときに辺りを見回すか。present(action, { heading, expressive }) は、視線を決めた後に送る動作を仕上げる。expressive は、表情を変えてよいか
   // world: { boxes(), bounds }
   function update(dt, intent, world, look) {
-    // 当たり判定の一覧は、1フレームに1回だけ求める
+    // 部屋の障害物に加え、Metaroom共通の衝突フックから動的オブジェクト・他のAvatarEntityも取得する。
+    // 自分自身の柔らかい当たり判定は経路探索から除く。
     let boxes = null;
-    steering = { intent, boxes: () => (boxes ??= world.boxes()), bounds: world.bounds };
+    const roomId = player.rooms?.currentId?.() ?? world.room;
+    const registered = hooks?.applyFilters
+      ? hooks.applyFilters('player:colliders', world.boxes(), { room: roomId })
+      : world.boxes();
+    const frameBoxes = [...new Set(registered)].filter((collider) => collider?.entity !== entity);
+    steering = { intent, boxes: () => (boxes ??= frameBoxes), bounds: world.bounds };
     const { position: friend, yaw: friendYaw } = intent.friend ?? { position: player.group.position, yaw: player.group.rotation.y };
     const beside = () => {
       const yaw = friendYaw;
