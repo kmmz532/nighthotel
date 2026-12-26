@@ -44,7 +44,19 @@ test('grand lobby furnishings sit against the 12 m walls and every seat approach
     // ベンチ本体
     { minX: L.bench.x - 0.5, maxX: L.bench.x + 0.5, minZ: L.bench.z - 1.325, maxZ: L.bench.z + 1.325 },
     // ローテーブル
-    { minX: L.bench.tableX - 0.34, maxX: L.bench.tableX + 0.34, minZ: L.bench.tableZ - 0.34, maxZ: L.bench.tableZ + 0.34 }
+    { minX: L.bench.tableX - 0.34, maxX: L.bench.tableX + 0.34, minZ: L.bench.tableZ - 0.34, maxZ: L.bench.tableZ + 0.34 },
+    // ラウンジ席のテーブル・ランプ・観葉植物・椅子本体
+    ...L.lounge.groups.flatMap((gx) => {
+      const sign = Math.sign(gx);
+      const rect = (x, z, w, d) => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+      return [
+        rect(gx, L.lounge.centerZ, L.lounge.tableWidth, L.lounge.tableDepth),
+        rect(gx + sign * L.lounge.lampOffsetX, L.lounge.lampZ, 0.32, 0.32),
+        rect(gx - sign * L.lounge.plantOffsetX, L.lounge.plantZ, 0.52, 0.52),
+        rect(gx, L.lounge.centerZ + L.lounge.chairZ, L.lounge.chairWidth, L.lounge.chairDepth),
+        rect(gx, L.lounge.centerZ - L.lounge.chairZ, L.lounge.chairWidth, L.lounge.chairDepth)
+      ];
+    })
   ];
   const upperFurniture = [
     // 読書テーブル・本棚・ランプ・展示台・東端サイドテーブル
@@ -75,7 +87,7 @@ test('grand lobby furnishings sit against the 12 m walls and every seat approach
       maxZ: L.upper.eastNook.tableZ + L.upper.eastNook.tableDepth / 2
     }
   ];
-  assert.equal(L.seats.length, 6);
+  assert.equal(L.seats.length, 10);
   for (const seat of L.seats) {
     const yaw = seat.approachYaw ?? seat.faceYaw;
     const distance = seat.approachDistance ?? 0.42;

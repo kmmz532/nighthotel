@@ -30,13 +30,22 @@ export function createHotelChandelier(parent, {
     return mesh;
   };
   const gap = Math.max(0.2, ceiling - y);
-  add(new THREE.CylinderGeometry(0.2 * scale, 0.2 * scale, 0.04 * scale, 32),
-    fixtureMetal, 0, gap - 0.02 * scale, 0);
-  const stemHeight = Math.max(0.08, gap - 0.04 * scale);
-  add(new THREE.CylinderGeometry(0.022 * scale, 0.022 * scale, stemHeight, 12),
+  add(new THREE.CylinderGeometry(0.2 * scale, 0.24 * scale, 0.05 * scale, 32),
+    fixtureMetal, 0, gap - 0.025 * scale, 0);
+  // ステムは貧弱にならない太さにし、節輪（カラー）で区切る。
+  const stemHeight = Math.max(0.08, gap - 0.05 * scale);
+  add(new THREE.CylinderGeometry(0.04 * scale, 0.04 * scale, stemHeight, 14),
     fixtureMetal, 0, stemHeight / 2, 0);
-  add(new THREE.SphereGeometry(0.075 * scale, 20, 14), fixtureMetal, 0, 0, 0);
-  const ring = add(new THREE.TorusGeometry(0.52 * scale, 0.018 * scale, 10, 48), fixtureMetal, 0, 0, 0);
+  for (const t of [0.18, 0.52, 0.86]) {
+    add(new THREE.CylinderGeometry(0.065 * scale, 0.065 * scale, 0.045 * scale, 14),
+      fixtureMetal, 0, stemHeight * t, 0);
+  }
+  add(new THREE.SphereGeometry(0.095 * scale, 20, 14), fixtureMetal, 0, 0, 0);
+  // 中央球の下の吊り飾り。
+  add(new THREE.CylinderGeometry(0.016 * scale, 0.016 * scale, 0.09 * scale, 8),
+    fixtureMetal, 0, -0.11 * scale, 0);
+  add(new THREE.SphereGeometry(0.045 * scale, 14, 10), fixtureMetal, 0, -0.18 * scale, 0);
+  const ring = add(new THREE.TorusGeometry(0.52 * scale, 0.027 * scale, 10, 48), fixtureMetal, 0, 0, 0);
   ring.rotation.x = Math.PI / 2;
   for (let i = 0; i < 6; i++) {
     const angle = i / 6 * Math.PI * 2;
@@ -44,13 +53,19 @@ export function createHotelChandelier(parent, {
     const armStart = new THREE.Vector3(dx * 0.27 * scale, 0, dz * 0.27 * scale);
     const armEnd = new THREE.Vector3(dx * 0.52 * scale, 0, dz * 0.52 * scale);
     const direction = armEnd.clone().sub(armStart);
-    const arm = add(new THREE.CylinderGeometry(0.012 * scale, 0.012 * scale, direction.length(), 8),
+    const arm = add(new THREE.CylinderGeometry(0.019 * scale, 0.019 * scale, direction.length(), 8),
       fixtureMetal, (armStart.x + armEnd.x) / 2, 0, (armStart.z + armEnd.z) / 2);
     arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
-    add(new THREE.SphereGeometry(0.055 * scale, 12, 8), fixtureMetal,
+    add(new THREE.SphereGeometry(0.06 * scale, 12, 8), fixtureMetal,
       dx * 0.52 * scale, 0.025 * scale, dz * 0.52 * scale);
     add(new THREE.CylinderGeometry(0.05 * scale, 0.085 * scale, 0.14 * scale, 20), fixtureShade,
       dx * 0.52 * scale, 0.13 * scale, dz * 0.52 * scale);
+    // シェード上下の真鍮縁取り。
+    for (const [rimY, rimRadius] of [[0.062, 0.086], [0.198, 0.051]]) {
+      const rim = add(new THREE.TorusGeometry(rimRadius * scale, 0.009 * scale, 8, 24),
+        fixtureMetal, dx * 0.52 * scale, rimY * scale, dz * 0.52 * scale);
+      rim.rotation.x = Math.PI / 2;
+    }
   }
   const centreLight = new THREE.PointLight(
     0xffddaf, lightIntensity ?? 13 * scale, 12 * scale, 2);

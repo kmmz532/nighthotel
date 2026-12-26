@@ -41,11 +41,35 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
       tableX: 3.08, tableZ: 5.58, tableWidth: 0.62, tableDepth: 0.5
     })
   }),
-  // 12 m 空間に合わせた大きさと高さ。リング径 1.87 m、最下部 y=3.07 m で
-  // 1階の頭上にもメザニン南縁（z=2.4）にもかからない。光源は床から 2.77 m。
+  // 12 m 空間に合わせた大きさと高さ。リング径 1.87 m、最下部（吊り飾り）
+  // y=2.80 m で1階の頭上にもメザニン南縁（z=2.4）にもかからない。
+  // 光源は床から 2.77 m。
   chandelier: Object.freeze({
     x: 0, y: 3.2, z: 0, scale: 1.8,
-    ringDiameter: 1.872, lowestY: 3.065, lightY: 2.768, lightIntensity: 20
+    ringDiameter: 1.872, lowestY: 2.795, lightY: 2.768, lightIntensity: 20
+  }),
+  // 1階中央の滞留空間。中央絨毯（x=-1.225..1.225）の動線は塞がず、
+  // その両脇、シャンデリア（原点）の左右に対のラウンジ席を置く。
+  // 各組は向かい合う肘掛け椅子2脚＋ローテーブル＋ラグ＋フロアランプ＋観葉植物。
+  lounge: Object.freeze({
+    groups: Object.freeze([-2.55, 2.55]),
+    // 受付席の接近点（z=-1.3）と重ならないよう中心を少し北へ寄せる。
+    centerZ: 0.35,
+    rugWidth: 1.9, rugDepth: 3.1,
+    chairZ: 1.0, chairWidth: 0.78, chairDepth: 0.82, seatY: 0.48,
+    tableWidth: 0.95, tableDepth: 0.6, tableTopY: 0.46,
+    // ランプは外側（壁側）、観葉植物は内側（絨毯側）に置く。符号は組ごとに反転する。
+    lampOffsetX: 0.72, lampZ: 1.67,
+    plantOffsetX: 0.72, plantZ: -0.97
+  }),
+  // 壁面のホテルの手がかり。鍵掛けは受付（x=-2.2）の背後の南壁、
+  // 時計と案内板は東壁、追加の絵画は南壁東側と東壁南側に掛ける。
+  wallDecor: Object.freeze({
+    keyBoard: Object.freeze({ x: -2.2, y: 2.0, z: -5.93, width: 1.7, height: 1.15 }),
+    clock: Object.freeze({ x: 5.93, y: 3.35, z: -0.4, radius: 0.42 }),
+    directory: Object.freeze({ x: 5.93, y: 1.85, z: -4.55, width: 1.05, height: 1.35 }),
+    paintingEast: Object.freeze({ x: 4.85, y: 1.95, z: -5.92, width: 1.45, height: 0.95 }),
+    paintingSide: Object.freeze({ x: 5.92, y: 2.5, z: 1.55, width: 1.3, height: 0.9 })
   }),
   // 接近方向は席ごとに宣言する。受付席は北側、読書席は南側の通路から入る
   // （向きのまま接近するとカウンター／読書テーブルの中に入ってしまう）。
@@ -56,7 +80,12 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
     { x: -5.6, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
     { x: -4.04, wz: 4.62, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: -Math.PI / 2, approachYaw: Math.PI, approachDistance: 0.55 },
     // 東端の席は西（部屋側）を向き、正面から接近する。
-    { x: 3.08, wz: 4.92, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: -Math.PI / 2, approachYaw: -Math.PI / 2 }
+    { x: 3.08, wz: 4.92, seatY: LOBBY_FLOOR_Y + 0.485, faceYaw: -Math.PI / 2, approachYaw: -Math.PI / 2 },
+    // ラウンジ席4脚。向かい合って正面から接近し、接近点はテーブルに届かない。
+    { x: -2.55, wz: 1.35, seatY: 0.48, faceYaw: Math.PI },
+    { x: -2.55, wz: -0.65, seatY: 0.48, faceYaw: 0 },
+    { x: 2.55, wz: 1.35, seatY: 0.48, faceYaw: Math.PI },
+    { x: 2.55, wz: -0.65, seatY: 0.48, faceYaw: 0 }
   ].map((seat) => Object.freeze(seat))),
   upperFloors: Object.freeze([
     rect('mezzanine', MEZZANINE.minX, MEZZANINE.maxX, MEZZANINE.minZ, MEZZANINE.maxZ),
@@ -91,6 +120,12 @@ export const isWalkableSupport = (collider) =>
 export function grandLobbySurfaceAt(x, z, y = 0) {
   const L = GRAND_LOBBY_LAYOUT;
   if (y < 0.3 && Math.abs(x) < 1.225 && Math.abs(z) < 3.4) return 'carpet';
+  if (y < 0.3) {
+    for (const gx of L.lounge.groups) {
+      if (Math.abs(x - gx) <= L.lounge.rugWidth / 2 &&
+          Math.abs(z - L.lounge.centerZ) <= L.lounge.rugDepth / 2) return 'carpet';
+    }
+  }
   const runnerHalf = Math.min(STAIR.width * 0.58, STAIR.width - 0.24) / 2;
   if (Math.abs(x - STAIR.centerX) <= runnerHalf &&
       z >= STAIR.southEdge && z <= STAIR.southEdge + STAIR.steps * STAIR.tread)
