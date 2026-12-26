@@ -219,3 +219,21 @@ test('mezzanine furnishings use both ends and the chandelier fits the 12 m room'
   const after = chandelier.lightIntensity / chandelier.lightY ** 2;
   assert.ok(Math.abs(after / before - 1) < 0.15, 'light level stays close to before');
 });
+
+
+test('reception bell plays a spatial shared chime without shaking the bell model', async () => {
+  const [plugin, lobby, sound] = await Promise.all([
+    read('../plugins/nighthotel-lobby/index.js'),
+    read('../rooms/grand-lobby/index.js'),
+    read('../plugins/nighthotel-lobby/bell-sound.js')
+  ]);
+  assert.match(plugin, /requires: \['stairs', 'audio'\]/);
+  assert.match(plugin, /context\.plugin\('audio'\)/);
+  assert.match(plugin, /audio\.playSfx\(RECEPTION_BELL_URL/);
+  assert.match(plugin, /shared: true/);
+  assert.match(plugin, /at: \{ x: L\.reception\.bellX, y: 0\.91, z: L\.reception\.bellZ \}/);
+  assert.doesNotMatch(plugin, /bellPulse|bell\.rotation|render:rate/);
+  assert.doesNotMatch(lobby, /bell\.userData\.moving/);
+  assert.match(sound, /data:audio\/wav;base64/);
+  assert.match(sound, /880 \* t/);
+});
