@@ -19,7 +19,7 @@ test('Night Hotel keeps the 12 m lobby footprint and registers its own room inte
   assert.match(main, /spawn: \[0, 0, 2\]/);
   assert.match(plugin, /createGrandLobby\(roomGroup\)/);
   assert.match(plugin, /cameraCutaway,/);
-  assert.match(plugin, /margin: 2\.5/);
+  assert.match(plugin, /margin: 6/);
   assert.match(lobby, /cameraCutaways\.push\(\{ object, lower, bounds \}\)/);
   assert.match(lobby, /roof: \{ object: roofRoot, cameraHeight: 2\.7 \}/);
   assert.match(lobby, /createHotelChandelier/);
