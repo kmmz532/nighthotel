@@ -48,7 +48,10 @@ const player = Metaroom.createPlayer(app, {
   spawn: [0, 0, 2],
   touchControls: true,
   avatar: {
-    defaultModels: nightHotelAvatars
+    defaultModels: nightHotelAvatars,
+    // 同一オリジンのMetaroom本体と選択設定を共有しない。
+    // 共通キーに legacy が保存されていると、表情モーフのない箱アバターが選ばれてしまう。
+    choiceKey: 'nighthotel:default-avatar'
   }
 });
 
