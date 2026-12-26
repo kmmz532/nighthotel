@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { surpriseMode, surpriseWeights } from '../plugins/surprised/face.js';
 
 test('驚き顔は目を見開き、眉を上げ、口を丸く開く', () => {
@@ -20,4 +21,11 @@ test('標準の驚き Expression を優先し、なければ利用可能な部�
   assert.equal(surpriseMode(new Set(['eyeWide', 'mouthO']), true), 'native');
   assert.equal(surpriseMode(new Set(['eyeWide', 'browUp', 'mouthO']), false), 'custom');
   assert.equal(surpriseMode(new Set(['browSad', 'mouthFrown']), false), null);
+});
+
+test('驚きは標準・合成のどちらでも表情メニューに登録する', async () => {
+  const plugin = await readFile(new URL('../plugins/surprised/index.js', import.meta.url), 'utf8');
+  assert.match(plugin, /context\.menu\.add\('expression'/);
+  assert.match(plugin, /context\.menu\.add\('expression', \(\) => mode\(\) \?/);
+  assert.match(plugin, /items\.filter\(\(item\) => item\.id !== 'surprised'\)/);
 });
