@@ -26,6 +26,9 @@ test('Night Hotel keeps the 12 m lobby footprint and registers its own room inte
   assert.match(lobby, /createStairs\(/);
   assert.match(lobby, /freezeStatic\(\[group\]\)/);
   assert.match(lobby, /mergeStaticMeshes\(\[group\]/);
+  assert.match(lobby, /const cameraCutawayRefs = new Set\(/);
+  assert.match(lobby, /cameraCutaways\.flatMap\(\(\{ object, lower \}\)/);
+  assert.match(lobby, /mergeStaticMeshes\(\[group\], cameraCutawayRefs\)/);
   assert.match(lobby, /createEntrance\(group/);
   assert.match(lobby, /which-shoji-lobby-entrance/);
   assert.match(shoji, /const LOBBY_DOOR = \{ x: -5\.985, z: -2\.4 \}/);
