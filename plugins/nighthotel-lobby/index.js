@@ -48,7 +48,7 @@ export default function nightHotelLobby() {
             ...seat,
             room: 'room',
             approachYaw: seat.approachYaw ?? seat.faceYaw,
-            approachDistance: seat.approachDistance ?? 0.72
+            approachDistance: seat.approachDistance ?? 0.42
           }
         });
       }

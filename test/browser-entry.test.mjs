@@ -36,7 +36,7 @@ test('Metaroom Scriptを先に読み込み、Service Workerの準備後にES Mod
   assert.ok(main.indexOf('Metaroom.createPlayer(app') < main.indexOf('host.use(nightHotelLobby())'), 'context.player を使うロビーは createPlayer の後に登録する');
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(aiCompanion('));
   assert.ok(main.indexOf('host.use(nightHotelLobby())') < main.indexOf('host.use(portal('));
-  assert.ok(packageJson.devDependencies.metaroom.endsWith('#3e527d77e8c3350dcd72b8c559ab9e2b3aef620c'));
+  assert.ok(packageJson.devDependencies.metaroom.endsWith('#0aadd288ea5729f8cc8ee1caaa4e4b570ae13e6d'));
   assert.match(main, /host\.use\(aiCompanion\(/);
   const aiPlugin = await readFile(resolve(root, 'plugins/ai-companion/index.js'), 'utf8');
   assert.match(aiPlugin, /dbName: 'nighthotel-ai-companion'/);

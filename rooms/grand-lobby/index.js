@@ -347,11 +347,12 @@ export function createGrandLobby(roomGroup) {
     box(x - side * 0.07, 0.44, corridorZ, 0.06, 0.88, corridorDepth, walnut);
   }
   box(entryX, ceiling / 2, -half - corridorDepth, width + 0.2, ceiling, 0.10, material(0x100c0b));
-  for (const x of [-3.65, -1.25, 1.25, 3.65]) {
-    box(x, ceiling / 2, 3.90, 0.12, ceiling, 0.18, dark, false, false, northWall);
-    box(x, 0.12, 3.89, 0.17, 0.24, 0.23, dark, false, false, northWall);
-    box(x, 2.6, 3.88, 0.17, 0.06, 0.23, bronze, false, false, northWall);
-    box(x, 2.67, 3.87, 0.21, 0.08, 0.26, dark, false, false, northWall);
+  // Pilasters against the north wall; the capital sits below the mezzanine beams.
+  for (const x of L.columns.xs) {
+    box(x, ceiling / 2, L.columns.z, L.columns.width, ceiling, L.columns.depth, dark, false, false, northWall);
+    box(x, 0.12, L.columns.z - 0.01, 0.17, 0.24, 0.23, dark, false, false, northWall);
+    box(x, 2.3, L.columns.z - 0.02, 0.17, 0.06, 0.23, bronze, false, false, northWall);
+    box(x, L.columns.capitalTopY - 0.04, L.columns.z - 0.03, 0.21, 0.08, 0.26, dark, false, false, northWall);
   }
   // Inlaid rug and central chandelier.
   const rug = material(0xffffff, { map: canvasTexture((ctx) => {
@@ -390,7 +391,7 @@ export function createGrandLobby(roomGroup) {
   add(new THREE.SphereGeometry(0.06, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2),
     0, 0.885, 0, bronze, 0.945, bell);
   rod(0, 0.955, 0, 0.009, 0.009, 0.03, bronze, 10, bell);
-  const seat = { x: reception.x, wz: reception.seatZ, seatY: 0.45, faceYaw: Math.PI };
+  const seat = L.seats[0];
   seats.push(seat);
   box(seat.x, 0.385, seat.wz, 0.46, 0.06, 0.46, walnut);
   soft(seat.x, 0.44, seat.wz - 0.01, 0.47, 0.08, 0.45, fabric, 0.03);
@@ -403,29 +404,33 @@ export function createGrandLobby(roomGroup) {
   box(seat.x, 0.97, seat.wz + 0.22, 0.38, 0.09, 0.035, walnut);
   box(seat.x, 0.58, seat.wz + 0.22, 0.38, 0.05, 0.035, walnut);
   soft(seat.x, 0.765, seat.wz + 0.21, 0.36, 0.33, 0.05, fabric, 0.02);
-  // Lounge bench along the left wall, clear of the garden portal.
-  box(-3.26, 0.28, 0.80, 1.0, 0.56, 2.65, walnut, true);
-  box(-3.26, 0.04, 0.80, 1.02, 0.08, 2.67, dark);
+  // Lounge bench along the west wall, clear of the shoji entrance.
+  const bench = L.bench;
+  box(bench.x, 0.28, bench.z, 1.0, 0.56, 2.65, walnut, true);
+  box(bench.x, 0.04, bench.z, 1.02, 0.08, 2.67, dark);
   for (const z of [0.18, 1.42]) {
-    soft(-3.2, 0.59, z, 0.86, 0.13, 1.22, fabric, 0.045);
-    soft(-3.6, 0.9, z, 0.17, 0.58, 1.22, fabric, 0.06).rotation.z = 0.1;
+    soft(bench.x + 0.06, 0.59, z, 0.86, 0.13, 1.22, fabric, 0.045);
+    soft(bench.x - 0.34, 0.9, z, 0.17, 0.58, 1.22, fabric, 0.06).rotation.z = 0.1;
   }
-  box(-3.73, 0.83, 0.80, 0.06, 0.62, 2.65, walnut);
+  box(bench.x - 0.47, 0.83, bench.z, 0.06, 0.62, 2.65, walnut);
   for (const z of [-0.485, 2.085]) {
-    box(-3.26, 0.67, z, 1.0, 0.26, 0.08, walnut);
-    soft(-3.26, 0.83, z, 1.02, 0.07, 0.13, walnut, 0.025);
+    box(bench.x, 0.67, z, 1.0, 0.26, 0.08, walnut);
+    soft(bench.x, 0.83, z, 1.02, 0.07, 0.13, walnut, 0.025);
   }
-  for (const z of [0.18, 1.36]) {
-    seats.push({ x: -3.17, wz: z, seatY: 0.625, faceYaw: Math.PI / 2, frontEdgeDistance: 0.41 });
+  seats.push(L.seats[1], L.seats[2]);
+  // Low table between the two bench seats: the collider is its full outline, the frame is open.
+  colliders.push({
+    minX: bench.tableX - 0.34, maxX: bench.tableX + 0.34,
+    minZ: bench.tableZ - 0.34, maxZ: bench.tableZ + 0.34, topY: 0.48
+  });
+  soft(bench.tableX, 0.455, bench.tableZ, 0.80, 0.05, 0.80, dark, 0.02);
+  box(bench.tableX, 0.40, bench.tableZ, 0.66, 0.06, 0.66, walnut);
+  box(bench.tableX, 0.13, bench.tableZ, 0.64, 0.03, 0.64, walnut);
+  for (const dx of [-0.31, 0.31]) for (const dz of [-0.31, 0.31]) {
+    box(bench.tableX + dx, 0.215, bench.tableZ + dz, 0.055, 0.43, 0.055, dark);
   }
-  // Low table: the collider is its full outline, the frame is open.
-  colliders.push({ minX: -2.34, maxX: -1.66, minZ: 1.16, maxZ: 1.84, topY: 0.48 });
-  soft(-2.0, 0.455, 1.5, 0.80, 0.05, 0.80, dark, 0.02);
-  box(-2.0, 0.40, 1.5, 0.66, 0.06, 0.66, walnut);
-  box(-2.0, 0.13, 1.5, 0.64, 0.03, 0.64, walnut);
-  for (const dx of [-0.31, 0.31]) for (const dz of [-0.31, 0.31]) box(-2.0 + dx, 0.215, 1.5 + dz, 0.055, 0.43, 0.055, dark);
-  book(-2.05, 0.48, 1.5, 0.27, 0.2, material(0x2f4a5a));
-  book(-2.03, 0.52, 1.49, 0.22, 0.17, material(0x8a6a3c));
+  book(bench.tableX - 0.05, 0.48, bench.tableZ, 0.27, 0.2, material(0x2f4a5a));
+  book(bench.tableX - 0.03, 0.52, bench.tableZ - 0.01, 0.22, 0.17, material(0x8a6a3c));
   // Quiet framed landscape, rather than destination billboards.
   const art = material(0xffffff, { map: canvasTexture((ctx) => {
     const sky = ctx.createLinearGradient(0, 0, 0, 512);
@@ -445,16 +450,16 @@ export function createGrandLobby(roomGroup) {
       ctx.fill();
     }
   }) });
-  box(0, 1.82, -3.96, 1.98, 1.17, 0.07, cream);
-  frame(0, 1.82, -3.94, 1.94, 1.13, 0.09, 0.12, walnut);
-  frame(0, 1.82, -3.92, 1.81, 1.00, 0.02, 0.03, bronze);
-  box(0, 1.82, -3.92, 1.81, 1.00, 0.02, art);
-  // Sconces on the two middle posts.
+  box(L.painting.x, L.painting.y, L.painting.z, L.painting.width, L.painting.height, 0.07, cream);
+  frame(L.painting.x, L.painting.y, L.painting.z + 0.02, 1.94, 1.13, 0.09, 0.12, walnut);
+  frame(L.painting.x, L.painting.y, L.painting.z + 0.04, 1.81, 1.00, 0.02, 0.03, bronze);
+  box(L.painting.x, L.painting.y, L.painting.z + 0.04, 1.81, 1.00, 0.02, art);
+  // Sconces on the two middle pilasters.
   for (const x of [-1.25, 1.25]) {
-    box(x, 1.8, 5.8, 0.09, 0.34, 0.03, bronze);
-    rod(x, 1.72, 5.73, 0.05, 0.02, 0.05, bronze);
-    box(x, 1.71, 5.77, 0.02, 0.02, 0.08, bronze);
-    rod(x, 1.83, 5.73, 0.075, 0.05, 0.17, lamp, 20);
+    box(x, 1.8, 5.745, 0.09, 0.34, 0.03, bronze);
+    rod(x, 1.72, 5.675, 0.05, 0.02, 0.05, bronze);
+    box(x, 1.71, 5.715, 0.02, 0.02, 0.08, bronze);
+    rod(x, 1.83, 5.675, 0.075, 0.05, 0.17, lamp, 20);
   }
   // Night windows with sills and curtains.
   for (const x of [-2.2, 2.2]) {
@@ -527,7 +532,7 @@ export function createGrandLobby(roomGroup) {
   book(-2.65, FY + 0.47, 3.1, 0.27, 0.2, material(0x6d2c32));
   for (const side of [-1, 1]) {
     const cx = -2.6 + side * 0.78;
-    seats.push({ x: cx, wz: 3.1, seatY: FY + 0.45, faceYaw: side < 0 ? Math.PI / 2 : -Math.PI / 2 });
+    seats.push(L.seats[side < 0 ? 3 : 4]);
     box(cx, FY + 0.4, 3.1, 0.44, 0.05, 0.44, walnut);
     soft(cx, FY + 0.45, 3.1, 0.45, 0.07, 0.43, fabric, 0.03);
     for (const dx of [-0.18, 0.18]) for (const dz of [-0.18, 0.18]) {
