@@ -25,6 +25,7 @@ export default function nightHotelLobby() {
         // Keep the orbit camera free to pass outside the wall; the room's
         // cameraCutaway hides only the wall sections between camera and avatar.
         camera: {
+          // 3人称の最大ズーム距離（4.2 m）にFOV補正を加えても、壁際でカメラを止めない。
           margin: 6,
           bounds: {
             minX: L.minX,
