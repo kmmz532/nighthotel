@@ -1508,7 +1508,7 @@ export function createGrandLobby(roomGroup) {
   // 置物の操作と毎フレーム更新。時計は実時刻、地球儀は慣性回転。
   // ピアノの鍵の更新は pianoPlugin 側（grandPiano.update）が持つ。
   const props = {
-    spinGlobe(strength) { globeSpin.spin(strength); },
+    spinGlobe(strength) { globeSpin.spin(strength); return globeSpin.velocity(); },
     isAnimating: () => globeSpin.spinning()
   };
   const updateProps = (dt, date = new Date()) => {

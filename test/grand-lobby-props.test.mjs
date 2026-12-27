@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { clockAngles, createGlobeSpin } from '../src/rooms/grand-lobby/props-motion.js';
+import {
+  clockAngles, createGlobeSpin, GLOBE_HAND_SECONDS, globeHandSweep
+} from '../src/rooms/grand-lobby/props-motion.js';
+import {
+  createGlobeSpinUrl, GLOBE_SOUND_SAMPLE_RATE, GLOBE_SOUND_SECONDS
+} from '../src/plugins/nighthotel-lobby/globe-sound.js';
 import {
   BELL_DURATION_SECONDS, BELL_FUNDAMENTAL_HZ, BELL_PARTIALS, BELL_SAMPLE_RATE,
   createReceptionBellUrl
@@ -58,6 +63,37 @@ test('globe spins with inertia and settles', () => {
   assert.ok(spin.angle() > start + 2, 'globe turns well past a quarter turn');
   assert.equal(spin.spinning(), false);
   assert.equal(spin.velocity(), 0);
+});
+
+test('globe hand touches the ball mid-sweep and follows the spin direction', () => {
+  const center = { x: 1.75, y: 3.82, z: 3.15 };
+  const from = { x: 0.9, z: 3.15 }; // 西側に立っている
+  const at = (time, direction = 1) => globeHandSweep({ center, from, direction, time });
+  const distance = (sweep) => Math.hypot(
+    sweep.target.x - center.x, sweep.target.z - center.z);
+  // 両端では球から離れ、中盤で表面（半径0.3）に触れる
+  assert.ok(distance(at(0)) > 0.42);
+  assert.ok(Math.abs(distance(at(GLOBE_HAND_SECONDS / 2)) - 0.32) < 0.01);
+  assert.ok(distance(at(GLOBE_HAND_SECONDS)) > 0.42);
+  // 西側に立って+方向へ回すと、球面は南側（+z）へ動くので手もそちらへなぞる
+  assert.ok(at(GLOBE_HAND_SECONDS * 0.75, 1).target.z > center.z + 0.15);
+  assert.ok(at(GLOBE_HAND_SECONDS * 0.75, -1).target.z < center.z - 0.15);
+  // 手のひらは球の中心を向く
+  const mid = at(GLOBE_HAND_SECONDS / 2);
+  assert.ok(mid.palm[0] > 0.9);
+  assert.ok(mid.weight > 0.9);
+});
+
+test('globe spin sound is friction noise that decays with the spin', () => {
+  const { samples, rate } = decodeWav(createGlobeSpinUrl());
+  assert.equal(rate, GLOBE_SOUND_SAMPLE_RATE);
+  assert.ok(Math.abs(samples.length / rate - GLOBE_SOUND_SECONDS) < 0.01);
+  const peak = samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0);
+  assert.ok(peak <= 0.7 && peak > 0.4, `peak ${peak} is present but not clipping`);
+  // なぞる間が一番大きく、回転が落ち着くにつれて弱まる
+  const swipe = rms(samples, Math.round(rate * 0.2), Math.round(rate * 0.6));
+  const late = rms(samples, Math.round(rate * 1.8), Math.round(rate * 2.3));
+  assert.ok(swipe > late * 2.5, `swipe ${swipe} should dominate late friction ${late}`);
 });
 
 test('reception bell is an inharmonic metallic strike with a long tail', () => {

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import en_us from './lang/en_us.json' with { type: 'json' };
 import ja_jp from './lang/ja_jp.json' with { type: 'json' };
 import { RECEPTION_BELL_URL } from './bell-sound.js';
+import { GLOBE_SPIN_URL } from './globe-sound.js';
+import { GLOBE_HAND_SECONDS, globeHandSweep } from '../../rooms/grand-lobby/props-motion.js';
 // ピアノとMIDIは metaroom の標準プラグイン。script版の modules には
 // 'metaroom/plugins/piano' 等が無いため、入口export（'metaroom'）から取る。
 import { midiPlugin, pianoPlugin } from 'metaroom';
@@ -106,9 +108,28 @@ export default function nightHotelLobby() {
         verb: () => t('lobby.piano.play')
       }));
 
-      // 地球儀: 触ると回り、慣性で減速して止まる（自分の画面だけの動き）。
+      // 地球儀: 手でなぞって回し、慣性で減速して止まる（自分の画面だけの動き）。
+      // 手の動きは avatar-action として登録するので相手の画面でも見える。
       const globe = L.spread.globe;
       const globeTarget = { x: globe.x, y: L.upperY + 1.02, z: globe.z };
+      const globeHandDef = ({ direction = 1, from = [globe.x - 1, globe.z] } = {}) => ({
+        duration: GLOBE_HAND_SECONDS,
+        blendTime: 0.18,
+        showHands: true,
+        face: { x: globeTarget.x, z: globeTarget.z },
+        aim(time) {
+          const sweep = globeHandSweep({
+            center: globeTarget, from: { x: from[0], z: from[1] }, direction, time
+          });
+          return {
+            rightTarget: new THREE.Vector3(sweep.target.x, sweep.target.y, sweep.target.z),
+            rightPalm: sweep.palm,
+            weight: sweep.weight
+          };
+        },
+        body: () => ({ lean: 5 })
+      });
+      context.register('avatar-action', 'grand-lobby-globe-hand', globeHandDef);
       context.register('interactable', 'grand-lobby-globe', {
         action() {
           if (context.plugin('portal').room() !== 'room') return null;
@@ -124,8 +145,17 @@ export default function nightHotelLobby() {
               const current = player.group.position;
               if (context.plugin('portal').room() !== 'room' ||
                   Math.hypot(current.x - globeTarget.x, current.z - globeTarget.z) > 1.25) return;
-              // 立っている側から押す向きに回す。
-              props.spinGlobe(current.x <= globe.x ? 2.6 : -2.6);
+              // 立っている側から押す向きに回し、手でなぞる動きと擦過音を付ける。
+              const direction = current.x <= globe.x ? 1 : -1;
+              const velocity = props.spinGlobe(direction * 2.6);
+              const params = { direction, from: [current.x, current.z] };
+              player.playEmote?.('grand-lobby-globe-hand', globeHandDef(params), params);
+              audio.playSfx(GLOBE_SPIN_URL, {
+                volume: Math.min(0.65, 0.3 + Math.abs(velocity) * 0.07),
+                at: globeTarget,
+                shared: false
+              });
+              context.invalidate?.();
             }
           };
         }
