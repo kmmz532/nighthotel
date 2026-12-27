@@ -14,9 +14,9 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@metaroom/avatar": "github:kmmz532/metaroom-avatar#6a731ae0b676430b5f2774c88f6a5cc759783065",
-    "@metaroom/p2p": "github:kmmz532/metaroom-p2p#39aa51a744e972175ae69cd0b00817bc227dcb46",
+    "@metaroom/p2p": "github:kmmz532/metaroom-p2p#1dd9896d624f42cad7665fa2f073690c27e48112",
     "esbuild": "0.28.2",
-    "metaroom": "github:kmmz532/metaroom#9b5e455c87f8ad72fbb94a7c747dba77f8881bf7",
+    "metaroom": "github:kmmz532/metaroom#3682b7822b349f647a29cbba0191b18a3fc5a892",
     "three": "^0.168.0"
   }
 }
