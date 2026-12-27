@@ -151,7 +151,7 @@ export default function nightHotelLobby() {
               const params = { direction, from: [current.x, current.z] };
               player.playEmote?.('grand-lobby-globe-hand', globeHandDef(params), params);
               audio.playSfx(GLOBE_SPIN_URL, {
-                volume: Math.min(0.65, 0.3 + Math.abs(velocity) * 0.07),
+                volume: Math.min(0.18, 0.08 + Math.abs(velocity) * 0.02),
                 at: globeTarget,
                 shared: false
               });

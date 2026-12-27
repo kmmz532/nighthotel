@@ -89,11 +89,15 @@ test('globe spin sound is friction noise that decays with the spin', () => {
   assert.equal(rate, GLOBE_SOUND_SAMPLE_RATE);
   assert.ok(Math.abs(samples.length / rate - GLOBE_SOUND_SECONDS) < 0.01);
   const peak = samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0);
-  assert.ok(peak <= 0.7 && peak > 0.4, `peak ${peak} is present but not clipping`);
+  assert.ok(peak <= 0.2 && peak > 0.08, `peak ${peak} is quiet but present`);
   // なぞる間が一番大きく、回転が落ち着くにつれて弱まる
-  const swipe = rms(samples, Math.round(rate * 0.2), Math.round(rate * 0.6));
-  const late = rms(samples, Math.round(rate * 1.8), Math.round(rate * 2.3));
-  assert.ok(swipe > late * 2.5, `swipe ${swipe} should dominate late friction ${late}`);
+  const swipe = rms(samples, Math.round(rate * 0.15), Math.round(rate * 0.5));
+  const late = rms(samples, Math.round(rate * 1.2), Math.round(rate * 1.6));
+  assert.ok(swipe > late * 3, `swipe ${swipe} should dominate late friction ${late}`);
+  // 実物の地球儀に音程のある共鳴はない。旧版の木の共鳴（172Hz/263Hz）が
+  // 残っていないことを確かめる。
+  assert.ok(component(samples, rate, 172) < swipe * 0.35, 'no 172Hz wooden resonance');
+  assert.ok(component(samples, rate, 263) < swipe * 0.35, 'no 263Hz wooden resonance');
 });
 
 test('reception bell is an inharmonic metallic strike with a long tail', () => {

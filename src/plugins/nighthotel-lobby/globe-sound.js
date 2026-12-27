@@ -1,11 +1,15 @@
-// 地球儀を手で回したときの音。手のひらが球面を擦る短い擦過音と、
-// 軸受けが回る間の弱い摩擦音を重ねる。摩擦音の減衰は地球儀の
-// 角速度の減衰（props-motion の exp(-0.55t)）に合わせ、回転が
-// 落ち着くにつれて自然に弱まる。外部アセットなしで生成する。
-export const GLOBE_SOUND_SECONDS = 2.6;
+// 地球儀を手で回したときの音。実物の地球儀は、なめらかな球面を
+// 手のひらが滑る柔らかい擦れ音が短く聞こえるだけで、木の共鳴の
+// ような音程のある音は鳴らない。そこで音程成分は入れず、低域寄りの
+// ノイズだけを、手がなぞる間（約0.6秒）だけ弱く鳴らす。その後は
+// 軸受けの摩擦がごく弱く残り、回転の減衰（props-motion の
+// exp(-0.55t)）に合わせて消える。外部アセットなしで生成する。
+export const GLOBE_SOUND_SECONDS = 1.7;
 export const GLOBE_SOUND_SAMPLE_RATE = 22050;
 // 角速度の減衰率。createGlobeSpin の摩擦と同じ値。
 export const GLOBE_FRICTION_DECAY = 0.55;
+// ピーク音量。効果音として控えめな水準に抑える。
+export const GLOBE_SOUND_PEAK = 0.14;
 
 export function createGlobeSpinUrl() {
   const rate = GLOBE_SOUND_SAMPLE_RATE;
@@ -31,27 +35,29 @@ export function createGlobeSpinUrl() {
   const samples = new Float32Array(length);
   let peak = 0;
   let low = 0;
-  let mid = 0;
+  let lower = 0;
+  let grip = 0.7;
   let seed = 424243;
   for (let i = 0; i < length; i++) {
     const t = i / rate;
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     const white = seed / 2147483648 - 1;
-    // 帯域を絞ったノイズで「擦れる」質感にする（低域と高域を削る）。
-    low += 0.08 * (white - low);
-    mid += 0.35 * (white - mid);
-    const friction = (mid - low) * 1.6;
-    // 手が球面をなぞる間（約0.7秒）は擦過音が強く、その後は軸の摩擦だけ残る。
-    const swipe = Math.sin(Math.PI * Math.min(1, t / 0.75)) ** 1.5;
+    // 手のひらの擦れは高域のシャリシャリではなく、数百Hz中心の
+    // 柔らかいノイズ。二段のローパスの差でその帯域だけ残す。
+    low += 0.1 * (white - low);
+    lower += 0.015 * (white - lower);
+    const rustle = low - lower;
+    // 滑りと引っかかりが不規則に繰り返すため、音量が細かく揺れる。
+    grip += 0.004 * ((seed % 1000) / 1000 - grip);
+    const uneven = 0.55 + grip;
+    // 手が球面をなぞる間だけ擦れ音が聞こえ、離れると軸の摩擦だけ残る。
+    const swipe = Math.sin(Math.PI * Math.min(1, t / 0.65)) ** 2;
     const spin = Math.exp(-GLOBE_FRICTION_DECAY * t);
-    // 台座と軸の木の共鳴。回転に合わせて弱まる。
-    const wood = Math.sin(2 * Math.PI * 172 * t) * 0.16 * spin * Math.exp(-t / 0.9) +
-      Math.sin(2 * Math.PI * 263 * t) * 0.07 * spin * Math.exp(-t / 0.5);
-    const tail = Math.min(1, (GLOBE_SOUND_SECONDS - t) / 0.25);
-    samples[i] = (friction * (0.55 * swipe + 0.2 * spin) + wood) * tail;
+    const tail = Math.min(1, (GLOBE_SOUND_SECONDS - t) / 0.3);
+    samples[i] = rustle * uneven * (swipe + 0.12 * spin) * tail;
     peak = Math.max(peak, Math.abs(samples[i]));
   }
-  const scale = peak > 0 ? 0.62 / peak : 1;
+  const scale = peak > 0 ? GLOBE_SOUND_PEAK / peak : 1;
   for (let i = 0; i < length; i++) {
     const sample = Math.max(-1, Math.min(1, samples[i] * scale));
     view.setInt16(44 + i * 2, Math.round(sample * 32767), true);
