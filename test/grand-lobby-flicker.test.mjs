@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
+import { createGrandPiano } from 'metaroom';
 import { GRAND_LOBBY_LAYOUT as L } from '../src/rooms/grand-lobby/layout.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
@@ -39,23 +40,16 @@ test('coplanar faces that flickered are separated', async () => {
   assert.match(lobby, /secondFloorRail\.group\.position\.y = 0\.004/);
 });
 
-// ピアノ: seatedOk が無いと座位中は操作候補から外れて座って弾けない。
-test('piano can be played while seated on the bench', async () => {
-  const plugin = await read('../src/plugins/nighthotel-lobby/index.js');
-  const pianoAction = plugin.slice(plugin.indexOf("register('interactable', 'grand-lobby-piano'"));
-  assert.match(pianoAction, /seatedOk: true/);
-  // 演奏中は両手が鍵盤へ向く avatar-action も登録される。
-  assert.match(plugin, /register\('avatar-action', 'grand-lobby-piano-hands'/);
-  assert.match(plugin, /leftTarget/);
-  assert.match(plugin, /rightTarget/);
-
-  // 座席は鍵盤の正面で、座ったまま操作対象に届く距離にある。
+// ピアノ: 標準ピアノプラグインの座席が鍵盤の正面にあり、座ったまま
+// 操作対象に届くこと（seatedOk 自体は grand-lobby-piano-midi.test.mjs で検証）。
+test('piano bench sits in front of the keyboard within seated reach', () => {
   const piano = L.spread.piano;
-  const bench = L.seats.find((seat) => seat.x === piano.x && seat.wz < piano.z);
+  const grandPiano = createGrandPiano({ position: [piano.x, 0, piano.z], yaw: 0 });
+  const bench = grandPiano.seat;
   assert.equal(bench.x, piano.x);
+  assert.ok(Math.abs(bench.wz - piano.benchZ) < 1e-9, 'bench z matches layout');
   assert.ok(bench.wz < piano.z - 0.85, 'bench sits in front of the keyboard');
-  const target = { x: piano.x, z: piano.z - 0.9 };
-  const distance = Math.hypot(bench.x - target.x, bench.wz - target.z);
+  const distance = Math.hypot(bench.x - grandPiano.target.x, bench.wz - grandPiano.target.z);
   assert.ok(distance <= 0.9, `seated reach ${distance} must be within the seated reach`);
   assert.equal(bench.seatY, 0.48);
 });

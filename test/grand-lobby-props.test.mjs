@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import {
-  clockAngles, createGlobeSpin, hasBlackKeyAfter, pianoKeyDips,
-  PIANO_MELODY, PIANO_WHITE_KEYS, whiteKeyIndexForMidi
-} from '../src/rooms/grand-lobby/props-motion.js';
+import { clockAngles, createGlobeSpin } from '../src/rooms/grand-lobby/props-motion.js';
 import {
   BELL_DURATION_SECONDS, BELL_FUNDAMENTAL_HZ, BELL_PARTIALS, BELL_SAMPLE_RATE,
   createReceptionBellUrl
 } from '../src/plugins/nighthotel-lobby/bell-sound.js';
-import { createPianoUrl, midiToHz, PIANO_DURATION_SECONDS } from '../src/plugins/nighthotel-lobby/piano-sound.js';
 import { createEntrance } from '../extrapack/src/rooms/which-shoji/entrance.js';
 import { createPassage } from '../extrapack/src/plugins/which-shoji/passage.js';
 
@@ -64,25 +60,6 @@ test('globe spins with inertia and settles', () => {
   assert.equal(spin.velocity(), 0);
 });
 
-test('piano keyboard follows the 2-3 black key pattern', () => {
-  // 白鍵36鍵のうち黒鍵は2-3の組で並び、ミ・シの右には無い。
-  let blacks = 0;
-  for (let i = 0; i < PIANO_WHITE_KEYS - 1; i++) if (hasBlackKeyAfter(i)) blacks++;
-  assert.ok(blacks >= 24 && blacks <= 26, `black keys: ${blacks}`);
-  // 中央のド（60）は白鍵、ド#（61）は黒鍵として引けない。
-  assert.ok(whiteKeyIndexForMidi(60) >= 0);
-  assert.equal(whiteKeyIndexForMidi(61), -1);
-  // 旋律の白鍵はすべて鍵盤の範囲に収まる。
-  for (const note of PIANO_MELODY) {
-    const index = whiteKeyIndexForMidi(note.midi);
-    assert.ok(index === -1 || (index >= 0 && index < PIANO_WHITE_KEYS));
-  }
-  // 演奏開始直後は最初の音の鍵が沈み、終われば戻る。
-  const first = whiteKeyIndexForMidi(PIANO_MELODY[0].midi);
-  assert.ok((pianoKeyDips(PIANO_MELODY, 0.05).get(first) ?? 0) > 0.5);
-  assert.equal(pianoKeyDips(PIANO_MELODY, 30).size, 0);
-});
-
 test('reception bell is an inharmonic metallic strike with a long tail', () => {
   // 部分音は基音の非整数倍が中心で、高音ほど速く減衰する。
   assert.ok(BELL_PARTIALS.length >= 6);
@@ -109,17 +86,6 @@ test('reception bell is an inharmonic metallic strike with a long tail', () => {
   assert.ok(fundamental > 0.15, `fundamental ${fundamental}`);
   assert.ok(inharmonicPeak > harmonicOnly * 1.5,
     `inharmonic partial ${inharmonicPeak} dominates plain harmonic ${harmonicOnly}`);
-});
-
-test('piano melody synthesizes audible notes without clipping', () => {
-  const { samples, rate } = decodeWav(createPianoUrl());
-  assert.ok(Math.abs(samples.length / rate - PIANO_DURATION_SECONDS) < 0.01);
-  const peak = samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0);
-  assert.ok(peak <= 0.72 && peak > 0.4, `peak ${peak}`);
-  // 最初の音（F2）の基音成分が鳴っている。
-  const first = PIANO_MELODY[0];
-  assert.ok(component(samples, rate, midiToHz(first.midi), 0.35) > 0.02);
-  assert.ok(rms(samples, rate * 4.5, rate * 5) > 0.005, 'melody still sounding near the end');
 });
 
 test('shoji passage slides the door open and closed on both sides', () => {

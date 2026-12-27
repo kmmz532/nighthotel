@@ -146,7 +146,7 @@ export const GRAND_LOBBY_LAYOUT = Object.freeze({
     { x: 2.55, wz: 1.47, seatY: 0.48, faceYaw: Math.PI },
     { x: 2.55, wz: -0.77, seatY: 0.48, faceYaw: 0 },
     // メザニン下のピアノ椅子（北を向き、南から接近）と書き物机の椅子。
-    { x: -2.1, wz: 3.28, seatY: 0.48, faceYaw: 0, approachYaw: Math.PI },
+    { x: -2.1, wz: 3.28, seatY: 0.48, faceYaw: 0, approachYaw: Math.PI, approachDistance: 0.5 },
     { x: 2.35, wz: 4.82, seatY: 0.48, faceYaw: 0, approachYaw: Math.PI }
   ].map((seat) => Object.freeze(seat))),
   upperFloors: Object.freeze([

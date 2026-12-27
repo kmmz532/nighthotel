@@ -11,11 +11,9 @@ import {
 } from './second-floor.js';
 import { createRailing, createStairs } from 'metaroom/plugins/stairs';
 import { createEntrance } from '../../../extrapack/src/rooms/which-shoji/entrance.js';
-import {
-  clockAngles, createGlobeSpin, createLivePianoKeys, hasBlackKeyAfter,
-  pianoBlackKeyDips, pianoKeyDips, pianoWhiteKeyX,
-  PIANO_MELODY, PIANO_WHITE_KEYS, PIANO_WHITE_KEY_WIDTH
-} from './props-motion.js';
+import { clockAngles, createGlobeSpin } from './props-motion.js';
+// ピアノの造形は metaroom の標準プラグイン側（script版でも入口exportで届く）。
+import { createGrandPiano } from 'metaroom';
 
 function canvasTexture(paint, repeat = 1) {
   const canvas = document.createElement('canvas');
@@ -202,7 +200,7 @@ export function createGrandLobby(roomGroup) {
   const terracotta = material(0x8a5540, { roughness: 0.85 });
   const colliders = [];
   const seats = [];
-  // 動く置物（ピアノの鍵・地球儀・時計の針）の参照境界。
+  // 動く置物（ピアノ・地球儀・時計の針）の参照境界。
   // 静的統合でまとめられたり行列が凍ったりしないよう保護する。
   const animatedRefs = new Set();
   const movingGroup = (parent, x, y, z) => {
@@ -783,186 +781,19 @@ export function createGrandLobby(roomGroup) {
   // 空きスペースへの分散配置。中央の詰め込みを緩め、空いていた
   // メザニン下の北帯・入口まわり・階段脇に用途を与える。
   const spread = L.spread;
-  // グランドピアノ（メザニン下の北帯、西寄り）。鍵盤は南向き、尾は北へ。
-  // 輪郭（直線の背・曲線のベントサイド・尾）から押出成形し、開いた大屋根の
-  // 下に金色の響板と弦・フレームを見せる。寸法は実物比（幅1.48m・奥行き
-  // 1.7m・高さ1.0m）で、開いた蓋の最上部も梁底（2.44m）に届かない。
-  // 奏者は南に座って北（+z）を向き、左腕は +x 側にある。低音と直線の背は
-  // +x 側、高音とベントサイドは -x 側に置く（逆だと両手が交差する）。
+  // グランドピアノ（メザニン下の北帯、西寄り）。造形・鍵・椅子・
+  // コライダーは metaroom の標準ピアノ（createGrandPiano）に寄せる。
+  // 鍵盤は南向き、尾は北へ。奏者は南に座って北（+z）を向き、
+  // 低音は左手側（+x）、高音は右手側（-x）で両手が交差しない。
+  // 操作・MIDI・PCキー・音の配線はロビープラグイン側で pianoPlugin が持つ。
   const piano = spread.piano;
-  const pianoBlack = new THREE.MeshPhysicalMaterial({
-    color: 0x2a2530, roughness: 0.2, metalness: 0.05,
-    clearcoat: 0.9, clearcoatRoughness: 0.12
-  });
-  const pianoKeys = [];
-  const pianoBlackKeys = new Map();
-  const livePianoKeys = createLivePianoKeys();
-  let pianoElapsed = Number.POSITIVE_INFINITY;
-  let pianoKeysDipped = false;
-  {
-    const holder = new THREE.Group();
-    holder.position.set(piano.x, 0, piano.z);
-    group.add(holder);
-    const hw = 0.74, front = 0.85, tail = -0.85;
-    // 平面形。shape の y は南（鍵盤側）を正とし、押出後に z=-y になる。
-    const outline = (scale = 1) => {
-      const shape = new THREE.Shape();
-      shape.moveTo(hw * scale, front * scale);
-      shape.lineTo(-hw * scale, front * scale);
-      shape.lineTo(-hw * scale, 0.32 * scale);
-      shape.bezierCurveTo(-hw * scale, -0.28 * scale, -0.42 * scale, tail * scale, 0.02 * scale, tail * scale);
-      shape.quadraticCurveTo(0.52 * scale, tail * scale, hw * scale, -0.52 * scale);
-      shape.closePath();
-      return shape;
-    };
-    const extrude = (shape, depth, bevel = 0.012) => {
-      const geometry = new THREE.ExtrudeGeometry(shape, {
-        depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel,
-        bevelSegments: 2, curveSegments: 28
-      });
-      geometry.rotateX(-Math.PI / 2);
-      return geometry;
-    };
-    // 本体と上縁のリム。リムは響板を覆わないよう内側をくり抜く。
-    add(extrude(outline(), 0.3), 0, 0.68, 0, pianoBlack, 1.0, holder);
-    const rimShape = outline(1.012);
-    rimShape.holes.push(outline(0.94));
-    add(extrude(rimShape, 0.028, 0.006), 0, 0.975, 0, pianoBlack, 1.02, holder);
-    // 響板（金色の板に弦の扇とフレームを描き込む）と立体の支柱。
-    const soundboardTex = canvasTexture((ctx) => {
-      const board = ctx.createLinearGradient(0, 0, 512, 512);
-      board.addColorStop(0, '#c79a4e');
-      board.addColorStop(0.55, '#a87c38');
-      board.addColorStop(1, '#8a6228');
-      ctx.fillStyle = board; ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = 'rgba(90,60,20,0.35)'; ctx.lineWidth = 1;
-      for (let x = 0; x < 512; x += 7) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 26, 512); ctx.stroke();
-      }
-      // 弦: 鍵盤側（下）から尾（上）へ扇状に張る。
-      ctx.strokeStyle = 'rgba(240,226,180,0.75)'; ctx.lineWidth = 1.1;
-      for (let i = 0; i < 42; i++) {
-        const x0 = 36 + i * 10.6;
-        ctx.beginPath(); ctx.moveTo(x0, 500);
-        ctx.lineTo(256 + (x0 - 256) * 0.42, 26 + Math.abs(i - 21) * 3.4); ctx.stroke();
-      }
-      // 鋳鉄フレームの支柱。
-      ctx.strokeStyle = '#6e5326'; ctx.lineWidth = 17; ctx.lineCap = 'round';
-      for (const [x0, x1] of [[70, 150], [190, 238], [322, 330], [442, 392]]) {
-        ctx.beginPath(); ctx.moveTo(x0, 492); ctx.lineTo(x1, 44); ctx.stroke();
-      }
-      ctx.fillStyle = '#2a2118'; ctx.fillRect(0, 462, 512, 50);
-    });
-    soundboardTex.repeat.set(1 / (hw * 2), 1 / 1.7);
-    soundboardTex.offset.set(0.5, 0.5);
-    const soundboard = material(0xffffff, { map: soundboardTex, roughness: 0.42, metalness: 0.35 });
-    add(extrude(outline(0.93), 0.018, 0), 0, 0.986, 0, soundboard, 1.01, holder);
-    // 大屋根。背（+x 側）の蝶番で開き、突き上げ棒で支える。
-    const lidHolder = new THREE.Group();
-    lidHolder.position.set(hw, 1.01, 0);
-    lidHolder.rotation.z = -0.55;
-    holder.add(lidHolder);
-    const lid = add(extrude(outline(), 0.03), -hw, 0, 0, pianoBlack, 1.8, lidHolder);
-    // 蓋の裏側は少し暖かい黒にして、真っ黒に潰れず面が読めるようにする。
-    add(extrude(outline(0.97), 0.006, 0), -hw, -0.008, 0,
-      material(0x3a2e28, { roughness: 0.45 }), 1.8, lidHolder);
-    lid.name = 'grand-lobby-piano-lid';
-    box(-hw, 0.045, -0.52, 1.4, 0.008, 0.02, dark, false, false, lidHolder);
-    for (const hz of [-0.55, 0, 0.55]) {
-      rod(hw - 0.01, 1.01, hz, 0.016, 0.016, 0.16, bronze, 10, holder).rotation.x = Math.PI / 2;
-    }
-    const lidPoint = new THREE.Vector3(-1.18, 0, 0.12)
-      .applyAxisAngle(new THREE.Vector3(0, 0, 1), -0.55).add(new THREE.Vector3(hw, 1.01, 0));
-    rodBetween(holder, [-0.52, 0.99, 0.12], lidPoint.toArray(), 0.013, walnut);
-    // 鍵盤まわり: 鍵盤台・頬木・鍵盤蓋・譜面台と楽譜。
-    box(0, 0.685, -0.79, 1.36, 0.09, 0.42, pianoBlack, false, false, holder);
-    box(0, 0.63, -0.97, 1.36, 0.05, 0.05, pianoBlack, false, false, holder);
-    for (const side of [-1, 1]) {
-      box(side * 0.645, 0.74, -0.8, 0.07, 0.17, 0.38, pianoBlack, false, false, holder);
-    }
-    const fallboard = box(0, 0.86, -0.6, 1.24, 0.3, 0.035, pianoBlack, false, false, holder);
-    fallboard.rotation.x = -0.42;
-    const plate = box(0, 0.9, -0.655, 0.34, 0.045, 0.012, bronze, false, false, holder);
-    plate.rotation.x = -0.42;
-    const sheetTex = canvasTexture((ctx) => {
-      ctx.fillStyle = '#f2ead8'; ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = '#8a8172'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(256, 24); ctx.lineTo(256, 488); ctx.stroke();
-      const rnd = seeded(419);
-      for (const pageX of [36, 292]) {
-        for (let staff = 0; staff < 4; staff++) {
-          const top = 66 + staff * 112;
-          ctx.strokeStyle = '#4a4238'; ctx.lineWidth = 1.6;
-          for (let line = 0; line < 5; line++) {
-            ctx.beginPath(); ctx.moveTo(pageX, top + line * 9);
-            ctx.lineTo(pageX + 184, top + line * 9); ctx.stroke();
-          }
-          ctx.fillStyle = '#2e241e';
-          for (let note = 0; note < 9; note++) {
-            const nx = pageX + 14 + note * 20, ny = top + rnd() * 34;
-            ctx.beginPath(); ctx.ellipse(nx, ny, 5.5, 4, -0.4, 0, Math.PI * 2); ctx.fill();
-            ctx.fillRect(nx + 4.6, ny - 26, 1.8, 26);
-          }
-        }
-      }
-    });
-    const deskPanel = box(0, 1.04, -0.52, 0.72, 0.46, 0.02,
-      material(0xffffff, { map: sheetTex, roughness: 0.9 }), false, false, holder);
-    deskPanel.rotation.x = -0.3;
-    box(0, 0.83, -0.575, 0.76, 0.03, 0.06, pianoBlack, false, false, holder);
-    // 白鍵36鍵と、2-3の組の黒鍵。演奏で沈むので統合から外す。
-    const ivory = material(0xf6f0e2, { roughness: 0.32 });
-    const ebony = material(0x141216, { roughness: 0.28 });
-    const keyWidth = PIANO_WHITE_KEY_WIDTH;
-    for (let i = 0; i < PIANO_WHITE_KEYS; i++) {
-      const x = pianoWhiteKeyX(i);
-      const key = box(x, 0.724, -0.895, keyWidth - 0.0016, 0.022, 0.15, ivory, false, false, holder);
-      key.name = 'grand-lobby-piano-key';
-      key.userData.moving = true;
-      pianoKeys.push({ mesh: key, baseY: 0.724 });
-      if (hasBlackKeyAfter(i) && i < PIANO_WHITE_KEYS - 1) {
-        const black = box(x - keyWidth / 2, 0.747, -0.862, 0.019, 0.03, 0.095,
-          ebony, false, false, holder);
-        black.name = 'grand-lobby-piano-key';
-        black.userData.moving = true;
-        pianoBlackKeys.set(i, { mesh: black, baseY: 0.747 });
-      }
-    }
-    // 脚3本（角柱のテーパー＋真鍮キャスター）とペダル柱・ペダル3つ。
-    for (const [lx, lz] of [[0.6, -0.6], [-0.6, -0.6], [0.28, 0.6]]) {
-      const leg = add(new THREE.CylinderGeometry(0.052, 0.07, 0.62, 4),
-        lx, 0.37, lz, pianoBlack, 0.68, holder);
-      leg.rotation.y = Math.PI / 4;
-      rod(lx, 0.045, lz, 0.045, 0.055, 0.05, bronze, 14, holder);
-      const wheel = add(new THREE.TorusGeometry(0.032, 0.013, 8, 18),
-        lx, 0.032, lz, dark, 0.07, holder);
-      wheel.rotation.y = Math.PI / 2;
-    }
-    for (const side of [-1, 1]) {
-      box(side * 0.09, 0.36, -0.42, 0.035, 0.52, 0.035, pianoBlack, false, false, holder);
-    }
-    box(0, 0.1, -0.42, 0.3, 0.07, 0.1, pianoBlack, false, false, holder);
-    for (const px of [-0.07, 0, 0.07]) {
-      const pedal = box(px, 0.075, -0.5, 0.032, 0.016, 0.11, bronze, false, false, holder);
-      pedal.rotation.x = 0.16;
-    }
-    colliders.push({
-      minX: piano.x - hw, maxX: piano.x + hw,
-      minZ: piano.z - 1.0, maxZ: piano.z + 0.85, topY: 1.0
-    });
-    // ピアノ椅子（座面天端 0.48）。席として座れる。
-    const benchSeat = L.seats[10];
-    seats.push(benchSeat);
-    soft(benchSeat.x, 0.445, benchSeat.wz, 0.92, 0.07, 0.34, fabric, 0.025);
-    box(benchSeat.x, 0.39, benchSeat.wz, 0.86, 0.05, 0.3, pianoBlack);
-    for (const dx of [-0.38, 0.38]) for (const dz of [-0.11, 0.11]) {
-      box(benchSeat.x + dx, 0.185, benchSeat.wz + dz, 0.045, 0.37, 0.045, pianoBlack);
-    }
-    colliders.push({
-      minX: benchSeat.x - 0.46, maxX: benchSeat.x + 0.46,
-      minZ: benchSeat.wz - 0.17, maxZ: benchSeat.wz + 0.17, topY: 0.48
-    });
-  }
+  const grandPiano = createGrandPiano({ position: [piano.x, 0, piano.z], yaw: 0 });
+  group.add(grandPiano.group);
+  // 鍵が動くため、静的統合ではピアノ全体を境界として保護する
+  // （鍵自体も userData.moving で凍結・統合から外れる）。
+  animatedRefs.add(grandPiano.group);
+  colliders.push(...grandPiano.colliders);
+  seats.push(grandPiano.seat);
   // 書き物机（メザニン下の北帯、東寄り。北壁の窓の下）。
   const desk = spread.writingDesk;
   {
@@ -1674,23 +1505,11 @@ export function createGrandLobby(roomGroup) {
   }
   // 上階の窓（北壁）。下階と同じ意匠で、切り抜きグループも同じ。
   for (const x of [-2.2, 2.2]) windowUnit(x, FY + 1.55);
-  // 置物の操作と毎フレーム更新。時計は実時刻、地球儀は慣性回転、
-  // ピアノは演奏に合わせて鍵が沈む。
-  const PIANO_PLAY_SECONDS = 6.8;
+  // 置物の操作と毎フレーム更新。時計は実時刻、地球儀は慣性回転。
+  // ピアノの鍵の更新は pianoPlugin 側（grandPiano.update）が持つ。
   const props = {
     spinGlobe(strength) { globeSpin.spin(strength); },
-    playPiano() {
-      if (pianoElapsed < PIANO_PLAY_SECONDS) return false;
-      pianoElapsed = 0;
-      return true;
-    },
-    // MIDI/PCキーボードで直接弾くときの鍵。音はプラグイン側で鳴らす。
-    pressPianoKey(midi, velocity) { livePianoKeys.press(midi, velocity); },
-    releasePianoKey(midi) { livePianoKeys.release(midi); },
-    setPianoPedal(down) { return livePianoKeys.setPedal(down); },
-    livePianoMidis: () => livePianoKeys.activeMidis(),
-    isAnimating: () => globeSpin.spinning() || pianoElapsed < PIANO_PLAY_SECONDS ||
-      livePianoKeys.activeMidis().length > 0
+    isAnimating: () => globeSpin.spinning()
   };
   const updateProps = (dt, date = new Date()) => {
     const angles = clockAngles(date);
@@ -1698,24 +1517,6 @@ export function createGrandLobby(roomGroup) {
     clockHands.minute.rotation.z = -angles.minute;
     clockHands.second.rotation.z = -angles.second;
     if (globeBall) globeBall.rotation.y = globeSpin.update(dt);
-    if (pianoElapsed < PIANO_PLAY_SECONDS) pianoElapsed += dt;
-    const live = livePianoKeys.dips();
-    const melodyPlaying = pianoElapsed < PIANO_PLAY_SECONDS;
-    if (melodyPlaying || live.white.size || live.black.size || pianoKeysDipped) {
-      const whiteDips = melodyPlaying ? pianoKeyDips(PIANO_MELODY, pianoElapsed) : new Map();
-      const blackDips = melodyPlaying ? pianoBlackKeyDips(PIANO_MELODY, pianoElapsed) : new Map();
-      for (const [index, depth] of live.white)
-        whiteDips.set(index, Math.max(whiteDips.get(index) ?? 0, depth));
-      for (const [index, depth] of live.black)
-        blackDips.set(index, Math.max(blackDips.get(index) ?? 0, depth));
-      pianoKeys.forEach((key, index) => {
-        key.mesh.position.y = key.baseY - (whiteDips.get(index) ?? 0) * 0.012;
-      });
-      for (const [index, key] of pianoBlackKeys) {
-        key.mesh.position.y = key.baseY - (blackDips.get(index) ?? 0) * 0.01;
-      }
-      pianoKeysDipped = whiteDips.size > 0 || blackDips.size > 0;
-    }
     return props.isAnimating();
   };
   // 壁カット対象と屋根は後から表示を切り替えるため、統合時にも参照境界として残す。
@@ -1731,7 +1532,7 @@ export function createGrandLobby(roomGroup) {
   mergeStaticMeshes([group], cameraCutawayRefs);
   const surfaceAt = grandLobbySurfaceAt;
   return {
-    colliders, seats, surfaceAt, entrance, props, updateProps,
+    colliders, seats, surfaceAt, entrance, props, updateProps, piano: grandPiano,
     cameraCutaway: { parts: cameraCutaways, roof: { object: roofRoot, cameraHeight: 2.7 } }
   };
 }
