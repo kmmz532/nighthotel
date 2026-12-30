@@ -3,6 +3,7 @@ import '../extrapack/src/plugins/night-hotel/style.css';
 import '../extrapack/src/plugins/night-hotel/fonts.css';
 import '../extrapack/src/plugins/which-shoji/style.css';
 import { aiCompanion, EXTRAPACK, extrapackLang, nightHotel, surprised, whichShoji } from '../extrapack/src/index.js';
+import { enterArrival } from './arrival.js';
 import lobby, { lang as lobbyLang } from './plugins/nighthotel-lobby/index.js';
 import { HOTEL_ENTRANCE, SHOJI_ENTRANCE } from './rooms/grand-lobby/doorway.js';
 
@@ -61,6 +62,7 @@ Metaroom.createPluginGroupManager(host).install(EXTRAPACK, [
   }),
   whichShoji({ entrance: { ...SHOJI_ENTRANCE, name: app.t('lobby.name') } })
 ]).then(() => {
+  enterArrival(host);
   app.start();
   // 自動確認用。URL に ?debug を付けたときだけ、ページから触れるようにする
   if (params.has('debug')) globalThis.nightHotel = { app, player };

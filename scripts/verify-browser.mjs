@@ -61,7 +61,7 @@ try {
   }
   socket.onmessage = ({ data }) => {
     const { id: reply, method, params, ...rest } = JSON.parse(data);
-    if (method === 'Fetch.requestPaused') void respond(params);
+    if (method === 'Fetch.requestPaused') respond(params).catch((error) => { if (!/InterceptionId/.test(error.message)) errors.push(error.message); }); // ページを移ると、返す前の要求は消える
     if (method === 'Network.requestWillBeSent' && !/^(data|blob):/.test(params.request.url)) requests++;
     if (method === 'Network.responseReceived' && params.response.status >= 400) errors.push(`${params.response.status} ${params.response.url}`);
     if (method === 'Network.requestWillBeSent') urls.set(params.requestId, params.request.url);
@@ -121,6 +121,15 @@ try {
       const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
       await writeFile(join(shots, `${room}.jpg`), Buffer.from(data, 'base64'));
     }
+  }
+  // ほかのワールドのポータルから来た人は、行き先のゲームに着く
+  for (const [spawn, room] of [['hotel', 'night-hotel'], ['shoji', 'which-shoji']]) {
+    await send('Page.navigate', { url: `${pathToFileURL(join(root, 'index.html'))}?debug&noavatar&metaroom-spawn=${spawn}` });
+    await until(`${room} への到着`, (name) => {
+      globalThis.nightHotel?.app.invalidate?.();
+      return globalThis.nightHotel?.player.rooms.currentId() === name && !location.search.includes('metaroom-');
+    }, room);
+    console.log(`${spawn} から ${room} に着きました`);
   }
   console.log('すべての場所を表示できました');
 } finally {
